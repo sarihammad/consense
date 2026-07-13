@@ -1,0 +1,25 @@
+{
+  "name": "consensus",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Don't ask one AI. Ask all of them.",
+  "scripts": {
+    "dev": "pnpm --filter @consensus/web dev",
+    "dev:mobile": "pnpm --filter @consensus/mobile start",
+    "build": "pnpm --filter @consensus/core build && pnpm --filter @consensus/web build",
+    "typecheck": "pnpm -r typecheck",
+    "db:push": "pnpm --filter @consensus/web db:push",
+    "db:seed": "pnpm --filter @consensus/web db:seed"
+  },
+  "packageManager": "pnpm@10.16.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["better-sqlite3", "esbuild"],
+    "overrides": {
+      "react": "18.3.1",
+      "react-dom": "18.3.1"
+    }
+  }
+}

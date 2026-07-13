@@ -1,0 +1,133 @@
+/**
+ * Core domain types shared across the web API, the web UI, and the mobile app.
+ * These are the vocabulary of Consensus: a question fans out to a Panel of
+ * models, each returns a PanelAnswer, and a synthesizer merges them into a
+ * single Verdict.
+ */
+
+/** The four ways a panel can deliberate. See VISION.md §3. */
+export type Mode = "consensus" | "debate" | "judge" | "board";
+
+export const MODES: Mode[] = ["consensus", "debate", "judge", "board"];
+
+/** Credit cost per mode — mirrors the pricing in VISION.md §7. */
+export const MODE_CREDITS: Record<Mode, number> = {
+  consensus: 1,
+  judge: 2,
+  board: 2,
+  debate: 3,
+};
+
+export type ProviderId = "openai" | "anthropic" | "google" | "deepseek";
+
+/** A stable identifier for a model in the registry (see models.ts). */
+export type ModelId = string;
+
+/** Roles used by Board mode (VISION.md §3). Decoupled from brand. */
+export type Role =
+  | "optimist"
+  | "skeptic"
+  | "analyst"
+  | "researcher"
+  | "expert";
+
+export interface ModelDescriptor {
+  id: ModelId;
+  provider: ProviderId;
+  /** Human label shown in the UI, e.g. "Claude Opus 4.8". */
+  label: string;
+  /** Short label for tight spaces, e.g. "Claude". */
+  short: string;
+  /** Relative cost weight, used for credit accounting / display only. */
+  costWeight: number;
+  /** Tier gating: "standard" models are on every panel; "pro" are opt-in. */
+  tier: "standard" | "pro";
+  /** Whether this model participates by default. */
+  enabled: boolean;
+  /** A brand accent color (hex) for the UI. */
+  color: string;
+}
+
+/**
+ * The normalized shape every provider adapter returns. Panelists are asked to
+ * produce structured output so the synthesizer works on data, not prose.
+ */
+export interface PanelAnswer {
+  modelId: ModelId;
+  /** One-to-two sentence bottom line. */
+  recommendation: string;
+  /** The model's full reasoning, shown in the drill-down. */
+  reasoning: string;
+  /** The 2-5 load-bearing points behind the recommendation. */
+  keyPoints: string[];
+  /** Model's self-reported confidence 0-100 (before our calibration). */
+  selfConfidence: number;
+  /** For Board mode: the role this model was asked to play. */
+  role?: Role;
+  latencyMs: number;
+  /** True when this panelist failed and we degraded gracefully. */
+  failed?: boolean;
+  error?: string;
+}
+
+export interface AgreementCluster {
+  /** A short summary of the shared position. */
+  statement: string;
+  /** Which models hold it. */
+  modelIds: ModelId[];
+}
+
+export interface Disagreement {
+  modelId: ModelId;
+  position: string;
+}
+
+/** The headline output — the entire product (VISION.md §2). */
+export interface Verdict {
+  recommendation: string;
+  /** Final displayed confidence 0-100 (blended, calibrated). */
+  confidence: number;
+  /** Objective, embedding-derived alignment 0-100, shown separately. */
+  agreementScore: number;
+  agreements: AgreementCluster[];
+  disagreements: Disagreement[];
+  risks: string[];
+  /** e.g. "3/4 recommend: Yes" — the always-on majority-vote widget. */
+  majority?: string;
+}
+
+export type RunStatus = "pending" | "running" | "synthesizing" | "complete" | "error";
+
+export interface Run {
+  id: string;
+  question: string;
+  mode: Mode;
+  modelIds: ModelId[];
+  status: RunStatus;
+  answers: PanelAnswer[];
+  verdict?: Verdict;
+  createdAt: string;
+  isPublic: boolean;
+  shareSlug?: string;
+  userId?: string;
+}
+
+/* ------------------------------------------------------------------ *
+ * Streaming protocol: events the /api/ask SSE stream emits so the UI *
+ * can render the live panel-convening state.                         *
+ * ------------------------------------------------------------------ */
+
+export type AskEvent =
+  | { type: "run_started"; runId: string; modelIds: ModelId[] }
+  | { type: "model_started"; modelId: ModelId }
+  | { type: "model_done"; answer: PanelAnswer }
+  | { type: "synthesizing" }
+  | { type: "verdict"; verdict: Verdict; shareSlug?: string }
+  | { type: "error"; message: string };
+
+export interface AskRequest {
+  question: string;
+  mode: Mode;
+  /** Optional explicit panel; falls back to the default standard panel. */
+  modelIds?: ModelId[];
+}

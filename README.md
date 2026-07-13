@@ -1,0 +1,106 @@
+# Consensus
+
+**Don't ask one AI. Ask all of them.**
+
+Consensus fans a single question out to the best language models, lets each reason
+independently, then synthesizes their answers into one trustworthy verdict — with a
+calibrated confidence score, the points where every model agreed, and where they didn't.
+
+See [VISION.md](./VISION.md) for the full product spec, architecture, and pricing.
+
+## Monorepo layout
+
+```
+consensus/
+├─ packages/
+│  └─ core/          shared brain: types, model registry, provider adapters,
+│                    orchestrator, synthesizer, agreement calc, streaming client
+├─ apps/
+│  ├─ web/           Next.js — UI + the /api backend (the only place keys live)
+│  └─ mobile/        Expo (React Native) — UI over the same backend API
+```
+
+Web and mobile are thin clients; all intelligence lives in `packages/core`, invoked
+server-side by the web app's API routes and consumed by both surfaces via the shared
+cross-platform streaming client.
+
+## Quick start
+
+```bash
+pnpm install
+
+# Web (http://localhost:3000). Runs against MOCK models with zero API keys.
+CONSENSUS_FORCE_MOCK=1 pnpm dev
+
+# Mobile (Expo). Point it at the running web backend.
+pnpm dev:mobile
+```
+
+The web app persists to a local SQLite file (`apps/web/local.db`), created and
+migrated automatically on first run.
+
+### Going live (real models)
+
+Set any of these env vars for `apps/web` and the matching provider swaps from mock to
+live automatically — no code changes (see `packages/core/src/providers`):
+
+```
+OPENAI_API_KEY=...       # also enables real embeddings for agreement scoring
+ANTHROPIC_API_KEY=...     # the default synthesizer model
+GOOGLE_API_KEY=...
+DEEPSEEK_API_KEY=...
+```
+
+With no keys set (or `CONSENSUS_FORCE_MOCK=1`), the full pipeline runs on deterministic
+mock answers so the whole product is demoable offline.
+
+## The pipeline
+
+```
+question ──▶ orchestrator ──▶ fan out to panel (concurrent, Promise.allSettled)
+                                     │
+                              normalize answers (structured JSON)
+                                     │
+                              compute agreement (embeddings, objective)
+                                     │
+                              synthesize verdict (strong reasoning model)
+                                     │
+                              stream events ──▶ web UI + mobile
+```
+
+## Scripts
+
+| Command | What it does |
+|---------|--------------|
+| `pnpm dev` | Run the web app (add `CONSENSUS_FORCE_MOCK=1` for keyless demo) |
+| `pnpm dev:mobile` | Start the Expo mobile app |
+| `pnpm build` | Production build of core + web |
+| `pnpm typecheck` | Typecheck every workspace |
+
+## Modes
+
+| Mode | Credits | What it does |
+|------|:-------:|--------------|
+| Consensus | 1 | Independent answers merged into one verdict |
+| Judge | 2 | Scores each answer and crowns the best |
+| Board | 2 | Assigns advisory-board roles (optimist, skeptic, …) |
+| Debate | 3 | Models critique each other, then synthesize |
+
+## Status
+
+Runnable end-to-end against mocks, on web and mobile:
+
+- **The full Consensus loop** — concurrent fan-out, embedding-based agreement, a
+  synthesized verdict with calibrated confidence, live streaming panel
+- **All four modes** — Consensus, Debate, Judge, Board (with role assignment)
+- **Sessions & history** — anonymous sessions, per-tier daily credits, run history,
+  shareable verdict permalinks
+- **Billing** — Stripe Checkout + customer portal + webhooks, tier/mode gating, and a
+  keyless dev-upgrade path so the whole flow is testable locally
+- **Outcome-based calibration** — users report how verdicts turned out; a learned
+  reliability curve feeds back into every new confidence score (VISION.md §4)
+- **Live or mock** — set any provider key and that model goes live automatically; the
+  header shows which mode you're in
+
+Next: real auth (Clerk), file/image inputs, saved boards, and native mobile polish
+(VISION.md §6).

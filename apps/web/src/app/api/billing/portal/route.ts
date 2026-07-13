@@ -1,0 +1,21 @@
+import { ensureUser, getUserId } from "@/lib/session";
+import { appUrl, billingConfigured, stripe } from "@/lib/billing";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/** POST /api/billing/portal — open the Stripe customer portal to manage billing. */
+export async function POST(): Promise<Response> {
+  const userId = await getUserId();
+  if (!userId) return Response.json({ error: "no session" }, { status: 401 });
+  if (!billingConfigured()) return Response.json({ devMode: true });
+
+  const user = ensureUser(userId);
+  if (!user.stripeCustomerId) return Response.json({ error: "no customer" }, { status: 400 });
+
+  const session = await stripe().billingPortal.sessions.create({
+    customer: user.stripeCustomerId,
+    return_url: `${appUrl()}/pricing`,
+  });
+  return Response.json({ url: session.url });
+}

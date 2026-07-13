@@ -1,0 +1,153 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { TIERS, type Tier } from "@consensus/core";
+
+const ORDER: Tier[] = ["free", "pro", "power"];
+
+export default function PricingPage() {
+  const [tier, setTier] = useState<Tier>("free");
+  const [busy, setBusy] = useState<Tier | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  const refresh = () =>
+    fetch("/api/me")
+      .then((r) => r.json())
+      .then((d) => setTier(d.tier))
+      .catch(() => {});
+
+  useEffect(() => {
+    refresh();
+    if (new URLSearchParams(location.search).get("upgraded")) {
+      setNote("You're upgraded — enjoy every mode. 🎉");
+    }
+  }, []);
+
+  const choose = async (plan: Tier) => {
+    if (plan === "free" || plan === tier) return;
+    setBusy(plan);
+    setNote(null);
+    try {
+      const res = await fetch("/api/billing/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ plan }),
+      });
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url; // real Stripe Checkout
+        return;
+      }
+      if (data.devMode) {
+        // No Stripe configured — simulate the upgrade so the flow is testable.
+        await fetch("/api/billing/dev-upgrade", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ tier: plan }),
+        });
+        await refresh();
+        window.dispatchEvent(new Event("consensus:refresh"));
+        setNote(`Upgraded to ${TIERS[plan].label} (dev mode — no Stripe key set).`);
+      }
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const manage = async () => {
+    const res = await fetch("/api/billing/portal", { method: "POST" });
+    const data = await res.json();
+    if (data.url) window.location.href = data.url;
+    else {
+      await fetch("/api/billing/dev-upgrade", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tier: "free" }),
+      });
+      await refresh();
+      window.dispatchEvent(new Event("consensus:refresh"));
+      setNote("Downgraded to Free (dev mode).");
+    }
+  };
+
+  return (
+    <div className="pt-8">
+      <div className="mb-10 text-center">
+        <h1 className="text-3xl font-semibold tracking-tight">Simple, honest pricing</h1>
+        <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
+          Credits meter to real cost — Consensus is 1, Judge and Board are 2, Debate is 3.
+        </p>
+      </div>
+
+      {note && (
+        <div className="mx-auto mb-6 max-w-md rounded-xl border border-brand/30 bg-brand/10 px-4 py-3 text-center text-sm text-brand-soft">
+          {note}
+        </div>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-3 stagger">
+        {ORDER.map((id) => {
+          const t = TIERS[id];
+          const current = id === tier;
+          const highlight = id === "pro";
+          return (
+            <div
+              key={id}
+              className={`card relative flex flex-col p-6 ${
+                highlight ? "border-brand/50 shadow-glow" : ""
+              }`}
+            >
+              {highlight && (
+                <span className="absolute -top-2.5 left-6 rounded-full bg-brand px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                  Most popular
+                </span>
+              )}
+              <div className="text-sm font-medium text-slate-300">{t.label}</div>
+              <div className="mt-2 flex items-baseline gap-1">
+                <span className="text-4xl font-semibold tracking-tight">${t.price}</span>
+                <span className="text-sm text-slate-500">/mo</span>
+              </div>
+
+              <ul className="mt-5 flex-1 space-y-2.5">
+                {t.features.map((f) => (
+                  <li key={f} className="flex gap-2 text-sm text-slate-300">
+                    <span className="mt-0.5 text-brand-soft">✓</span>
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6">
+                {current ? (
+                  <button
+                    className="btn-ghost w-full"
+                    onClick={id === "free" ? undefined : manage}
+                    disabled={id === "free"}
+                  >
+                    {id === "free" ? "Current plan" : "Manage billing"}
+                  </button>
+                ) : (
+                  <button
+                    className={id === "free" ? "btn-ghost w-full" : "btn-primary w-full"}
+                    onClick={() => choose(id)}
+                    disabled={busy === id || id === "free"}
+                  >
+                    {busy === id
+                      ? "…"
+                      : id === "free"
+                        ? "Free forever"
+                        : `Upgrade to ${t.label}`}
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <p className="mt-8 text-center text-xs text-slate-600">
+        No Stripe key set? Upgrades run in dev mode so you can try every tier locally.
+      </p>
+    </div>
+  );
+}

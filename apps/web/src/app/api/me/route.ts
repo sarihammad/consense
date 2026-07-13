@@ -1,0 +1,34 @@
+import { TIERS, type Tier } from "@consensus/core";
+import { ensureUser, getUserId } from "@/lib/session";
+import { billingConfigured } from "@/lib/billing";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function providerMode(): "live" | "mock" {
+  if (process.env.CONSENSUS_FORCE_MOCK === "1") return "mock";
+  const anyKey =
+    process.env.OPENAI_API_KEY ||
+    process.env.ANTHROPIC_API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    process.env.DEEPSEEK_API_KEY;
+  return anyKey ? "live" : "mock";
+}
+
+/** GET /api/me — current session's tier, remaining credits, and runtime mode. */
+export async function GET(): Promise<Response> {
+  const userId = await getUserId();
+  const base = { providerMode: providerMode(), billing: billingConfigured() };
+  if (!userId) {
+    return Response.json({ tier: "free", creditsRemaining: TIERS.free.dailyCredits, ...base });
+  }
+  const user = ensureUser(userId);
+  const tier = user.tier as Tier;
+  return Response.json({
+    tier,
+    label: TIERS[tier].label,
+    creditsRemaining: user.creditsRemaining,
+    dailyCredits: TIERS[tier].dailyCredits,
+    ...base,
+  });
+}

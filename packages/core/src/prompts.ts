@@ -1,0 +1,113 @@
+import type { Mode, PanelAnswer, Role } from "./types";
+
+/**
+ * Prompt library. These strings ARE the product (VISION.md §5) — they are
+ * version-controlled and intended to be A/B tested. Keep them here, not
+ * inlined at call sites.
+ */
+
+/** Instruction shared by every panelist so we get clean structured output. */
+const PANELIST_OUTPUT_CONTRACT = `
+Respond ONLY with a single JSON object, no markdown fencing, of the form:
+{
+  "recommendation": "<one or two sentence bottom-line answer>",
+  "reasoning": "<your full reasoning, a few short paragraphs>",
+  "keyPoints": ["<2-5 load-bearing points>"],
+  "selfConfidence": <integer 0-100, how confident you are in the recommendation>
+}
+Be decisive. If the question is subjective or speculative, still commit to a
+recommendation but reflect the uncertainty in selfConfidence.`.trim();
+
+const ROLE_FRAMING: Record<Role, string> = {
+  optimist:
+    "You are the OPTIMIST on an advisory board. Surface the upside, the best realistic case, and why this could go right. Stay honest — do not invent benefits.",
+  skeptic:
+    "You are the SKEPTIC on an advisory board. Stress-test the idea: failure modes, hidden costs, and what could go wrong. Do not be contrarian for its own sake.",
+  analyst:
+    "You are the ANALYST on an advisory board. Reason quantitatively where possible — tradeoffs, numbers, expected values, and second-order effects.",
+  researcher:
+    "You are the RESEARCHER on an advisory board. Identify what is known vs. unknown, what evidence bears on the question, and what to verify before deciding.",
+  expert:
+    "You are the DOMAIN EXPERT on an advisory board. Apply specialized knowledge relevant to the question and flag field-specific considerations a generalist would miss.",
+};
+
+export function panelistPrompt(question: string, mode: Mode, role?: Role): string {
+  const roleBlock = role ? `${ROLE_FRAMING[role]}\n\n` : "";
+  return `${roleBlock}You are one member of a panel of expert AI advisors. Answer the user's question independently and in your own voice. Another model will later synthesize the whole panel's answers, so give your genuine, well-reasoned position.
+
+QUESTION:
+${question}
+
+${PANELIST_OUTPUT_CONTRACT}`;
+}
+
+/** Debate round 2: a panelist critiques the others before the final synthesis. */
+export function critiquePrompt(
+  question: string,
+  own: PanelAnswer,
+  others: PanelAnswer[]
+): string {
+  const otherText = others
+    .map((a) => `--- ${a.modelId} said ---\n${a.recommendation}\nReasoning: ${a.reasoning}`)
+    .join("\n\n");
+  return `You are a panelist in a structured debate. Here is the question, your own first answer, and the other panelists' answers. Critique the others, concede where they are right, and revise your position if warranted.
+
+QUESTION:
+${question}
+
+YOUR FIRST ANSWER:
+${own.recommendation}
+
+OTHER PANELISTS:
+${otherText}
+
+${PANELIST_OUTPUT_CONTRACT}`;
+}
+
+/**
+ * The synthesizer prompt — turns N independent answers into one Verdict. This
+ * is the highest-leverage prompt in the system.
+ */
+export function synthesizerPrompt(
+  question: string,
+  answers: PanelAnswer[],
+  agreementScore: number,
+  mode: Mode
+): string {
+  const panel = answers
+    .filter((a) => !a.failed)
+    .map(
+      (a) =>
+        `### ${a.modelId}${a.role ? ` (role: ${a.role})` : ""}\nRecommendation: ${a.recommendation}\nSelf-confidence: ${a.selfConfidence}\nKey points: ${a.keyPoints.join("; ")}\nReasoning: ${a.reasoning}`
+    )
+    .join("\n\n");
+
+  const judgeExtra =
+    mode === "judge"
+      ? `\nThis is JUDGE mode: also decide which single panelist gave the best answer and why (most evidence, most rigor, fewest unwarranted assumptions). Put the winner and reasons at the START of "recommendation".`
+      : "";
+
+  return `You are the Consensus synthesizer. ${answers.length} expert AI models answered a question independently. Your job is to merge them into ONE trustworthy verdict a person can act on.
+
+You are given a computed AGREEMENT SCORE of ${agreementScore} (0-100), derived from how semantically aligned the models' recommendations are. Treat it as ground truth about alignment. Your "confidence" should be informed by it, but ALSO by:
+- how verifiable/factual the question is (cap confidence for subjective or speculative questions — you cannot be 95% sure whether someone should quit their job),
+- the quality and consistency of the reasoning (not just the vote count),
+- and known model overconfidence (discount inflated self-confidence).
+
+QUESTION:
+${question}
+
+PANEL ANSWERS:
+${panel}
+${judgeExtra}
+
+Respond ONLY with a single JSON object, no markdown fencing:
+{
+  "recommendation": "<the single clear recommendation, 1-3 sentences, decisive and actionable>",
+  "confidence": <integer 0-100, calibrated per the guidance above>,
+  "agreements": [{"statement": "<a point where multiple models agreed>", "modelIds": ["<ids that hold it>"]}],
+  "disagreements": [{"modelId": "<id>", "position": "<how this model diverged>"}],
+  "risks": ["<the key risks or caveats to watch>"],
+  "majority": "<e.g. '3/4 recommend: buy' — a one-line vote tally if the question has a yes/no shape, else omit>"
+}`;
+}

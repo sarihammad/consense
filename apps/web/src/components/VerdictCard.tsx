@@ -1,0 +1,189 @@
+"use client";
+
+import { useState } from "react";
+import { getModel, type Mode, type PanelAnswer, type Verdict } from "@consensus/core";
+import { ConfidenceMeter } from "./ConfidenceMeter";
+import { ModelAnswer } from "./ModelAnswer";
+import { OutcomePrompt } from "./OutcomePrompt";
+import { CalibrationNote } from "./CalibrationNote";
+
+function ModelDots({ ids }: { ids: string[] }) {
+  return (
+    <span className="ml-2 inline-flex gap-1 align-middle">
+      {ids.map((id) => (
+        <span
+          key={id}
+          className="h-2 w-2 rounded-full ring-2 ring-ink-soft"
+          style={{ background: getModel(id)?.color ?? "#94a3b8" }}
+          title={getModel(id)?.label ?? id}
+        />
+      ))}
+    </span>
+  );
+}
+
+export function VerdictCard({
+  verdict,
+  answers,
+  order,
+  runId,
+  owned = false,
+  onRerun,
+}: {
+  verdict: Verdict;
+  answers: PanelAnswer[];
+  order: string[];
+  runId?: string;
+  owned?: boolean;
+  onRerun?: (mode: Mode) => void;
+}) {
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const ordered = order
+    .map((id) => answers.find((a) => a.modelId === id))
+    .filter((a): a is PanelAnswer => Boolean(a));
+
+  const share = async () => {
+    if (!runId) return;
+    setSharing(true);
+    try {
+      const res = await fetch(`/api/runs/${runId}/share`, { method: "POST" });
+      const data = await res.json();
+      const url = `${window.location.origin}${data.url}`;
+      setShareUrl(url);
+      await navigator.clipboard?.writeText(url).catch(() => {});
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4 stagger">
+      {/* Headline verdict */}
+      <div className="card relative overflow-hidden p-6 sm:p-7">
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand/60 to-transparent"
+          aria-hidden
+        />
+        <div className="mb-4 flex items-center gap-2">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-soft">
+            Recommendation
+          </span>
+          {verdict.majority && (
+            <span className="chip ml-auto border-ink-line text-slate-400">{verdict.majority}</span>
+          )}
+        </div>
+        <p className="font-serif text-2xl leading-snug text-slate-50 sm:text-[1.7rem]">
+          {verdict.recommendation}
+        </p>
+
+        <div className="mt-7 grid gap-6 sm:grid-cols-[1.6fr_1fr]">
+          <ConfidenceMeter value={verdict.confidence} />
+          <div className="sm:border-l sm:border-ink-line sm:pl-6">
+            <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              Models aligned
+            </div>
+            <div className="text-3xl font-semibold tabular-nums">{verdict.agreementScore}%</div>
+            <p className="mt-1 text-[11px] leading-tight text-slate-600">
+              computed from answer similarity
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Outcome capture (only on runs this session owns) */}
+      {owned && runId && <OutcomePrompt runId={runId} />}
+
+      {/* Agreements */}
+      {verdict.agreements.length > 0 && (
+        <div className="card p-5">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-emerald-400">
+            <span>✓</span> Where they agreed
+          </h3>
+          <ul className="space-y-2.5">
+            {verdict.agreements.map((a, i) => (
+              <li key={i} className="text-sm text-slate-300">
+                {a.statement}
+                <ModelDots ids={a.modelIds} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Disagreements */}
+      {verdict.disagreements.length > 0 && (
+        <div className="card p-5">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-amber-400">
+            <span>⚠</span> Where they split
+          </h3>
+          <ul className="space-y-2.5">
+            {verdict.disagreements.map((d, i) => (
+              <li key={i} className="flex gap-2 text-sm">
+                <span
+                  className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+                  style={{ background: getModel(d.modelId)?.color ?? "#94a3b8" }}
+                />
+                <span className="text-slate-300">
+                  <span className="font-medium" style={{ color: getModel(d.modelId)?.color }}>
+                    {getModel(d.modelId)?.short ?? d.modelId}:
+                  </span>{" "}
+                  {d.position}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Risks */}
+      {verdict.risks.length > 0 && (
+        <div className="card p-5">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-rose-400">
+            <span>⚑</span> Risks to watch
+          </h3>
+          <ul className="space-y-2">
+            {verdict.risks.map((r, i) => (
+              <li key={i} className="flex gap-2 text-sm text-slate-300">
+                <span className="text-slate-600">•</span>
+                <span>{r}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Read every model */}
+      <div className="card p-5">
+        <h3 className="mb-3 text-sm font-semibold text-slate-300">Read every model</h3>
+        <div className="space-y-2">
+          {ordered.map((a) => (
+            <ModelAnswer key={a.modelId} answer={a} />
+          ))}
+        </div>
+      </div>
+
+      {/* Trust signal */}
+      <CalibrationNote />
+
+      {/* Actions */}
+      <div className="flex flex-wrap items-center gap-2">
+        {runId && (
+          <button className="btn-ghost" onClick={share} disabled={sharing}>
+            {shareUrl ? "Link copied ✓" : sharing ? "Sharing…" : "Share verdict"}
+          </button>
+        )}
+        {onRerun && (
+          <button className="btn-ghost" onClick={() => onRerun("debate")}>
+            Run as Debate
+          </button>
+        )}
+      </div>
+      {shareUrl && (
+        <p className="break-all text-xs text-slate-500">
+          Public link: <span className="text-brand-soft">{shareUrl}</span>
+        </p>
+      )}
+    </div>
+  );
+}

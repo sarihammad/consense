@@ -1,0 +1,165 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { tierAllowsMode, type Mode, type Tier } from "@consensus/core";
+import { useConsensus } from "@/lib/useConsensus";
+import { ModeSelector } from "@/components/ModeSelector";
+import { PanelStatus } from "@/components/PanelStatus";
+import { VerdictCard } from "@/components/VerdictCard";
+
+const EXAMPLES = [
+  "Should I take the startup job or stay at my stable company?",
+  "Is now a good time to buy a house if I plan to move in 4 years?",
+  "Should we rewrite our backend in Rust or stay on Node?",
+];
+
+export default function Home() {
+  const { state, ask, reset } = useConsensus();
+  const [question, setQuestion] = useState("");
+  const [mode, setMode] = useState<Mode>("consensus");
+  const [tier, setTier] = useState<Tier>("free");
+
+  useEffect(() => {
+    fetch("/api/me")
+      .then((r) => r.json())
+      .then((d) => setTier(d.tier))
+      .catch(() => {});
+    const onRefresh = () =>
+      fetch("/api/me")
+        .then((r) => r.json())
+        .then((d) => setTier(d.tier))
+        .catch(() => {});
+    window.addEventListener("consensus:refresh", onRefresh);
+    return () => window.removeEventListener("consensus:refresh", onRefresh);
+  }, []);
+
+  const busy = state.status === "running" || state.status === "synthesizing";
+  const showResult = state.status === "complete" && state.verdict;
+  const idle = state.status === "idle";
+
+  const submit = (q = question, m = mode) => {
+    const trimmed = q.trim();
+    if (!trimmed || busy) return;
+    setQuestion(trimmed);
+    ask(trimmed, m);
+  };
+
+  const answers = state.order
+    .map((id) => state.answers[id])
+    .filter((a): a is NonNullable<typeof a> => Boolean(a));
+
+  const upgradeError = state.errorCode === "tier_locked" || state.errorCode === "no_credits";
+
+  return (
+    <div className="pt-6">
+      {idle && (
+        <div className="mb-8 animate-fade-up text-center">
+          <h1 className="text-4xl font-semibold tracking-tight sm:text-[2.75rem]">
+            Don&apos;t ask one AI.
+            <br className="sm:hidden" />{" "}
+            <span className="bg-gradient-to-r from-brand-soft via-indigo-300 to-sky-300 bg-clip-text text-transparent">
+              Ask all of them.
+            </span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-slate-400">
+            One question goes to every top model. They reason independently, then
+            Consensus synthesizes a single verdict — with a calibrated confidence
+            score and exactly where they agreed and split.
+          </p>
+        </div>
+      )}
+
+      {(idle || busy) && (
+        <div className="animate-fade-up rounded-2xl border border-ink-line bg-ink-soft/80 p-4 shadow-card backdrop-blur-sm transition-shadow focus-within:shadow-glow sm:p-5">
+          <textarea
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit();
+            }}
+            disabled={busy}
+            rows={3}
+            placeholder="What would you like help deciding?"
+            className="w-full resize-none bg-transparent text-lg leading-relaxed outline-none placeholder:text-slate-600 disabled:opacity-60"
+          />
+          <div className="mt-4 space-y-3">
+            <ModeSelector value={mode} onChange={setMode} disabled={busy} tier={tier} />
+            <div className="flex items-center justify-between">
+              <span className="hidden text-xs text-slate-600 sm:block">
+                ⌘↵ to ask · {mode === "consensus" ? "1 credit" : "more for deeper modes"}
+              </span>
+              <button
+                className="btn-primary ml-auto"
+                onClick={() => submit()}
+                disabled={busy || !question.trim()}
+              >
+                {busy ? "Asking…" : "Ask Consensus"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {idle && (
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          {EXAMPLES.map((ex) => (
+            <button
+              key={ex}
+              onClick={() => submit(ex, mode)}
+              className="chip border-ink-line text-slate-400 transition-colors hover:border-slate-600 hover:text-slate-200"
+            >
+              {ex}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {!idle && (
+        <div className="mb-4 mt-6 flex items-start gap-3">
+          <div className="flex-1">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
+              Question · {mode}
+            </div>
+            <p className="mt-1 text-lg font-medium text-slate-200">{question}</p>
+          </div>
+          {(showResult || state.status === "error") && (
+            <button
+              className="btn-ghost shrink-0"
+              onClick={() => {
+                reset();
+                setQuestion("");
+              }}
+            >
+              New question
+            </button>
+          )}
+        </div>
+      )}
+
+      {busy && <PanelStatus state={state} />}
+
+      {state.status === "error" && (
+        <div className="card animate-fade-up border-rose-500/30 bg-rose-500/5 p-5">
+          <p className="text-sm text-rose-300">{state.error || "Something went wrong."}</p>
+          {upgradeError && (
+            <Link href="/pricing" className="btn-primary mt-3">
+              See plans →
+            </Link>
+          )}
+        </div>
+      )}
+
+      {showResult && state.verdict && (
+        <VerdictCard
+          verdict={state.verdict}
+          answers={answers}
+          order={state.order}
+          runId={state.runId}
+          owned
+          onRerun={(m) => submit(question, m)}
+        />
+      )}
+    </div>
+  );
+}
