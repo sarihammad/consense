@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { Header } from "@/components/Header";
+import { clerkConfigured } from "@/lib/auth";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+function Shell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className="font-sans">
@@ -30,4 +32,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </body>
     </html>
   );
+}
+
+/**
+ * ClerkProvider throws if rendered without a publishable key, so it's only
+ * mounted when Clerk is actually configured — the app runs fine without it,
+ * using the anonymous session (see middleware.ts / lib/session.ts).
+ */
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  if (clerkConfigured()) {
+    return (
+      <ClerkProvider
+        appearance={{ variables: { colorPrimary: "#6d5efc", colorBackground: "#0f1219" } }}
+      >
+        <Shell>{children}</Shell>
+      </ClerkProvider>
+    );
+  }
+  return <Shell>{children}</Shell>;
 }

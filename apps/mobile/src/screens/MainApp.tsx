@@ -1,0 +1,359 @@
+import { useEffect, useState } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { StatusBar } from "expo-status-bar";
+import {
+  getModel,
+  MODE_CREDITS,
+  tierAllowsMode,
+  type Mode,
+  type PanelAnswer,
+  type Tier,
+  type Verdict,
+} from "@consensus/core";
+import { useConsensus, type PanelState } from "../useConsensus";
+import { API_BASE_URL } from "../config";
+
+const MODES: { id: Mode; label: string }[] = [
+  { id: "consensus", label: "Consensus" },
+  { id: "debate", label: "Debate" },
+  { id: "judge", label: "Judge" },
+  { id: "board", label: "Board" },
+];
+
+const DOT: Record<PanelState, string> = {
+  waiting: "#475569",
+  thinking: "#fbbf24",
+  done: "#34d399",
+  failed: "#f43f5e",
+};
+
+export interface MainAppProps {
+  getToken?: () => Promise<string | null>;
+  onUpgradePress?: () => void;
+  onSignOutPress?: () => void;
+}
+
+export default function MainApp({ getToken, onUpgradePress, onSignOutPress }: MainAppProps) {
+  const { state, ask, reset } = useConsensus(getToken);
+  const [question, setQuestion] = useState("");
+  const [mode, setMode] = useState<Mode>("consensus");
+  const [tier, setTier] = useState<Tier>("free");
+  const [credits, setCredits] = useState<number | null>(null);
+
+  const refreshMe = async () => {
+    try {
+      const token = await getToken?.();
+      const res = await fetch(`${API_BASE_URL}/api/me`, {
+        headers: token ? { authorization: `Bearer ${token}` } : {},
+      });
+      const data = await res.json();
+      setTier(data.tier ?? "free");
+      setCredits(data.creditsRemaining ?? null);
+    } catch {
+      /* ignore — mode gating just stays permissive at "free" */
+    }
+  };
+
+  useEffect(() => {
+    refreshMe();
+  }, []);
+
+  // Credits change server-side once a run settles — refetch right after.
+  useEffect(() => {
+    if (state.status === "complete" || state.status === "error") refreshMe();
+  }, [state.status]);
+
+  const busy = state.status === "running" || state.status === "synthesizing";
+  const showResult = state.status === "complete" && state.verdict;
+  const upgradeError = state.errorCode === "tier_locked" || state.errorCode === "no_credits";
+
+  const submit = () => {
+    const q = question.trim();
+    if (!q || busy) return;
+    ask(q, mode);
+  };
+
+  return (
+    <View style={s.root}>
+      <StatusBar style="light" />
+      <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
+        <View style={s.header}>
+          <View style={s.logo}>
+            <Text style={s.logoText}>C</Text>
+          </View>
+          <Text style={s.brand}>Consensus</Text>
+          {credits !== null && (
+            <Text style={s.creditsPill}>{credits >= 100000 ? "∞" : credits} cr</Text>
+          )}
+          {onSignOutPress && (
+            <TouchableOpacity onPress={onSignOutPress} style={{ marginLeft: 8 }}>
+              <Text style={s.link}>Sign out</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {state.status === "idle" && (
+          <Text style={s.tagline}>
+            Don't ask one AI. <Text style={{ color: "#8b7dff" }}>Ask all of them.</Text>
+          </Text>
+        )}
+
+        {(state.status === "idle" || busy) && (
+          <View style={s.card}>
+            <TextInput
+              style={s.input}
+              placeholder="What would you like help deciding?"
+              placeholderTextColor="#475569"
+              multiline
+              value={question}
+              editable={!busy}
+              onChangeText={setQuestion}
+            />
+            <View style={s.modeRow}>
+              {MODES.map((m) => {
+                const locked = !tierAllowsMode(tier, m.id);
+                return (
+                  <TouchableOpacity
+                    key={m.id}
+                    disabled={busy}
+                    onPress={() => (locked ? onUpgradePress?.() : setMode(m.id))}
+                    style={[s.modeChip, mode === m.id && s.modeChipActive]}
+                  >
+                    <Text style={[s.modeText, mode === m.id && s.modeTextActive]}>
+                      {m.label} · {locked ? "🔒" : `${MODE_CREDITS[m.id]}cr`}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            <TouchableOpacity
+              style={[s.btn, (busy || !question.trim()) && s.btnDisabled]}
+              onPress={submit}
+              disabled={busy || !question.trim()}
+            >
+              <Text style={s.btnText}>{busy ? "Asking…" : "Ask Consensus"}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {!busy && state.status !== "idle" && (
+          <View style={s.qEcho}>
+            <Text style={s.qLabel}>QUESTION · {mode}</Text>
+            <Text style={s.qText}>{question}</Text>
+            <TouchableOpacity
+              onPress={() => {
+                reset();
+                setQuestion("");
+              }}
+            >
+              <Text style={s.link}>New question</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {busy && <Panel state={state} />}
+        {state.status === "error" && (
+          <View style={[s.card, { borderColor: "#7f1d1d" }]}>
+            <Text style={{ color: "#fca5a5" }}>{state.error || "Something went wrong."}</Text>
+            {upgradeError && onUpgradePress && (
+              <TouchableOpacity style={[s.btn, { marginTop: 12 }]} onPress={onUpgradePress}>
+                <Text style={s.btnText}>See plans</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+        {showResult && state.verdict && <VerdictView verdict={state.verdict} state={state} />}
+      </ScrollView>
+    </View>
+  );
+}
+
+function Panel({ state }: { state: ReturnType<typeof useConsensus>["state"] }) {
+  return (
+    <View style={s.card}>
+      <Text style={s.sectionLabel}>Convening the panel</Text>
+      {state.order.map((id) => {
+        const m = getModel(id);
+        const st = state.panel[id] ?? "waiting";
+        return (
+          <View key={id} style={s.panelRow}>
+            <View style={[s.dot, { backgroundColor: DOT[st] }]} />
+            <Text style={[s.modelName, { color: m?.color ?? "#cbd5e1" }]}>{m?.label ?? id}</Text>
+            <Text style={s.panelState}>{st === "thinking" ? "reasoning…" : st}</Text>
+          </View>
+        );
+      })}
+      <Text style={[s.synth, { color: state.status === "synthesizing" ? "#8b7dff" : "#475569" }]}>
+        {state.status === "synthesizing" ? "Synthesizing the verdict…" : "Synthesis"}
+      </Text>
+    </View>
+  );
+}
+
+function VerdictView({
+  verdict,
+  state,
+}: {
+  verdict: Verdict;
+  state: ReturnType<typeof useConsensus>["state"];
+}) {
+  const answers: PanelAnswer[] = state.order
+    .map((id) => state.answers[id])
+    .filter((a): a is PanelAnswer => Boolean(a));
+
+  return (
+    <View>
+      <View style={s.card}>
+        <Text style={s.recLabel}>RECOMMENDATION</Text>
+        <Text style={s.rec}>{verdict.recommendation}</Text>
+        <View style={s.meterHeader}>
+          <Text style={s.meterLabel}>CONFIDENCE</Text>
+          <Text style={s.meterValue}>{verdict.confidence}%</Text>
+        </View>
+        <View style={s.meterTrack}>
+          <View style={[s.meterFill, { width: `${verdict.confidence}%` }]} />
+        </View>
+        <Text style={s.aligned}>Models aligned · {verdict.agreementScore}%</Text>
+        {verdict.majority && <Text style={s.majority}>{verdict.majority}</Text>}
+      </View>
+
+      {verdict.agreements.length > 0 && (
+        <View style={s.card}>
+          <Text style={[s.sectionLabel, { color: "#34d399" }]}>✓ Where they agreed</Text>
+          {verdict.agreements.map((a, i) => (
+            <Text key={i} style={s.bullet}>
+              • {a.statement}
+            </Text>
+          ))}
+        </View>
+      )}
+
+      {verdict.disagreements.length > 0 && (
+        <View style={s.card}>
+          <Text style={[s.sectionLabel, { color: "#fbbf24" }]}>⚠ Where they split</Text>
+          {verdict.disagreements.map((d, i) => (
+            <Text key={i} style={s.bullet}>
+              <Text style={{ color: getModel(d.modelId)?.color ?? "#cbd5e1" }}>
+                {getModel(d.modelId)?.short ?? d.modelId}:{" "}
+              </Text>
+              {d.position}
+            </Text>
+          ))}
+        </View>
+      )}
+
+      {verdict.risks.length > 0 && (
+        <View style={s.card}>
+          <Text style={[s.sectionLabel, { color: "#f43f5e" }]}>⚑ Risks to watch</Text>
+          {verdict.risks.map((r, i) => (
+            <Text key={i} style={s.bullet}>
+              • {r}
+            </Text>
+          ))}
+        </View>
+      )}
+
+      <View style={s.card}>
+        <Text style={s.sectionLabel}>Read every model</Text>
+        {answers.map((a) => (
+          <View key={a.modelId} style={s.answerRow}>
+            <View style={[s.dot, { backgroundColor: getModel(a.modelId)?.color ?? "#94a3b8" }]} />
+            <View style={{ flex: 1 }}>
+              <Text style={[s.modelName, { color: getModel(a.modelId)?.color }]}>
+                {getModel(a.modelId)?.label ?? a.modelId}
+                {a.role ? ` · ${a.role}` : ""}
+              </Text>
+              <Text style={s.answerText}>
+                {a.failed ? "No response." : a.recommendation}
+              </Text>
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#0b0d12" },
+  scroll: { padding: 18, paddingTop: 64, paddingBottom: 48 },
+  header: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 20 },
+  logo: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    backgroundColor: "#6d5efc",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  logoText: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  brand: { color: "#e7e9ee", fontSize: 17, fontWeight: "700" },
+  creditsPill: {
+    marginLeft: "auto",
+    color: "#c7bfff",
+    fontSize: 12,
+    borderWidth: 1,
+    borderColor: "#1e222c",
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  tagline: { color: "#e7e9ee", fontSize: 26, fontWeight: "700", marginBottom: 18, lineHeight: 32 },
+  card: {
+    backgroundColor: "rgba(18,21,29,0.7)",
+    borderWidth: 1,
+    borderColor: "#1e222c",
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 12,
+  },
+  input: { color: "#e7e9ee", fontSize: 17, minHeight: 70, textAlignVertical: "top" },
+  modeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14, marginBottom: 14 },
+  modeChip: {
+    borderWidth: 1,
+    borderColor: "#1e222c",
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  modeChipActive: { borderColor: "rgba(109,94,252,0.6)", backgroundColor: "rgba(109,94,252,0.15)" },
+  modeText: { color: "#94a3b8", fontSize: 12 },
+  modeTextActive: { color: "#c7bfff" },
+  btn: {
+    backgroundColor: "#6d5efc",
+    borderRadius: 12,
+    paddingVertical: 13,
+    alignItems: "center",
+  },
+  btnDisabled: { opacity: 0.4 },
+  btnText: { color: "#fff", fontWeight: "600", fontSize: 15 },
+  qEcho: { marginBottom: 12 },
+  qLabel: { color: "#475569", fontSize: 11, fontWeight: "600", letterSpacing: 1 },
+  qText: { color: "#e2e8f0", fontSize: 18, fontWeight: "600", marginTop: 4, marginBottom: 6 },
+  link: { color: "#8b7dff", fontSize: 13 },
+  sectionLabel: { color: "#94a3b8", fontSize: 13, fontWeight: "700", marginBottom: 10 },
+  panelRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 5 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  modelName: { fontSize: 14, fontWeight: "600" },
+  panelState: { color: "#64748b", fontSize: 12, marginLeft: "auto" },
+  synth: { marginTop: 12, fontSize: 13, borderTopWidth: 1, borderTopColor: "#1e222c", paddingTop: 12 },
+  recLabel: { color: "#8b7dff", fontSize: 11, fontWeight: "700", letterSpacing: 2, marginBottom: 8 },
+  rec: { color: "#f8fafc", fontSize: 19, fontWeight: "600", lineHeight: 26 },
+  meterHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginTop: 18 },
+  meterLabel: { color: "#64748b", fontSize: 11, fontWeight: "600", letterSpacing: 1 },
+  meterValue: { color: "#e7e9ee", fontSize: 24, fontWeight: "700" },
+  meterTrack: { height: 10, backgroundColor: "rgba(0,0,0,0.4)", borderRadius: 999, marginTop: 6, overflow: "hidden" },
+  meterFill: { height: 10, backgroundColor: "#34d399", borderRadius: 999 },
+  aligned: { color: "#94a3b8", fontSize: 12, marginTop: 10 },
+  majority: { color: "#64748b", fontSize: 12, marginTop: 2 },
+  bullet: { color: "#cbd5e1", fontSize: 14, lineHeight: 21, marginBottom: 6 },
+  answerRow: { flexDirection: "row", gap: 10, paddingVertical: 8, alignItems: "flex-start" },
+  answerText: { color: "#94a3b8", fontSize: 13, marginTop: 3, lineHeight: 19 },
+});

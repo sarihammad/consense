@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AuthControls } from "./AuthControls";
 
 interface Me {
   tier: string;
   label?: string;
   creditsRemaining: number;
   providerMode: "live" | "mock";
+  auth: "clerk" | "anonymous";
 }
 
 /** Top bar: wordmark, provider-mode dot, credits pill, tier + nav. */
@@ -76,6 +78,7 @@ export function Header() {
             {me.creditsRemaining >= 100000 ? "∞" : me.creditsRemaining} cr
           </span>
         )}
+        {me?.auth === "clerk" && <AuthControls />}
       </nav>
     </header>
   );

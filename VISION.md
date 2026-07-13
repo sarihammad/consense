@@ -182,9 +182,9 @@ The synthesizer receives all three and produces the final number, but the **agre
 | UI | Tailwind + shadcn/ui | Fast, clean, accessible components |
 | LLM plumbing | Vercel AI SDK | Unified interface across OpenAI/Anthropic/Google/DeepSeek |
 | Synthesizer | Claude Opus 4.8 | Strongest structured reasoning for the merge step |
-| Auth | Clerk (or Auth.js) | Drop-in, handles sessions + social login |
+| Auth | Clerk | One project, shared by web (cookie session) and mobile (Bearer token); standard email/password + Google/Apple OAuth |
 | DB | Postgres (Neon/Supabase) + Drizzle | Serverless-friendly, typed queries |
-| Payments | Stripe (Checkout + Billing) | Subscriptions + metered credits |
+| Payments | Stripe (web) + RevenueCat (mobile) | Two rails reconciled server-side into one effective tier per user — see §5a |
 | Cache/limits | Upstash Redis | Rate limiting + run cache |
 | Mobile | Expo (React Native) | Native iOS/Android over the same backend API |
 | Monorepo | pnpm workspaces | `packages/core` shared by `apps/web` + `apps/mobile` |
@@ -204,6 +204,16 @@ consensus/
 ```
 
 > **Dev note:** for a zero-setup runnable MVP, local persistence uses SQLite (Drizzle + better-sqlite3) and provider adapters default to **mock** responses. Production swaps to Postgres and real provider keys via env — no pipeline changes, since both sit behind the adapter/registry interfaces.
+
+### §5a — Combining Stripe (web) and RevenueCat (mobile) subscriptions
+
+Two different rails sell the same tiers, so they need reconciling into one entitlement per user rather than each independently owning `users.tier`:
+
+- **Identity is the join key.** RevenueCat's `appUserID` is set to the same Clerk user id used everywhere else (`Purchases.configure({ appUserID: clerkUserId })`), so a purchase made in the iOS/Android app and a subscription made on the web both reference the *same* row — no separate account-linking flow.
+- **Each rail is tracked independently** (`stripeTier`/`stripeActive`, `revenueCatTier`/`revenueCatActive`). Neither webhook needs to know the other rail exists.
+- **The effective tier is always the higher of the two**, recomputed on every webhook. This means: subscribing on the web then opening the app doesn't lose Pro access; an expired mobile trial doesn't downgrade someone paying via Stripe; whichever rail is currently active wins.
+- **RevenueCat webhooks only grant/revoke on events that actually change entitlement.** `CANCELLATION` (auto-renew off) and `BILLING_ISSUE` (grace period) do *not* end access — only `EXPIRATION` does, per RevenueCat's own guidance, since the user is still entitled until then.
+- **Never trust the client for purchase state.** After a mobile purchase, the app calls a backend endpoint that re-fetches the subscriber record from RevenueCat's REST API (using the secret key) rather than trusting the client-reported result — the webhook and this endpoint are the only two ways a tier is ever granted.
 
 ### Data model (sketch)
 
@@ -229,19 +239,19 @@ outcomes     (id, run_id, user_reported_result, created_at)   -- fuels calibrati
 - Free tier with daily limit
 - Shareable public verdict permalinks
 
-### v1.1 — depth
+### v1.1 — depth (done)
 - **Debate**, **Judge**, and **Board** modes
-- Follow-up questions (threaded on a run, panel re-convenes with context)
-- Stripe billing + credits
+- **Clerk auth** — standard email/password + Google/Apple OAuth, web + mobile
+- **Stripe (web) + RevenueCat (mobile) billing**, reconciled into one effective tier (§5a)
+- **Outcome tracking → calibration loop** ("Did buying the house work out?") — shipped ahead of schedule since it's the moat (§4)
 - Model selection (pick which models sit on your panel)
 
 ### v2 — moat & expansion
-- Outcome tracking → calibration loop ("Did buying the house work out?")
+- Follow-up questions (threaded on a run, panel re-convenes with context)
 - File & image inputs (the panel reads your PDF/contract/chart)
 - Voice input
 - Saved "boards" (reusable role panels for recurring decision types)
 - API access for developers
-- Native mobile (React Native / Expo)
 - Decision templates (Job offer, House purchase, Investment, Medical second opinion, Code review)
 
 ---

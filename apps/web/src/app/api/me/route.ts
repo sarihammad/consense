@@ -1,5 +1,5 @@
 import { TIERS, type Tier } from "@consensus/core";
-import { ensureUser, getUserId } from "@/lib/session";
+import { clerkConfigured, ensureUser, getUserId } from "@/lib/session";
 import { billingConfigured } from "@/lib/billing";
 
 export const runtime = "nodejs";
@@ -18,7 +18,11 @@ function providerMode(): "live" | "mock" {
 /** GET /api/me — current session's tier, remaining credits, and runtime mode. */
 export async function GET(): Promise<Response> {
   const userId = await getUserId();
-  const base = { providerMode: providerMode(), billing: billingConfigured() };
+  const base = {
+    providerMode: providerMode(),
+    billing: billingConfigured(),
+    auth: clerkConfigured() ? "clerk" : "anonymous",
+  };
   if (!userId) {
     return Response.json({ tier: "free", creditsRemaining: TIERS.free.dailyCredits, ...base });
   }
@@ -29,6 +33,8 @@ export async function GET(): Promise<Response> {
     label: TIERS[tier].label,
     creditsRemaining: user.creditsRemaining,
     dailyCredits: TIERS[tier].dailyCredits,
+    stripeActive: user.stripeActive,
+    revenueCatActive: user.revenueCatActive,
     ...base,
   });
 }

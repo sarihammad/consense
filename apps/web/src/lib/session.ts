@@ -1,19 +1,27 @@
 import { cookies } from "next/headers";
+import { auth as clerkAuth } from "@clerk/nextjs/server";
 import { db, schema } from "@/db/client";
 import { eq } from "drizzle-orm";
 import { dailyCreditsFor, type Tier } from "@consensus/core";
 import { COOKIE } from "@/lib/constants";
+import { clerkConfigured } from "@/lib/auth";
 
 /**
- * Lightweight session. For the MVP we identify users by an anonymous `cid`
- * cookie (set by middleware), which is enough for run history and per-user
- * daily rate limiting. Production swaps this for real auth (Clerk) — see
- * VISION.md §5 — without changing the repository interface below.
+ * Session identity. With Clerk configured, the user id is Clerk's own id
+ * (`user_xxx`) resolved from either the web session cookie or a mobile
+ * Bearer token — clerkMiddleware() authenticates both against the same
+ * request context, which is what lets one backend serve web and Expo. With
+ * no Clerk keys set, we fall back to the anonymous `cid` cookie (set by
+ * middleware) so the app runs standalone.
  */
 
-export { COOKIE };
+export { COOKIE, clerkConfigured };
 
 export async function getUserId(): Promise<string | null> {
+  if (clerkConfigured()) {
+    const { userId } = await clerkAuth();
+    return userId;
+  }
   const store = await cookies();
   return store.get(COOKIE)?.value ?? null;
 }
@@ -29,16 +37,18 @@ export function ensureUser(userId: string): schema.UserRow {
   const now = Math.floor(Date.now() / 1000);
   const existing = db.select().from(schema.users).where(eq(schema.users.id, userId)).get();
   if (!existing) {
-    const grant = dailyCreditsFor("free");
-    const row: typeof schema.users.$inferInsert = {
-      id: userId,
-      tier: "free",
-      creditsRemaining: grant,
-      creditsResetAt: startOfNextDay(),
-      createdAt: now,
-    };
-    db.insert(schema.users).values(row).run();
-    return { ...row, email: null, stripeCustomerId: null, stripeSubscriptionId: null } as schema.UserRow;
+    db.insert(schema.users)
+      .values({
+        id: userId,
+        tier: "free",
+        creditsRemaining: dailyCreditsFor("free"),
+        creditsResetAt: startOfNextDay(),
+        createdAt: now,
+      })
+      .run();
+    // Re-select so the returned row reflects every column's schema default
+    // (email, stripe*, revenueCat*) instead of hand-listing them here.
+    return db.select().from(schema.users).where(eq(schema.users.id, userId)).get()!;
   }
   if (existing.creditsResetAt <= now) {
     const grant = dailyCreditsFor(existing.tier as Tier);

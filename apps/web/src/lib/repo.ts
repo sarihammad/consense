@@ -117,27 +117,10 @@ export function getOutcome(runId: string): schema.OutcomeRow | null {
 }
 
 /* ----------------------------- billing ------------------------------ */
+// Dual-source subscription tracking (Stripe web + RevenueCat mobile) lives in
+// lib/subscriptions.ts, which reconciles both into a single effective tier.
 
-export function setUserTier(userId: string, tier: string): void {
-  db.update(schema.users).set({ tier }).where(eq(schema.users.id, userId)).run();
-}
-
-export function setStripeIds(
-  userId: string,
-  ids: { customerId?: string; subscriptionId?: string | null }
-): void {
-  const patch: Partial<schema.UserRow> = {};
-  if (ids.customerId !== undefined) patch.stripeCustomerId = ids.customerId;
-  if (ids.subscriptionId !== undefined) patch.stripeSubscriptionId = ids.subscriptionId;
-  db.update(schema.users).set(patch).where(eq(schema.users.id, userId)).run();
-}
-
-export function findUserByCustomer(customerId: string): schema.UserRow | null {
-  return (
-    db
-      .select()
-      .from(schema.users)
-      .where(eq(schema.users.stripeCustomerId, customerId))
-      .get() ?? null
-  );
+/** Attach a Stripe customer id before the subscription itself exists yet. */
+export function setStripeCustomerId(userId: string, customerId: string): void {
+  db.update(schema.users).set({ stripeCustomerId: customerId }).where(eq(schema.users.id, userId)).run();
 }

@@ -1,0 +1,124 @@
+import { useEffect, useState } from "react";
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import type { PurchasesOffering, PurchasesPackage } from "react-native-purchases";
+import { TIERS } from "@consensus/core";
+import { getOffering, purchasePackage } from "../revenuecat";
+import { revenueCatConfigured } from "../config";
+import { API_BASE_URL } from "../config";
+
+export default function Paywall({
+  getToken,
+  onClose,
+}: {
+  getToken?: () => Promise<string | null>;
+  onClose: () => void;
+}) {
+  const [offering, setOffering] = useState<PurchasesOffering | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getOffering()
+      .then(setOffering)
+      .finally(() => setLoading(false));
+  }, []);
+
+  const buy = async (pkg: PurchasesPackage) => {
+    setBusy(pkg.identifier);
+    setError(null);
+    try {
+      await purchasePackage(pkg);
+      // Confirm server-side (never trust the client alone) then let the
+      // effective tier take hold before returning to the app.
+      const token = await getToken?.();
+      await fetch(`${API_BASE_URL}/api/billing/sync-revenuecat`, {
+        method: "POST",
+        headers: token ? { authorization: `Bearer ${token}` } : {},
+      });
+      onClose();
+    } catch (e: any) {
+      if (!e?.userCancelled) setError(e?.message ?? "Purchase failed.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <View style={s.root}>
+      <TouchableOpacity onPress={onClose} style={s.closeBtn}>
+        <Text style={s.closeText}>✕</Text>
+      </TouchableOpacity>
+
+      <Text style={s.title}>Unlock every mode</Text>
+      <Text style={s.subtitle}>Debate, Judge, and Board — plus a much higher daily limit.</Text>
+
+      {!revenueCatConfigured() ? (
+        <View style={s.card}>
+          <Text style={s.notice}>
+            RevenueCat isn't configured for this build. Upgrade from the web app at your
+            Consensus URL → Pricing, or set EXPO_PUBLIC_REVENUECAT_*_KEY to enable in-app
+            purchases here.
+          </Text>
+        </View>
+      ) : loading ? (
+        <ActivityIndicator color="#8b7dff" style={{ marginTop: 24 }} />
+      ) : !offering ? (
+        <Text style={s.notice}>No offerings available right now.</Text>
+      ) : (
+        offering.availablePackages.map((pkg) => {
+          const tier = pkg.identifier.includes("power") ? "power" : "pro";
+          const def = TIERS[tier];
+          return (
+            <View key={pkg.identifier} style={s.card}>
+              <Text style={s.planLabel}>{def.label}</Text>
+              <Text style={s.planPrice}>{pkg.product.priceString}/mo</Text>
+              {def.features.slice(0, 3).map((f) => (
+                <Text key={f} style={s.feature}>
+                  ✓ {f}
+                </Text>
+              ))}
+              <TouchableOpacity
+                style={[s.btn, busy === pkg.identifier && s.btnDisabled]}
+                disabled={busy !== null}
+                onPress={() => buy(pkg)}
+              >
+                {busy === pkg.identifier ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Text style={s.btnText}>Subscribe</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          );
+        })
+      )}
+
+      {error && <Text style={s.error}>{error}</Text>}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#0b0d12", padding: 24, paddingTop: 72 },
+  closeBtn: { position: "absolute", top: 48, right: 20, padding: 8, zIndex: 1 },
+  closeText: { color: "#64748b", fontSize: 18 },
+  title: { color: "#e7e9ee", fontSize: 24, fontWeight: "700", textAlign: "center" },
+  subtitle: { color: "#94a3b8", fontSize: 13, textAlign: "center", marginTop: 6, marginBottom: 28 },
+  card: {
+    backgroundColor: "rgba(18,21,29,0.7)",
+    borderWidth: 1,
+    borderColor: "#1e222c",
+    borderRadius: 16,
+    padding: 18,
+    marginBottom: 14,
+  },
+  planLabel: { color: "#e7e9ee", fontSize: 16, fontWeight: "700" },
+  planPrice: { color: "#c7bfff", fontSize: 22, fontWeight: "700", marginTop: 4, marginBottom: 12 },
+  feature: { color: "#94a3b8", fontSize: 13, marginBottom: 4 },
+  btn: { backgroundColor: "#6d5efc", borderRadius: 12, paddingVertical: 13, alignItems: "center", marginTop: 12 },
+  btnDisabled: { opacity: 0.5 },
+  btnText: { color: "#fff", fontWeight: "600", fontSize: 14 },
+  notice: { color: "#94a3b8", fontSize: 13, lineHeight: 19 },
+  error: { color: "#fca5a5", fontSize: 13, textAlign: "center", marginTop: 12 },
+});

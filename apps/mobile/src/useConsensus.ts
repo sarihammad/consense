@@ -13,6 +13,7 @@ export interface ConsensusState {
   answers: Record<ModelId, PanelAnswer>;
   verdict?: Verdict;
   error?: string;
+  errorCode?: string;
 }
 
 const initial: ConsensusState = { status: "idle", panel: {}, order: [], answers: {} };
@@ -20,8 +21,11 @@ const initial: ConsensusState = { status: "idle", panel: {}, order: [], answers:
 /**
  * Same reducer as the web hook — the streaming client (@consensus/core/client)
  * is cross-platform, so the mobile app drives the identical event protocol.
+ * `getToken` fetches a fresh Clerk session JWT per request (mobile has no
+ * cookie jar shared with the backend, so every call authenticates via Bearer
+ * token instead — see App.tsx / MainAppWithAuth.tsx).
  */
-export function useConsensus() {
+export function useConsensus(getToken?: () => Promise<string | null>) {
   const [state, setState] = useState<ConsensusState>(initial);
   const cancelRef = useRef<(() => void) | null>(null);
 
@@ -30,46 +34,58 @@ export function useConsensus() {
     setState(initial);
   }, []);
 
-  const ask = useCallback((question: string, mode: Mode) => {
-    cancelRef.current?.();
-    setState({ ...initial, status: "running" });
+  const ask = useCallback(
+    async (question: string, mode: Mode) => {
+      cancelRef.current?.();
+      setState({ ...initial, status: "running" });
 
-    cancelRef.current = streamAsk(
-      API_BASE_URL,
-      { question, mode },
-      {
-        onEvent: (e: AskEvent) =>
-          setState((s) => {
-            switch (e.type) {
-              case "run_started":
-                return {
-                  ...s,
-                  runId: e.runId,
-                  order: e.modelIds,
-                  panel: Object.fromEntries(e.modelIds.map((m) => [m, "waiting"])),
-                };
-              case "model_started":
-                return { ...s, panel: { ...s.panel, [e.modelId]: "thinking" } };
-              case "model_done":
-                return {
-                  ...s,
-                  panel: { ...s.panel, [e.answer.modelId]: e.answer.failed ? "failed" : "done" },
-                  answers: { ...s.answers, [e.answer.modelId]: e.answer },
-                };
-              case "synthesizing":
-                return { ...s, status: "synthesizing" };
-              case "verdict":
-                return { ...s, status: "complete", verdict: e.verdict };
-              case "error":
-                return { ...s, status: "error", error: e.message };
-              default:
-                return s;
-            }
-          }),
-        onError: (err) => setState((s) => ({ ...s, status: "error", error: err.message })),
-      }
-    );
-  }, []);
+      const token = (await getToken?.()) ?? undefined;
+
+      cancelRef.current = streamAsk(
+        API_BASE_URL,
+        { question, mode },
+        {
+          token,
+          onEvent: (e: AskEvent) =>
+            setState((s) => {
+              switch (e.type) {
+                case "run_started":
+                  return {
+                    ...s,
+                    runId: e.runId,
+                    order: e.modelIds,
+                    panel: Object.fromEntries(e.modelIds.map((m) => [m, "waiting"])),
+                  };
+                case "model_started":
+                  return { ...s, panel: { ...s.panel, [e.modelId]: "thinking" } };
+                case "model_done":
+                  return {
+                    ...s,
+                    panel: { ...s.panel, [e.answer.modelId]: e.answer.failed ? "failed" : "done" },
+                    answers: { ...s.answers, [e.answer.modelId]: e.answer },
+                  };
+                case "synthesizing":
+                  return { ...s, status: "synthesizing" };
+                case "verdict":
+                  return { ...s, status: "complete", verdict: e.verdict };
+                case "error":
+                  return { ...s, status: "error", error: e.message };
+                default:
+                  return s;
+              }
+            }),
+          onError: (err) =>
+            setState((s) => ({
+              ...s,
+              status: "error",
+              error: err.message,
+              errorCode: (err as Error & { code?: string }).code,
+            })),
+        }
+      );
+    },
+    [getToken]
+  );
 
   return { state, ask, reset };
 }

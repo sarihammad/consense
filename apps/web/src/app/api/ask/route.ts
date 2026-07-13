@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import {
   MODE_CREDITS,
   MODES,
@@ -12,7 +11,7 @@ import {
   type Tier,
   type Verdict,
 } from "@consensus/core";
-import { COOKIE, consumeCredits, ensureUser } from "@/lib/session";
+import { clerkConfigured, COOKIE, consumeCredits, ensureUser, getUserId } from "@/lib/session";
 import { createRun, saveResult } from "@/lib/repo";
 import { calibrationCurve } from "@/lib/calibration";
 
@@ -39,14 +38,19 @@ export async function POST(req: Request): Promise<Response> {
 
   const modelIds = body.modelIds?.length ? body.modelIds : defaultPanel();
 
-  // Resolve (or mint) the anonymous session.
-  const store = await cookies();
-  let userId = store.get(COOKIE)?.value;
+  // With Clerk configured, clerkMiddleware() already authenticated this
+  // request (via session cookie on web or Bearer token on mobile) before it
+  // reached us, so getUserId() resolves directly. Without Clerk, a brand-new
+  // visitor's cookie was only just set on the *response* by middleware and
+  // isn't visible via cookies() within this same request — so we mint it here
+  // too, same as before Clerk existed.
+  let userId = await getUserId();
   let setCookie: string | undefined;
-  if (!userId) {
+  if (!userId && !clerkConfigured()) {
     userId = `u_${crypto.randomUUID()}`;
     setCookie = `${COOKIE}=${userId}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${60 * 60 * 24 * 365}`;
   }
+  if (!userId) return Response.json({ error: "no session" }, { status: 401 });
 
   // Gate modes by subscription tier (VISION.md §7).
   const user = ensureUser(userId);

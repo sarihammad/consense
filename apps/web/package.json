@@ -11,11 +11,13 @@
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
+    "@clerk/nextjs": "^6.9.6",
     "@consensus/core": "workspace:*",
     "better-sqlite3": "^11.8.1",
     "drizzle-orm": "^0.38.4",
-    "next": "15.1.6",
+    "next": "^15.2.3",
     "stripe": "^17.5.0",
+    "svix": "^1.42.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },

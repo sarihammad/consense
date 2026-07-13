@@ -1,17 +1,17 @@
 import { TIERS, type Tier } from "@consensus/core";
 import { getUserId } from "@/lib/session";
-import { setUserTier } from "@/lib/repo";
+import { setStripeSubscription } from "@/lib/subscriptions";
 import { billingConfigured } from "@/lib/billing";
-import { db, schema } from "@/db/client";
-import { eq } from "drizzle-orm";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * POST /api/billing/dev-upgrade { tier } — sets the tier directly. Only enabled
- * when Stripe is NOT configured, so the upgrade UX is testable end-to-end in
- * local dev without a Stripe account. Refuses to run once billing is real.
+ * POST /api/billing/dev-upgrade { tier } — simulates a Stripe subscription
+ * directly through the same reconciliation path a real webhook would use. Only
+ * enabled when Stripe is NOT configured, so the whole upgrade UX (including
+ * its interaction with any RevenueCat mobile subscription) is testable
+ * end-to-end without a Stripe account. Refuses to run once billing is real.
  */
 export async function POST(req: Request): Promise<Response> {
   if (billingConfigured()) {
@@ -25,12 +25,6 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ error: "invalid tier" }, { status: 400 });
   }
 
-  setUserTier(userId, tier);
-  // Grant the new tier's credits immediately so the change is visible.
-  db.update(schema.users)
-    .set({ creditsRemaining: TIERS[tier].dailyCredits })
-    .where(eq(schema.users.id, userId))
-    .run();
-
+  setStripeSubscription(userId, { tier, active: tier !== "free" });
   return Response.json({ tier, label: TIERS[tier].label });
 }

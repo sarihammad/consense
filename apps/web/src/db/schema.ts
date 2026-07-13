@@ -10,11 +10,25 @@ import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
   email: text("email"),
+  /** Effective tier — the higher of the two subscription sources below. */
   tier: text("tier").notNull().default("free"),
   creditsRemaining: integer("credits_remaining").notNull().default(5),
   creditsResetAt: integer("credits_reset_at").notNull().default(0),
+
+  // ── Web subscriptions (Stripe) ──────────────────────────────────────
   stripeCustomerId: text("stripe_customer_id"),
   stripeSubscriptionId: text("stripe_subscription_id"),
+  /** Tier granted by the Stripe subscription, independent of RevenueCat. */
+  stripeTier: text("stripe_tier").notNull().default("free"),
+  stripeActive: integer("stripe_active", { mode: "boolean" }).notNull().default(false),
+
+  // ── Mobile subscriptions (RevenueCat — App Store / Play Billing) ───
+  /** RevenueCat's app_user_id — set to this same user id at Purchases.configure time. */
+  revenueCatAppUserId: text("revenuecat_app_user_id"),
+  /** Tier granted by RevenueCat entitlements, independent of Stripe. */
+  revenueCatTier: text("revenuecat_tier").notNull().default("free"),
+  revenueCatActive: integer("revenuecat_active", { mode: "boolean" }).notNull().default(false),
+
   createdAt: integer("created_at").notNull().default(sql`(unixepoch())`),
 });
 

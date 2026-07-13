@@ -11,6 +11,12 @@ export interface AskHandlers {
   onEvent: (e: AskEvent) => void;
   onError?: (err: Error) => void;
   onDone?: () => void;
+  /**
+   * Bearer token to attach (a Clerk session JWT). The mobile app has no
+   * cookie jar shared with the web backend, so it authenticates every request
+   * this way; the web app omits it and relies on Clerk's session cookie.
+   */
+  token?: string;
 }
 
 /** Start an ask; returns a cancel function. */
@@ -19,6 +25,7 @@ export function streamAsk(baseUrl: string, req: AskRequest, h: AskHandlers): () 
   xhr.open("POST", `${baseUrl}/api/ask`);
   xhr.setRequestHeader("content-type", "application/json");
   xhr.setRequestHeader("accept", "text/event-stream");
+  if (h.token) xhr.setRequestHeader("authorization", `Bearer ${h.token}`);
 
   let offset = 0;
   let buffer = "";
@@ -73,14 +80,18 @@ export function streamAsk(baseUrl: string, req: AskRequest, h: AskHandlers): () 
   return () => xhr.abort();
 }
 
-export async function fetchRun(baseUrl: string, id: string): Promise<Run | null> {
-  const res = await fetch(`${baseUrl}/api/runs/${id}`);
+function authHeaders(token?: string): Record<string, string> {
+  return token ? { authorization: `Bearer ${token}` } : {};
+}
+
+export async function fetchRun(baseUrl: string, id: string, token?: string): Promise<Run | null> {
+  const res = await fetch(`${baseUrl}/api/runs/${id}`, { headers: authHeaders(token) });
   if (!res.ok) return null;
   return (await res.json()) as Run;
 }
 
-export async function fetchHistory(baseUrl: string): Promise<Run[]> {
-  const res = await fetch(`${baseUrl}/api/runs`);
+export async function fetchHistory(baseUrl: string, token?: string): Promise<Run[]> {
+  const res = await fetch(`${baseUrl}/api/runs`, { headers: authHeaders(token) });
   if (!res.ok) return [];
   return (await res.json()) as Run[];
 }

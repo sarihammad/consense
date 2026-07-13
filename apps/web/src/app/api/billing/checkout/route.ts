@@ -1,6 +1,6 @@
 import { TIERS, type Tier } from "@consensus/core";
 import { ensureUser, getUserId } from "@/lib/session";
-import { setStripeIds } from "@/lib/repo";
+import { setStripeCustomerId } from "@/lib/repo";
 import { appUrl, billingConfigured, priceIdFor, stripe } from "@/lib/billing";
 
 export const runtime = "nodejs";
@@ -30,7 +30,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!customerId) {
     const customer = await s.customers.create({ metadata: { userId } });
     customerId = customer.id;
-    setStripeIds(userId, { customerId });
+    setStripeCustomerId(userId, customerId);
   }
 
   const session = await s.checkout.sessions.create({

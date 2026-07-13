@@ -54,6 +54,31 @@ DEEPSEEK_API_KEY=...
 With no keys set (or `CONSENSUS_FORCE_MOCK=1`), the full pipeline runs on deterministic
 mock answers so the whole product is demoable offline.
 
+### Auth (Clerk) and subscriptions (Stripe + RevenueCat)
+
+Auth is Clerk — standard email/password plus Google + Apple OAuth, shared by web and
+mobile via one project. With no `CLERK_SECRET_KEY` set, the app instead uses an
+anonymous cookie session (no sign-in at all); the moment both `CLERK_SECRET_KEY` and
+`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` are set, every route requires sign-in. Enable
+Google/Apple as "social connections" in the Clerk dashboard — their buttons then just
+appear, no code changes needed.
+
+Subscriptions are two rails reconciled into one effective tier per user
+(`apps/web/src/lib/subscriptions.ts`):
+
+- **Web** — Stripe Checkout, same as before.
+- **Mobile** — RevenueCat, wrapping App Store / Play Billing. `Purchases.configure` is
+  called with `appUserID` set to the user's own Clerk id, so a RevenueCat webhook event
+  and a Stripe webhook event both key off the *same* user row — no separate
+  account-linking step.
+- Each rail's tier/active state is tracked independently; the **effective tier is
+  always the higher of the two**, so subscribing on one platform is never undone by the
+  other's webhook (e.g. an expired mobile trial doesn't downgrade someone paying via
+  Stripe on the web).
+
+Both auth and both subscription rails default to a working keyless/dev mode — see
+`.env.example` for every variable and what dashboard setting it maps to.
+
 ## The pipeline
 
 ```
@@ -95,12 +120,14 @@ Runnable end-to-end against mocks, on web and mobile:
 - **All four modes** — Consensus, Debate, Judge, Board (with role assignment)
 - **Sessions & history** — anonymous sessions, per-tier daily credits, run history,
   shareable verdict permalinks
-- **Billing** — Stripe Checkout + customer portal + webhooks, tier/mode gating, and a
-  keyless dev-upgrade path so the whole flow is testable locally
+- **Auth** — Clerk (standard email/password + Google/Apple OAuth) across web and
+  mobile, with a working anonymous-session fallback when unconfigured
+- **Billing** — Stripe (web) + RevenueCat (mobile), reconciled server-side into one
+  effective tier per user; tier/mode gating; a keyless dev-upgrade path so the whole
+  flow is testable locally
 - **Outcome-based calibration** — users report how verdicts turned out; a learned
   reliability curve feeds back into every new confidence score (VISION.md §4)
 - **Live or mock** — set any provider key and that model goes live automatically; the
   header shows which mode you're in
 
-Next: real auth (Clerk), file/image inputs, saved boards, and native mobile polish
-(VISION.md §6).
+Next: file/image inputs, saved boards, and native mobile polish (VISION.md §6).

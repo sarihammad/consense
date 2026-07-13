@@ -69,3 +69,31 @@ export function tierAllowsMode(tier: Tier, mode: Mode): boolean {
 export function dailyCreditsFor(tier: Tier): number {
   return TIERS[tier].dailyCredits;
 }
+
+/**
+ * RevenueCat entitlement identifiers, mapped to the same tiers Stripe grants.
+ * Configure entitlements with these exact identifiers in the RevenueCat
+ * dashboard, each backed by an App Store / Play Console product. Mobile IAP
+ * and web Stripe subscriptions grant the same tiers through different rails —
+ * see apps/web/src/lib/subscriptions.ts for the reconciliation logic.
+ */
+export const RC_ENTITLEMENT_PRO = "pro";
+export const RC_ENTITLEMENT_POWER = "power";
+
+const TIER_RANK: Record<Tier, number> = { free: 0, pro: 1, power: 2 };
+
+/** Highest tier granted by a set of active RevenueCat entitlement identifiers. */
+export function tierFromEntitlements(entitlementIds: string[]): Tier {
+  let best: Tier = "free";
+  for (const id of entitlementIds) {
+    const t: Tier | undefined =
+      id === RC_ENTITLEMENT_POWER ? "power" : id === RC_ENTITLEMENT_PRO ? "pro" : undefined;
+    if (t && TIER_RANK[t] > TIER_RANK[best]) best = t;
+  }
+  return best;
+}
+
+/** The higher of two tiers — used to reconcile Stripe (web) vs RevenueCat (mobile). */
+export function higherTier(a: Tier, b: Tier): Tier {
+  return TIER_RANK[a] >= TIER_RANK[b] ? a : b;
+}

@@ -148,6 +148,11 @@ export default function PricingPage() {
       <p className="mt-8 text-center text-xs text-slate-600">
         No Stripe key set? Upgrades run in dev mode so you can try every tier locally.
       </p>
+      <p className="mt-1 text-center text-xs text-slate-600">
+        Subscribed from the iOS or Android app instead? That's billed through the App
+        Store / Play Store — manage it from your device's subscription settings, not
+        here. Both grant the same tier on whichever platform you're using.
+      </p>
     </div>
   );
 }
