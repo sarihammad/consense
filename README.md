@@ -86,6 +86,13 @@ Subscriptions are two rails reconciled into one effective tier per user
 Both auth and both subscription rails default to a working keyless/dev mode — see
 `.env.example` for every variable and what dashboard setting it maps to.
 
+### Rate limiting
+
+Per-session daily credits are the primary limiter, but they reset for free by
+clearing cookies — so `/api/ask` also checks an IP-based sliding-window limit via
+Upstash Redis (`KV_REST_API_URL`/`KV_REST_API_TOKEN`), as defense-in-depth
+underneath the credit system. No-ops (always allows) with no Upstash configured.
+
 ## The pipeline
 
 ```
@@ -108,6 +115,7 @@ question ──▶ orchestrator ──▶ fan out to panel (concurrent, Promise.
 | `pnpm dev:mobile` | Start the Expo mobile app |
 | `pnpm build` | Production build of core + web |
 | `pnpm typecheck` | Typecheck every workspace |
+| `pnpm test` | Unit tests for the core pipeline (calibration, agreement, tier gating, JSON parsing) |
 | `pnpm --filter @consensus/web db:push` | Sync `schema.ts` to the database (drizzle-kit) |
 | `pnpm --filter @consensus/web db:studio` | Browse the database in Drizzle Studio |
 
@@ -143,5 +151,6 @@ Next: file/image inputs, saved boards, and native mobile polish (VISION.md §6).
 
 ## Deploying
 
-See [DEPLOY.md](./DEPLOY.md) — the web app deploys to Vercel with a Neon Postgres
-database, both on permanently-free tiers at this scale.
+Live at **https://consensus-inky-kappa.vercel.app**. See [DEPLOY.md](./DEPLOY.md) —
+the web app deploys to Vercel with a Neon Postgres database and Upstash Redis for
+rate limiting, all on permanently-free tiers at this scale.

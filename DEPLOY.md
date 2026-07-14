@@ -1,6 +1,6 @@
 # Deploying Consensus
 
-**Stack: Vercel (Hobby) + Neon Postgres (free tier). $0/month at this scale.**
+**Stack: Vercel (Hobby) + Neon Postgres + Upstash Redis, all free tier. $0/month at this scale.**
 
 ## Why this stack
 
@@ -50,10 +50,14 @@ vercel api -X PATCH "/v9/projects/consensus" -F rootDirectory=apps/web
 # and injects DATABASE_URL (and friends) as environment variables automatically.
 vercel integration add neon
 
+# Same pattern for rate limiting — provisions Upstash Redis and injects
+# KV_REST_API_URL / KV_REST_API_TOKEN. Optional (see lib/ratelimit.ts).
+vercel integration add upstash/upstash-kv
+
 # Pull the env vars locally, then create the tables (one-time, and again
 # whenever apps/web/src/db/schema.ts changes):
-cd apps/web && vercel env pull .env.local
-pnpm db:push
+vercel env pull apps/web/.env.local
+cd apps/web && pnpm db:push
 
 # Auto-deploy on every push to main:
 vercel git connect

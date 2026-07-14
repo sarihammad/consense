@@ -8,15 +8,15 @@
     "dev:mobile": "pnpm --filter @consensus/mobile start",
     "build": "pnpm --filter @consensus/core build && pnpm --filter @consensus/web build",
     "typecheck": "pnpm -r typecheck",
-    "db:push": "pnpm --filter @consensus/web db:push",
-    "db:seed": "pnpm --filter @consensus/web db:seed"
+    "test": "pnpm --filter @consensus/core test",
+    "db:push": "pnpm --filter @consensus/web db:push"
   },
   "packageManager": "pnpm@10.16.1",
   "engines": {
     "node": ">=20"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["better-sqlite3", "esbuild"],
+    "onlyBuiltDependencies": ["esbuild"],
     "overrides": {
       "react": "18.3.1",
       "react-dom": "18.3.1"
