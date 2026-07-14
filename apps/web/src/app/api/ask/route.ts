@@ -14,6 +14,7 @@ import {
 import { clerkConfigured, COOKIE, consumeCredits, ensureUser, getUserId } from "@/lib/session";
 import { createRun, saveResult } from "@/lib/repo";
 import { calibrationCurve } from "@/lib/calibration";
+import { checkRateLimit, clientIp } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,6 +38,16 @@ export async function POST(req: Request): Promise<Response> {
   if (!MODES.includes(mode)) return Response.json({ error: "invalid mode" }, { status: 400 });
 
   const modelIds = body.modelIds?.length ? body.modelIds : defaultPanel();
+
+  // Defense-in-depth under the per-session credit system: credits reset for
+  // free by clearing cookies, this doesn't. No-ops if Upstash isn't configured.
+  const rate = await checkRateLimit(clientIp(req));
+  if (!rate.allowed) {
+    return Response.json(
+      { error: "Too many requests — slow down a little.", code: "rate_limited" },
+      { status: 429, headers: { "retry-after": String(rate.retryAfterSeconds ?? 60) } }
+    );
+  }
 
   // With Clerk configured, clerkMiddleware() already authenticated this
   // request (via session cookie on web or Bearer token on mobile) before it

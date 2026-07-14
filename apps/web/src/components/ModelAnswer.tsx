@@ -13,7 +13,9 @@ export function ModelAnswer({ answer }: { answer: PanelAnswer }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left"
+        aria-expanded={open}
+        aria-label={`${open ? "Collapse" : "Expand"} ${m?.label ?? answer.modelId}'s full answer`}
+        className="flex w-full items-center gap-3 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
       >
         <span className="h-2.5 w-2.5 rounded-full" style={{ background: m?.color ?? "#94a3b8" }} />
         <span className="text-sm font-medium" style={{ color: m?.color ?? "#cbd5e1" }}>
@@ -31,7 +33,9 @@ export function ModelAnswer({ answer }: { answer: PanelAnswer }) {
             {answer.selfConfidence}% · {(answer.latencyMs / 1000).toFixed(1)}s
           </span>
         )}
-        <span className="text-slate-600">{open ? "–" : "+"}</span>
+        <span className="text-slate-600" aria-hidden="true">
+          {open ? "–" : "+"}
+        </span>
       </button>
 
       {open && !answer.failed && (

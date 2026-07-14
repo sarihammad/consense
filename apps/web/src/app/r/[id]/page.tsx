@@ -1,0 +1,41 @@
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { getRun } from "@/lib/repo";
+import { getUserId } from "@/lib/session";
+import { VerdictCard } from "@/components/VerdictCard";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "Verdict · Consensus" };
+
+/**
+ * A private, owner-only view of any past run — including ones never shared
+ * publicly. History links here (see app/history/page.tsx); the public,
+ * no-auth-required equivalent is app/v/[slug] for shared verdicts.
+ */
+export default async function RunPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const [run, userId] = await Promise.all([getRun(id), getUserId()]);
+
+  if (!run || !run.verdict || run.userId !== userId) notFound();
+
+  return (
+    <div className="pt-6">
+      <div className="mb-4">
+        <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
+          {run.mode} · {new Date(run.createdAt).toLocaleString()}
+        </div>
+        <h1 className="mt-1 text-lg font-medium text-slate-200">{run.question}</h1>
+      </div>
+
+      <VerdictCard
+        verdict={run.verdict}
+        answers={run.answers}
+        order={run.modelIds}
+        runId={run.id}
+        owned
+      />
+    </div>
+  );
+}

@@ -28,14 +28,24 @@ export default function HistoryPage() {
         </div>
       )}
 
-      <ul className="space-y-2">
+      <ul className="space-y-2 stagger">
         {runs?.map((run) => (
           <li key={run.id}>
-            <div className="card flex items-center gap-4 p-4">
+            <Link
+              href={run.verdict ? `/r/${run.id}` : "#"}
+              className={`card flex items-center gap-4 p-4 transition-colors ${
+                run.verdict ? "hover:border-slate-600" : "cursor-default opacity-60"
+              }`}
+              aria-disabled={!run.verdict}
+              onClick={(e) => {
+                if (!run.verdict) e.preventDefault();
+              }}
+            >
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-slate-200">{run.question}</p>
                 <p className="mt-0.5 text-xs text-slate-500">
                   {run.mode} · {new Date(run.createdAt).toLocaleString()}
+                  {!run.verdict && " · still running or failed"}
                 </p>
               </div>
               {run.verdict && (
@@ -48,15 +58,7 @@ export default function HistoryPage() {
                   </div>
                 </div>
               )}
-              {run.shareSlug && (
-                <Link
-                  href={`/v/${run.shareSlug}`}
-                  className="shrink-0 text-xs text-brand-soft hover:underline"
-                >
-                  view →
-                </Link>
-              )}
-            </div>
+            </Link>
           </li>
         ))}
       </ul>

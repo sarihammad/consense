@@ -38,9 +38,15 @@ export interface MainAppProps {
   getToken?: () => Promise<string | null>;
   onUpgradePress?: () => void;
   onSignOutPress?: () => void;
+  onHistoryPress?: () => void;
 }
 
-export default function MainApp({ getToken, onUpgradePress, onSignOutPress }: MainAppProps) {
+export default function MainApp({
+  getToken,
+  onUpgradePress,
+  onSignOutPress,
+  onHistoryPress,
+}: MainAppProps) {
   const { state, ask, reset } = useConsensus(getToken);
   const [question, setQuestion] = useState("");
   const [mode, setMode] = useState<Mode>("consensus");
@@ -89,8 +95,19 @@ export default function MainApp({ getToken, onUpgradePress, onSignOutPress }: Ma
             <Text style={s.logoText}>C</Text>
           </View>
           <Text style={s.brand}>Consensus</Text>
+          {onHistoryPress && (
+            <TouchableOpacity
+              onPress={onHistoryPress}
+              style={{ marginLeft: "auto", marginRight: 12 }}
+              accessibilityLabel="View question history"
+            >
+              <Text style={s.link}>History</Text>
+            </TouchableOpacity>
+          )}
           {credits !== null && (
-            <Text style={s.creditsPill}>{credits >= 100000 ? "∞" : credits} cr</Text>
+            <Text style={[s.creditsPill, onHistoryPress && { marginLeft: 0 }]}>
+              {credits >= 100000 ? "∞" : credits} cr
+            </Text>
           )}
           {onSignOutPress && (
             <TouchableOpacity onPress={onSignOutPress} style={{ marginLeft: 8 }}>

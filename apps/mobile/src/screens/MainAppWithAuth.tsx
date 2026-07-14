@@ -3,6 +3,7 @@ import { Modal } from "react-native";
 import { useAuth, useUser } from "@clerk/clerk-expo";
 import MainApp from "./MainApp";
 import Paywall from "./Paywall";
+import HistoryScreen from "./HistoryScreen";
 import { configureRevenueCat, logOutRevenueCat } from "../revenuecat";
 
 /**
@@ -14,6 +15,7 @@ export default function MainAppWithAuth() {
   const { getToken, signOut } = useAuth();
   const { user } = useUser();
   const [showPaywall, setShowPaywall] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
 
   useEffect(() => {
     // RevenueCat's appUserID = our own Clerk user id, so mobile IAP and any
@@ -32,9 +34,13 @@ export default function MainAppWithAuth() {
         getToken={() => getToken()}
         onUpgradePress={() => setShowPaywall(true)}
         onSignOutPress={handleSignOut}
+        onHistoryPress={() => setShowHistory(true)}
       />
       <Modal visible={showPaywall} animationType="slide" onRequestClose={() => setShowPaywall(false)}>
         <Paywall getToken={() => getToken()} onClose={() => setShowPaywall(false)} />
+      </Modal>
+      <Modal visible={showHistory} animationType="slide" onRequestClose={() => setShowHistory(false)}>
+        <HistoryScreen getToken={() => getToken()} onClose={() => setShowHistory(false)} />
       </Modal>
     </>
   );

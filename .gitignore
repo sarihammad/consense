@@ -11,3 +11,4 @@ out/
 .turbo/
 coverage/
 .vercel
+.env*
