@@ -12,11 +12,11 @@ export async function POST(
 ): Promise<Response> {
   const { id } = await params;
   const userId = await getUserId();
-  const run = getRun(id);
+  const run = await getRun(id);
   if (!run) return Response.json({ error: "not found" }, { status: 404 });
   if (run.userId !== userId) return Response.json({ error: "forbidden" }, { status: 403 });
 
   const shareSlug = run.shareSlug ?? makeSlug();
-  if (!run.shareSlug) makePublic(id, shareSlug);
+  if (!run.shareSlug) await makePublic(id, shareSlug);
   return Response.json({ shareSlug, url: `/v/${shareSlug}` });
 }

@@ -14,7 +14,8 @@ export async function POST(
 ): Promise<Response> {
   const { id } = await params;
   const userId = await getUserId();
-  const run = getRun(id);
+  if (!userId) return Response.json({ error: "no session" }, { status: 401 });
+  const run = await getRun(id);
   if (!run || !run.verdict) return Response.json({ error: "not found" }, { status: 404 });
   if (run.userId !== userId) return Response.json({ error: "forbidden" }, { status: 403 });
 
@@ -23,7 +24,7 @@ export async function POST(
     return Response.json({ error: "invalid result" }, { status: 400 });
   }
 
-  recordOutcome({
+  await recordOutcome({
     id: makeId("oc"),
     runId: id,
     userId,
@@ -39,6 +40,6 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ): Promise<Response> {
   const { id } = await params;
-  const oc = getOutcome(id);
+  const oc = await getOutcome(id);
   return Response.json({ result: oc?.result ?? null });
 }

@@ -10,7 +10,7 @@ export async function POST(): Promise<Response> {
   if (!userId) return Response.json({ error: "no session" }, { status: 401 });
   if (!billingConfigured()) return Response.json({ devMode: true });
 
-  const user = ensureUser(userId);
+  const user = await ensureUser(userId);
   if (!user.stripeCustomerId) return Response.json({ error: "no customer" }, { status: 400 });
 
   const session = await stripe().billingPortal.sessions.create({

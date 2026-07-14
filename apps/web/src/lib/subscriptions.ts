@@ -22,15 +22,15 @@ import { eq } from "drizzle-orm";
  * ensureUser() — without this, the UPDATE below would silently affect zero
  * rows and the subscription would be lost.
  */
-function ensureRow(userId: string): void {
-  db.insert(schema.users)
+async function ensureRow(userId: string): Promise<void> {
+  await db
+    .insert(schema.users)
     .values({ id: userId, tier: "free", creditsRemaining: dailyCreditsFor("free"), creditsResetAt: 0 })
-    .onConflictDoNothing()
-    .run();
+    .onConflictDoNothing();
 }
 
-function recomputeAndPersist(userId: string): void {
-  const user = db.select().from(schema.users).where(eq(schema.users.id, userId)).get();
+async function recomputeAndPersist(userId: string): Promise<void> {
+  const user = (await db.select().from(schema.users).where(eq(schema.users.id, userId)))[0];
   if (!user) return;
 
   const stripeTier: Tier = user.stripeActive ? (user.stripeTier as Tier) : "free";
@@ -40,49 +40,47 @@ function recomputeAndPersist(userId: string): void {
   if (effective !== user.tier) {
     // Grant the new tier's full daily credits immediately on upgrade so the
     // change is felt right away, same as the manual dev-upgrade path.
-    db.update(schema.users)
+    await db
+      .update(schema.users)
       .set({ tier: effective, creditsRemaining: dailyCreditsFor(effective) })
-      .where(eq(schema.users.id, userId))
-      .run();
+      .where(eq(schema.users.id, userId));
   }
 }
 
-export function setStripeSubscription(
+export async function setStripeSubscription(
   userId: string,
   data: { tier: Tier; active: boolean; customerId?: string; subscriptionId?: string | null }
-): void {
-  ensureRow(userId);
-  db.update(schema.users)
+): Promise<void> {
+  await ensureRow(userId);
+  await db
+    .update(schema.users)
     .set({
       stripeTier: data.tier,
       stripeActive: data.active,
       ...(data.customerId !== undefined ? { stripeCustomerId: data.customerId } : {}),
       ...(data.subscriptionId !== undefined ? { stripeSubscriptionId: data.subscriptionId } : {}),
     })
-    .where(eq(schema.users.id, userId))
-    .run();
-  recomputeAndPersist(userId);
+    .where(eq(schema.users.id, userId));
+  await recomputeAndPersist(userId);
 }
 
-export function setRevenueCatSubscription(
+export async function setRevenueCatSubscription(
   userId: string,
   data: { tier: Tier; active: boolean; appUserId?: string }
-): void {
-  ensureRow(userId);
-  db.update(schema.users)
+): Promise<void> {
+  await ensureRow(userId);
+  await db
+    .update(schema.users)
     .set({
       revenueCatTier: data.tier,
       revenueCatActive: data.active,
       ...(data.appUserId !== undefined ? { revenueCatAppUserId: data.appUserId } : {}),
     })
-    .where(eq(schema.users.id, userId))
-    .run();
-  recomputeAndPersist(userId);
+    .where(eq(schema.users.id, userId));
+  await recomputeAndPersist(userId);
 }
 
-export function findUserByStripeCustomer(customerId: string): schema.UserRow | null {
-  return (
-    db.select().from(schema.users).where(eq(schema.users.stripeCustomerId, customerId)).get() ??
-    null
-  );
+export async function findUserByStripeCustomer(customerId: string): Promise<schema.UserRow | null> {
+  const rows = await db.select().from(schema.users).where(eq(schema.users.stripeCustomerId, customerId));
+  return rows[0] ?? null;
 }

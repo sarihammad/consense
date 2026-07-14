@@ -25,6 +25,6 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ error: "invalid tier" }, { status: 400 });
   }
 
-  setStripeSubscription(userId, { tier, active: tier !== "free" });
+  await setStripeSubscription(userId, { tier, active: tier !== "free" });
   return Response.json({ tier, label: TIERS[tier].label });
 }

@@ -8,5 +8,5 @@ export const dynamic = "force-dynamic";
 export async function GET(): Promise<Response> {
   const userId = await getUserId();
   if (!userId) return Response.json([]);
-  return Response.json(listRuns(userId));
+  return Response.json(await listRuns(userId));
 }

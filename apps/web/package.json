@@ -7,13 +7,13 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "db:push": "tsx src/db/migrate.ts",
-    "db:seed": "tsx src/db/seed.ts"
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.9.6",
     "@consensus/core": "workspace:*",
-    "better-sqlite3": "^11.8.1",
+    "@neondatabase/serverless": "^0.10.4",
     "drizzle-orm": "^0.38.4",
     "next": "^15.2.3",
     "stripe": "^17.5.0",
@@ -22,7 +22,6 @@
     "react-dom": "18.3.1"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^7.6.12",
     "@types/node": "^22.10.7",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
@@ -30,7 +29,6 @@
     "drizzle-kit": "^0.30.2",
     "postcss": "^8.5.1",
     "tailwindcss": "^3.4.17",
-    "tsx": "^4.19.2",
     "typescript": "^5.6.3"
   }
 }

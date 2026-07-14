@@ -37,7 +37,7 @@ export async function POST(): Promise<Response> {
     .map(([id]) => id);
 
   const tier = tierFromEntitlements(activeEntitlements);
-  setRevenueCatSubscription(userId, { tier, active: tier !== "free", appUserId: userId });
+  await setRevenueCatSubscription(userId, { tier, active: tier !== "free", appUserId: userId });
 
   return Response.json({ tier, entitlements: activeEntitlements });
 }

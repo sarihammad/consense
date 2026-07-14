@@ -32,6 +32,4 @@ export function tierForPriceId(priceId: string | undefined): Tier {
   return "free";
 }
 
-export function appUrl(): string {
-  return process.env.APP_URL || "http://localhost:3000";
-}
+export { appUrl } from "./url";

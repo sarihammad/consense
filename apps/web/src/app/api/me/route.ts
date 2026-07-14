@@ -26,7 +26,7 @@ export async function GET(): Promise<Response> {
   if (!userId) {
     return Response.json({ tier: "free", creditsRemaining: TIERS.free.dailyCredits, ...base });
   }
-  const user = ensureUser(userId);
+  const user = await ensureUser(userId);
   const tier = user.tier as Tier;
   return Response.json({
     tier,

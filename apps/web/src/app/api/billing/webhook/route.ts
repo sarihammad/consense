@@ -28,9 +28,9 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ error: `signature: ${String(e)}` }, { status: 400 });
   }
 
-  const applyByCustomer = (customerId: string, tier: Tier, active: boolean) => {
-    const user = findUserByStripeCustomer(customerId);
-    if (user) setStripeSubscription(user.id, { tier, active });
+  const applyByCustomer = async (customerId: string, tier: Tier, active: boolean) => {
+    const user = await findUserByStripeCustomer(customerId);
+    if (user) await setStripeSubscription(user.id, { tier, active });
   };
 
   switch (event.type) {
@@ -39,8 +39,8 @@ export async function POST(req: Request): Promise<Response> {
       const userId = s.metadata?.userId || s.client_reference_id || undefined;
       const tier = ((s.metadata?.plan as Tier) || "pro") as Tier;
       if (userId && typeof s.customer === "string") {
-        setStripeCustomerId(userId, s.customer);
-        setStripeSubscription(userId, {
+        await setStripeCustomerId(userId, s.customer);
+        await setStripeSubscription(userId, {
           tier,
           active: true,
           customerId: s.customer,
@@ -53,12 +53,12 @@ export async function POST(req: Request): Promise<Response> {
       const sub = event.data.object as Stripe.Subscription;
       const price = sub.items.data[0]?.price?.id;
       const active = sub.status === "active" || sub.status === "trialing";
-      applyByCustomer(sub.customer as string, tierForPriceId(price), active);
+      await applyByCustomer(sub.customer as string, tierForPriceId(price), active);
       break;
     }
     case "customer.subscription.deleted": {
       const sub = event.data.object as Stripe.Subscription;
-      applyByCustomer(sub.customer as string, "free", false);
+      await applyByCustomer(sub.customer as string, "free", false);
       break;
     }
   }

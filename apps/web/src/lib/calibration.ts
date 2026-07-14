@@ -25,11 +25,13 @@ export interface ReliabilityBucket {
   empiricalRate: number;
 }
 
-export function computeReliability(): { buckets: ReliabilityBucket[]; sampleSize: number } {
-  const rows = db
+export async function computeReliability(): Promise<{
+  buckets: ReliabilityBucket[];
+  sampleSize: number;
+}> {
+  const rows = await db
     .select({ confidence: schema.outcomes.confidence, result: schema.outcomes.result })
-    .from(schema.outcomes)
-    .all();
+    .from(schema.outcomes);
 
   const buckets: ReliabilityBucket[] = BUCKETS.map(([lo, hi]) => {
     const inBucket = rows.filter((r) => r.confidence >= lo && r.confidence <= hi);
@@ -45,8 +47,8 @@ export function computeReliability(): { buckets: ReliabilityBucket[]; sampleSize
 }
 
 /** The curve consumed by @consensus/core's applyCalibration. */
-export function calibrationCurve(): CalibrationCurve {
-  const { buckets, sampleSize } = computeReliability();
+export async function calibrationCurve(): Promise<CalibrationCurve> {
+  const { buckets, sampleSize } = await computeReliability();
   return {
     sampleSize,
     buckets: buckets.map((b) => ({ lo: b.lo, hi: b.hi, empiricalRate: b.empiricalRate, n: b.n })),

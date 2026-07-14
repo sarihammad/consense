@@ -39,15 +39,15 @@ export async function POST(req: Request): Promise<Response> {
 
   switch (event.type) {
     case "user.created": {
-      ensureUser(event.data.id);
+      await ensureUser(event.data.id);
       const email = event.data.email_addresses?.[0]?.email_address;
       if (email) {
-        db.update(schema.users).set({ email }).where(eq(schema.users.id, event.data.id)).run();
+        await db.update(schema.users).set({ email }).where(eq(schema.users.id, event.data.id));
       }
       break;
     }
     case "user.deleted": {
-      db.delete(schema.users).where(eq(schema.users.id, event.data.id)).run();
+      await db.delete(schema.users).where(eq(schema.users.id, event.data.id));
       break;
     }
   }

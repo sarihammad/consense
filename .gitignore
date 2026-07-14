@@ -10,8 +10,4 @@ out/
 .expo/
 .turbo/
 coverage/
-*.sqlite
-*.sqlite-journal
-*.db
-apps/web/local.db*
 .vercel

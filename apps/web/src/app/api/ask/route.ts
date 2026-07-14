@@ -53,7 +53,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!userId) return Response.json({ error: "no session" }, { status: 401 });
 
   // Gate modes by subscription tier (VISION.md §7).
-  const user = ensureUser(userId);
+  const user = await ensureUser(userId);
   if (!tierAllowsMode(user.tier as Tier, mode as Mode)) {
     return Response.json(
       {
@@ -65,7 +65,7 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const cost = MODE_CREDITS[mode as Mode];
-  if (!consumeCredits(userId, cost)) {
+  if (!(await consumeCredits(userId, cost))) {
     return Response.json(
       { error: "Out of credits for today. Upgrade to Pro for more.", code: "no_credits" },
       { status: 429 }
@@ -73,7 +73,7 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const runId = makeId();
-  createRun({ id: runId, userId, question, mode, modelIds });
+  await createRun({ id: runId, userId, question, mode, modelIds });
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
@@ -85,16 +85,16 @@ export async function POST(req: Request): Promise<Response> {
         const answers = new Map<string, PanelAnswer>();
         let verdict: Verdict | undefined;
         try {
-          const calibration = calibrationCurve();
+          const calibration = await calibrationCurve();
           for await (const ev of runAsk({ question, mode, modelIds }, { runId, calibration })) {
             if (ev.type === "model_done") answers.set(ev.answer.modelId, ev.answer);
             if (ev.type === "verdict") verdict = ev.verdict;
             send(ev);
           }
-          saveResult(runId, { status: "complete", answers: [...answers.values()], verdict });
+          await saveResult(runId, { status: "complete", answers: [...answers.values()], verdict });
         } catch (err) {
           send({ type: "error", message: err instanceof Error ? err.message : String(err) });
-          saveResult(runId, { status: "error", answers: [...answers.values()] });
+          await saveResult(runId, { status: "error", answers: [...answers.values()] });
         } finally {
           controller.close();
         }

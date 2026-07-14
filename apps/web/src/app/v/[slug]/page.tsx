@@ -13,7 +13,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const run = getRunBySlug(slug);
+  const run = await getRunBySlug(slug);
   if (!run) return { title: "Verdict not found · Consensus" };
   return {
     title: `${run.question} · Consensus`,
@@ -24,7 +24,7 @@ export async function generateMetadata({
 /** Public, read-only verdict permalink — the sharing growth loop (VISION.md §1). */
 export default async function SharePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const run = getRunBySlug(slug);
+  const run = await getRunBySlug(slug);
   if (!run || !run.verdict) notFound();
 
   return (

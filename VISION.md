@@ -203,7 +203,7 @@ consensus/
 └─ pnpm-workspace.yaml
 ```
 
-> **Dev note:** for a zero-setup runnable MVP, local persistence uses SQLite (Drizzle + better-sqlite3) and provider adapters default to **mock** responses. Production swaps to Postgres and real provider keys via env — no pipeline changes, since both sit behind the adapter/registry interfaces.
+> **Dev note:** persistence is Postgres (Neon's serverless HTTP driver, via Drizzle) in every environment, including local dev — a free Neon project takes one command to provision (see DEPLOY.md) and there's no separate local-only code path to maintain. Provider adapters default to **mock** responses with no keys set; real provider keys go live via env with no pipeline changes, since both sit behind the adapter/registry interfaces.
 
 ### §5a — Combining Stripe (web) and RevenueCat (mobile) subscriptions
 

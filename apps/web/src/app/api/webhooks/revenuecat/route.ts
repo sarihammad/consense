@@ -51,13 +51,13 @@ export async function POST(req: Request): Promise<Response> {
 
   if (GRANTS.has(event.type)) {
     const tier = tierFromEntitlements(event.entitlement_ids ?? []);
-    setRevenueCatSubscription(event.app_user_id, {
+    await setRevenueCatSubscription(event.app_user_id, {
       tier,
       active: tier !== "free",
       appUserId: event.app_user_id,
     });
   } else if (REVOKES.has(event.type)) {
-    setRevenueCatSubscription(event.app_user_id, { tier: "free", active: false });
+    await setRevenueCatSubscription(event.app_user_id, { tier: "free", active: false });
   }
   // CANCELLATION / BILLING_ISSUE / SUBSCRIPTION_PAUSED: intentionally no-op.
 

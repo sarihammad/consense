@@ -1,13 +1,14 @@
 import { sql } from "drizzle-orm";
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { boolean, integer, pgTable, text } from "drizzle-orm/pg-core";
 
 /**
- * Local dev schema (SQLite via Drizzle). Production swaps the driver to Postgres
- * with the same schema shape — see VISION.md §5. JSON-shaped columns (answers,
- * verdict) are stored as text and parsed at the repository boundary.
+ * Production schema (Postgres via Neon, see db/client.ts). JSON-shaped columns
+ * (answers, verdict) are stored as text and parsed at the repository
+ * boundary. Timestamps are unix-epoch-seconds integers (not native `timestamp`
+ * columns) so the app layer's date math stays identical regardless of driver.
  */
 
-export const users = sqliteTable("users", {
+export const users = pgTable("users", {
   id: text("id").primaryKey(),
   email: text("email"),
   /** Effective tier — the higher of the two subscription sources below. */
@@ -20,31 +21,35 @@ export const users = sqliteTable("users", {
   stripeSubscriptionId: text("stripe_subscription_id"),
   /** Tier granted by the Stripe subscription, independent of RevenueCat. */
   stripeTier: text("stripe_tier").notNull().default("free"),
-  stripeActive: integer("stripe_active", { mode: "boolean" }).notNull().default(false),
+  stripeActive: boolean("stripe_active").notNull().default(false),
 
   // ── Mobile subscriptions (RevenueCat — App Store / Play Billing) ───
   /** RevenueCat's app_user_id — set to this same user id at Purchases.configure time. */
   revenueCatAppUserId: text("revenuecat_app_user_id"),
   /** Tier granted by RevenueCat entitlements, independent of Stripe. */
   revenueCatTier: text("revenuecat_tier").notNull().default("free"),
-  revenueCatActive: integer("revenuecat_active", { mode: "boolean" }).notNull().default(false),
+  revenueCatActive: boolean("revenuecat_active").notNull().default(false),
 
-  createdAt: integer("created_at").notNull().default(sql`(unixepoch())`),
+  createdAt: integer("created_at")
+    .notNull()
+    .default(sql`extract(epoch from now())::integer`),
 });
 
 /** Real-world outcomes reported by users — the fuel for confidence calibration. */
-export const outcomes = sqliteTable("outcomes", {
+export const outcomes = pgTable("outcomes", {
   id: text("id").primaryKey(),
-  runId: text("run_id").notNull(),
+  runId: text("run_id").notNull().unique(),
   userId: text("user_id").notNull(),
   /** worked | didnt | partial */
   result: text("result").notNull(),
   /** Snapshot of the verdict's confidence when the outcome was recorded. */
   confidence: integer("confidence").notNull(),
-  createdAt: integer("created_at").notNull().default(sql`(unixepoch())`),
+  createdAt: integer("created_at")
+    .notNull()
+    .default(sql`extract(epoch from now())::integer`),
 });
 
-export const runs = sqliteTable("runs", {
+export const runs = pgTable("runs", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull(),
   question: text("question").notNull(),
@@ -55,9 +60,11 @@ export const runs = sqliteTable("runs", {
   verdict: text("verdict"), // JSON Verdict | null
   agreementScore: integer("agreement_score"),
   confidence: integer("confidence"),
-  isPublic: integer("is_public", { mode: "boolean" }).notNull().default(false),
-  shareSlug: text("share_slug"),
-  createdAt: integer("created_at").notNull().default(sql`(unixepoch())`),
+  isPublic: boolean("is_public").notNull().default(false),
+  shareSlug: text("share_slug").unique(),
+  createdAt: integer("created_at")
+    .notNull()
+    .default(sql`extract(epoch from now())::integer`),
 });
 
 export type UserRow = typeof users.$inferSelect;

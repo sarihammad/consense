@@ -21,7 +21,7 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ devMode: true, plan });
   }
 
-  const user = ensureUser(userId);
+  const user = await ensureUser(userId);
   const price = priceIdFor(plan);
   if (!price) return Response.json({ error: `price not configured for ${plan}` }, { status: 500 });
 
@@ -30,7 +30,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!customerId) {
     const customer = await s.customers.create({ metadata: { userId } });
     customerId = customer.id;
-    setStripeCustomerId(userId, customerId);
+    await setStripeCustomerId(userId, customerId);
   }
 
   const session = await s.checkout.sessions.create({

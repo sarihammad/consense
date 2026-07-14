@@ -5,7 +5,9 @@ import type { Mode, ModelId, PanelAnswer, Run, RunStatus, Verdict } from "@conse
 /**
  * Repository: the only place that reads/writes runs. Serializes the JSON-shaped
  * columns at this boundary so the rest of the app works with typed domain
- * objects (Run) from @consensus/core.
+ * objects (Run) from @consensus/core. Postgres (via Neon's HTTP driver) is a
+ * network database, so every call here is async — unlike the sqlite driver
+ * this replaced, there is no synchronous escape hatch.
  */
 
 function toRun(row: schema.RunRow): Run {
@@ -24,31 +26,30 @@ function toRun(row: schema.RunRow): Run {
   };
 }
 
-export function createRun(input: {
+export async function createRun(input: {
   id: string;
   userId: string;
   question: string;
   mode: Mode;
   modelIds: ModelId[];
-}): void {
-  db.insert(schema.runs)
-    .values({
-      id: input.id,
-      userId: input.userId,
-      question: input.question,
-      mode: input.mode,
-      modelIds: JSON.stringify(input.modelIds),
-      status: "running",
-      answers: "[]",
-    })
-    .run();
+}): Promise<void> {
+  await db.insert(schema.runs).values({
+    id: input.id,
+    userId: input.userId,
+    question: input.question,
+    mode: input.mode,
+    modelIds: JSON.stringify(input.modelIds),
+    status: "running",
+    answers: "[]",
+  });
 }
 
-export function saveResult(
+export async function saveResult(
   id: string,
   data: { status: RunStatus; answers: PanelAnswer[]; verdict?: Verdict }
-): void {
-  db.update(schema.runs)
+): Promise<void> {
+  await db
+    .update(schema.runs)
     .set({
       status: data.status,
       answers: JSON.stringify(data.answers),
@@ -56,64 +57,57 @@ export function saveResult(
       agreementScore: data.verdict?.agreementScore,
       confidence: data.verdict?.confidence,
     })
-    .where(eq(schema.runs.id, id))
-    .run();
+    .where(eq(schema.runs.id, id));
 }
 
-export function makePublic(id: string, slug: string): void {
-  db.update(schema.runs)
-    .set({ isPublic: true, shareSlug: slug })
-    .where(eq(schema.runs.id, id))
-    .run();
+export async function makePublic(id: string, slug: string): Promise<void> {
+  await db.update(schema.runs).set({ isPublic: true, shareSlug: slug }).where(eq(schema.runs.id, id));
 }
 
-export function getRun(id: string): Run | null {
-  const row = db.select().from(schema.runs).where(eq(schema.runs.id, id)).get();
-  return row ? toRun(row) : null;
+export async function getRun(id: string): Promise<Run | null> {
+  const rows = await db.select().from(schema.runs).where(eq(schema.runs.id, id));
+  return rows[0] ? toRun(rows[0]) : null;
 }
 
-export function getRunBySlug(slug: string): Run | null {
-  const row = db
+export async function getRunBySlug(slug: string): Promise<Run | null> {
+  const rows = await db
     .select()
     .from(schema.runs)
-    .where(and(eq(schema.runs.shareSlug, slug), eq(schema.runs.isPublic, true)))
-    .get();
-  return row ? toRun(row) : null;
+    .where(and(eq(schema.runs.shareSlug, slug), eq(schema.runs.isPublic, true)));
+  return rows[0] ? toRun(rows[0]) : null;
 }
 
-export function listRuns(userId: string, limit = 50): Run[] {
-  return db
+export async function listRuns(userId: string, limit = 50): Promise<Run[]> {
+  const rows = await db
     .select()
     .from(schema.runs)
     .where(eq(schema.runs.userId, userId))
     .orderBy(desc(schema.runs.createdAt))
-    .limit(limit)
-    .all()
-    .map(toRun);
+    .limit(limit);
+  return rows.map(toRun);
 }
 
 /* ----------------------------- outcomes ----------------------------- */
 
-export function recordOutcome(input: {
+export async function recordOutcome(input: {
   id: string;
   runId: string;
   userId: string;
   result: "worked" | "didnt" | "partial";
   confidence: number;
-}): void {
-  db.insert(schema.outcomes)
+}): Promise<void> {
+  await db
+    .insert(schema.outcomes)
     .values(input)
     .onConflictDoUpdate({
       target: schema.outcomes.runId,
       set: { result: input.result, confidence: input.confidence },
-    })
-    .run();
+    });
 }
 
-export function getOutcome(runId: string): schema.OutcomeRow | null {
-  return (
-    db.select().from(schema.outcomes).where(eq(schema.outcomes.runId, runId)).get() ?? null
-  );
+export async function getOutcome(runId: string): Promise<schema.OutcomeRow | null> {
+  const rows = await db.select().from(schema.outcomes).where(eq(schema.outcomes.runId, runId));
+  return rows[0] ?? null;
 }
 
 /* ----------------------------- billing ------------------------------ */
@@ -121,6 +115,6 @@ export function getOutcome(runId: string): schema.OutcomeRow | null {
 // lib/subscriptions.ts, which reconciles both into a single effective tier.
 
 /** Attach a Stripe customer id before the subscription itself exists yet. */
-export function setStripeCustomerId(userId: string, customerId: string): void {
-  db.update(schema.users).set({ stripeCustomerId: customerId }).where(eq(schema.users.id, userId)).run();
+export async function setStripeCustomerId(userId: string, customerId: string): Promise<void> {
+  await db.update(schema.users).set({ stripeCustomerId: customerId }).where(eq(schema.users.id, userId));
 }

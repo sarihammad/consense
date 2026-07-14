@@ -26,8 +26,18 @@ cross-platform streaming client.
 
 ## Quick start
 
+The only required setup is a Postgres database — a free [Neon](https://neon.tech)
+project works well (see [DEPLOY.md](./DEPLOY.md) for the one-command version via the
+Vercel↔Neon integration). Everything else (LLM keys, auth, billing) is optional.
+
 ```bash
 pnpm install
+
+# apps/web/.env.local
+echo "DATABASE_URL=postgres://..." > apps/web/.env.local
+
+# Create the tables (one-time, and again whenever schema.ts changes)
+pnpm db:push
 
 # Web (http://localhost:3000). Runs against MOCK models with zero API keys.
 CONSENSUS_FORCE_MOCK=1 pnpm dev
@@ -35,9 +45,6 @@ CONSENSUS_FORCE_MOCK=1 pnpm dev
 # Mobile (Expo). Point it at the running web backend.
 pnpm dev:mobile
 ```
-
-The web app persists to a local SQLite file (`apps/web/local.db`), created and
-migrated automatically on first run.
 
 ### Going live (real models)
 
@@ -101,6 +108,8 @@ question ──▶ orchestrator ──▶ fan out to panel (concurrent, Promise.
 | `pnpm dev:mobile` | Start the Expo mobile app |
 | `pnpm build` | Production build of core + web |
 | `pnpm typecheck` | Typecheck every workspace |
+| `pnpm --filter @consensus/web db:push` | Sync `schema.ts` to the database (drizzle-kit) |
+| `pnpm --filter @consensus/web db:studio` | Browse the database in Drizzle Studio |
 
 ## Modes
 
@@ -131,3 +140,8 @@ Runnable end-to-end against mocks, on web and mobile:
   header shows which mode you're in
 
 Next: file/image inputs, saved boards, and native mobile polish (VISION.md §6).
+
+## Deploying
+
+See [DEPLOY.md](./DEPLOY.md) — the web app deploys to Vercel with a Neon Postgres
+database, both on permanently-free tiers at this scale.

@@ -3,9 +3,10 @@ import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { clerkConfigured } from "@/lib/auth";
+import { appUrl } from "@/lib/url";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
+  metadataBase: new URL(appUrl()),
   title: "Consensus — Don't ask one AI. Ask all of them.",
   description:
     "Consensus fans your question out to the best AI models, then synthesizes one trustworthy verdict — with a confidence score, where they agreed, and where they didn't.",

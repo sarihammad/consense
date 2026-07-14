@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { auth as clerkAuth } from "@clerk/nextjs/server";
 import { db, schema } from "@/db/client";
-import { eq } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import { dailyCreditsFor, type Tier } from "@consensus/core";
 import { COOKIE } from "@/lib/constants";
 import { clerkConfigured } from "@/lib/auth";
@@ -33,42 +33,46 @@ function startOfNextDay(now = Date.now()): number {
 }
 
 /** Ensure a user row exists and its daily credits are current for its tier. */
-export function ensureUser(userId: string): schema.UserRow {
+export async function ensureUser(userId: string): Promise<schema.UserRow> {
   const now = Math.floor(Date.now() / 1000);
-  const existing = db.select().from(schema.users).where(eq(schema.users.id, userId)).get();
+  const existing = (await db.select().from(schema.users).where(eq(schema.users.id, userId)))[0];
   if (!existing) {
-    db.insert(schema.users)
-      .values({
-        id: userId,
-        tier: "free",
-        creditsRemaining: dailyCreditsFor("free"),
-        creditsResetAt: startOfNextDay(),
-        createdAt: now,
-      })
-      .run();
+    await db.insert(schema.users).values({
+      id: userId,
+      tier: "free",
+      creditsRemaining: dailyCreditsFor("free"),
+      creditsResetAt: startOfNextDay(),
+      createdAt: now,
+    });
     // Re-select so the returned row reflects every column's schema default
     // (email, stripe*, revenueCat*) instead of hand-listing them here.
-    return db.select().from(schema.users).where(eq(schema.users.id, userId)).get()!;
+    return (await db.select().from(schema.users).where(eq(schema.users.id, userId)))[0]!;
   }
   if (existing.creditsResetAt <= now) {
     const grant = dailyCreditsFor(existing.tier as Tier);
     const resetAt = startOfNextDay();
-    db.update(schema.users)
+    await db
+      .update(schema.users)
       .set({ creditsRemaining: grant, creditsResetAt: resetAt })
-      .where(eq(schema.users.id, userId))
-      .run();
+      .where(eq(schema.users.id, userId));
     return { ...existing, creditsRemaining: grant, creditsResetAt: resetAt };
   }
   return existing;
 }
 
-/** Atomically consume credits; returns false if the user can't afford it. */
-export function consumeCredits(userId: string, n: number): boolean {
-  const user = ensureUser(userId);
-  if (user.creditsRemaining < n) return false;
-  db.update(schema.users)
-    .set({ creditsRemaining: user.creditsRemaining - n })
-    .where(eq(schema.users.id, userId))
-    .run();
-  return true;
+/**
+ * Atomically consume credits; returns false if the user can't afford it. A
+ * single conditional UPDATE (not read-then-write) so concurrent requests from
+ * the same user can't both pass the balance check and overspend — a real risk
+ * once this runs against a real network database instead of a single-process
+ * SQLite file.
+ */
+export async function consumeCredits(userId: string, n: number): Promise<boolean> {
+  await ensureUser(userId); // creates the row / rolls the daily reset if needed
+  const updated = await db
+    .update(schema.users)
+    .set({ creditsRemaining: sql`${schema.users.creditsRemaining} - ${n}` })
+    .where(and(eq(schema.users.id, userId), gte(schema.users.creditsRemaining, n)))
+    .returning({ id: schema.users.id });
+  return updated.length > 0;
 }
