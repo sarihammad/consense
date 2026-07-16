@@ -1,3 +1,4 @@
+import Stripe from "stripe";
 import { ensureUser, getUserId } from "@/lib/session";
 import { appUrl, billingConfigured, stripe } from "@/lib/billing";
 
@@ -13,9 +14,16 @@ export async function POST(): Promise<Response> {
   const user = await ensureUser(userId);
   if (!user.stripeCustomerId) return Response.json({ error: "no customer" }, { status: 400 });
 
-  const session = await stripe().billingPortal.sessions.create({
-    customer: user.stripeCustomerId,
-    return_url: `${appUrl()}/pricing`,
-  });
-  return Response.json({ url: session.url });
+  try {
+    const session = await stripe().billingPortal.sessions.create({
+      customer: user.stripeCustomerId,
+      return_url: `${appUrl()}/pricing`,
+    });
+    return Response.json({ url: session.url });
+  } catch (err) {
+    const message =
+      err instanceof Stripe.errors.StripeError ? err.message : "Billing portal unavailable.";
+    console.error("portal error:", err);
+    return Response.json({ error: message }, { status: 502 });
+  }
 }
