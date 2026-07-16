@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { streamAsk } from "@consensus/core/client";
-import type { AskEvent, Mode, ModelId, PanelAnswer, Verdict } from "@consensus/core";
+import { streamAsk } from "@consense/core/client";
+import type { AskEvent, Mode, ModelId, PanelAnswer, Verdict } from "@consense/core";
 
 export type PanelState = "waiting" | "thinking" | "done" | "failed";
 
-export interface ConsensusState {
+export interface ConsenseState {
   runId?: string;
   status: "idle" | "running" | "synthesizing" | "complete" | "error";
   panel: Record<ModelId, PanelState>;
@@ -17,7 +17,7 @@ export interface ConsensusState {
   errorCode?: string;
 }
 
-const initial: ConsensusState = {
+const initial: ConsenseState = {
   status: "idle",
   panel: {},
   order: [],
@@ -25,8 +25,8 @@ const initial: ConsensusState = {
 };
 
 /** Owns the live ask lifecycle: opens the SSE stream and reduces its events. */
-export function useConsensus() {
-  const [state, setState] = useState<ConsensusState>(initial);
+export function useConsense() {
+  const [state, setState] = useState<ConsenseState>(initial);
   const cancelRef = useRef<(() => void) | null>(null);
 
   const reset = useCallback(() => {
@@ -68,7 +68,7 @@ export function useConsensus() {
               case "verdict":
                 // Credits changed server-side — nudge the header to refresh.
                 if (typeof window !== "undefined")
-                  window.dispatchEvent(new Event("consensus:refresh"));
+                  window.dispatchEvent(new Event("consense:refresh"));
                 return { ...s, status: "complete", verdict: e.verdict };
               case "error":
                 return { ...s, status: "error", error: e.message };

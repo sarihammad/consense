@@ -1,8 +1,8 @@
-# Consensus
+# Consense
 
 **Don't ask one AI. Ask all of them.**
 
-Consensus fans a single question out to the best language models, lets each reason
+Consense fans a single question out to the best language models, lets each reason
 independently, then synthesizes their answers into one trustworthy verdict — with a
 calibrated confidence score, the points where every model agreed, and where they didn't.
 
@@ -11,7 +11,7 @@ See [VISION.md](./VISION.md) for the full product spec, architecture, and pricin
 ## Monorepo layout
 
 ```
-consensus/
+consense/
 ├─ packages/
 │  └─ core/          shared brain: types, model registry, provider adapters,
 │                    orchestrator, synthesizer, agreement calc, streaming client
@@ -40,7 +40,7 @@ echo "DATABASE_URL=postgres://..." > apps/web/.env.local
 pnpm db:push
 
 # Web (http://localhost:3000). Runs against MOCK models with zero API keys.
-CONSENSUS_FORCE_MOCK=1 pnpm dev
+CONSENSE_FORCE_MOCK=1 pnpm dev
 
 # Mobile (Expo). Point it at the running web backend.
 pnpm dev:mobile
@@ -58,7 +58,7 @@ GOOGLE_API_KEY=...
 DEEPSEEK_API_KEY=...
 ```
 
-With no keys set (or `CONSENSUS_FORCE_MOCK=1`), the full pipeline runs on deterministic
+With no keys set (or `CONSENSE_FORCE_MOCK=1`), the full pipeline runs on deterministic
 mock answers so the whole product is demoable offline.
 
 ### Auth (Clerk) and subscriptions (Stripe + RevenueCat)
@@ -111,13 +111,13 @@ question ──▶ orchestrator ──▶ fan out to panel (concurrent, Promise.
 
 | Command | What it does |
 |---------|--------------|
-| `pnpm dev` | Run the web app (add `CONSENSUS_FORCE_MOCK=1` for keyless demo) |
+| `pnpm dev` | Run the web app (add `CONSENSE_FORCE_MOCK=1` for keyless demo) |
 | `pnpm dev:mobile` | Start the Expo mobile app |
 | `pnpm build` | Production build of core + web |
 | `pnpm typecheck` | Typecheck every workspace |
 | `pnpm test` | Unit tests for the core pipeline (calibration, agreement, tier gating, JSON parsing) |
-| `pnpm --filter @consensus/web db:push` | Sync `schema.ts` to the database (drizzle-kit) |
-| `pnpm --filter @consensus/web db:studio` | Browse the database in Drizzle Studio |
+| `pnpm --filter @consense/web db:push` | Sync `schema.ts` to the database (drizzle-kit) |
+| `pnpm --filter @consense/web db:studio` | Browse the database in Drizzle Studio |
 
 ## Modes
 
@@ -132,7 +132,7 @@ question ──▶ orchestrator ──▶ fan out to panel (concurrent, Promise.
 
 Runnable end-to-end against mocks, on web and mobile:
 
-- **The full Consensus loop** — concurrent fan-out, embedding-based agreement, a
+- **The full Consense loop** — concurrent fan-out, embedding-based agreement, a
   synthesized verdict with calibrated confidence, live streaming panel
 - **All four modes** — Consensus, Debate, Judge, Board (with role assignment)
 - **Sessions & history** — anonymous sessions, per-tier daily credits, run history,

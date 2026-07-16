@@ -14,10 +14,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const run = await getRunBySlug(slug);
-  if (!run) return { title: "Verdict not found · Consensus" };
+  if (!run) return { title: "Verdict not found · Consense" };
   return {
-    title: `${run.question} · Consensus`,
-    description: run.verdict?.recommendation ?? "A Consensus verdict.",
+    title: `${run.question} · Consense`,
+    description: run.verdict?.recommendation ?? "A Consense verdict.",
   };
 }
 
@@ -31,7 +31,7 @@ export default async function SharePage({ params }: { params: Promise<{ slug: st
     <div className="pt-6">
       <div className="mb-4">
         <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
-          Consensus verdict · {run.mode}
+          Consense verdict · {run.mode}
         </div>
         <h1 className="mt-1 text-lg font-medium text-slate-200">{run.question}</h1>
       </div>

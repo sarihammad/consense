@@ -1,4 +1,4 @@
-import { tierFromEntitlements } from "@consensus/core";
+import { tierFromEntitlements } from "@consense/core";
 import { setRevenueCatSubscription } from "@/lib/subscriptions";
 
 export const runtime = "nodejs";

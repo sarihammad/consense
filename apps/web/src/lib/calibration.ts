@@ -1,5 +1,5 @@
 import { db, schema } from "@/db/client";
-import type { CalibrationCurve } from "@consensus/core";
+import type { CalibrationCurve } from "@consense/core";
 
 /**
  * Computes the learned calibration curve (VISION.md §4, §8) from reported
@@ -46,7 +46,7 @@ export async function computeReliability(): Promise<{
   return { buckets, sampleSize: rows.length };
 }
 
-/** The curve consumed by @consensus/core's applyCalibration. */
+/** The curve consumed by @consense/core's applyCalibration. */
 export async function calibrationCurve(): Promise<CalibrationCurve> {
   const { buckets, sampleSize } = await computeReliability();
   return {

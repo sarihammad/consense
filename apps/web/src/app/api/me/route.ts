@@ -1,4 +1,4 @@
-import { TIERS, type Tier } from "@consensus/core";
+import { TIERS, type Tier } from "@consense/core";
 import { clerkConfigured, ensureUser, getUserId } from "@/lib/session";
 import { billingConfigured } from "@/lib/billing";
 
@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 function providerMode(): "live" | "mock" {
-  if (process.env.CONSENSUS_FORCE_MOCK === "1") return "mock";
+  if (process.env.CONSENSE_FORCE_MOCK === "1") return "mock";
   const anyKey =
     process.env.OPENAI_API_KEY ||
     process.env.ANTHROPIC_API_KEY ||

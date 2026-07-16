@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getModel, type PanelAnswer } from "@consensus/core";
+import { getModel, type PanelAnswer } from "@consense/core";
 
 /** Collapsible drill-down into a single model's full, unedited answer. */
 export function ModelAnswer({ answer }: { answer: PanelAnswer }) {

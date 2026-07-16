@@ -1,6 +1,6 @@
 /**
  * Core domain types shared across the web API, the web UI, and the mobile app.
- * These are the vocabulary of Consensus: a question fans out to a Panel of
+ * These are the vocabulary of Consense: a question fans out to a Panel of
  * models, each returns a PanelAnswer, and a synthesizer merges them into a
  * single Verdict.
  */

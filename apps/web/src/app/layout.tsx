@@ -7,11 +7,11 @@ import { appUrl } from "@/lib/url";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
-  title: "Consensus — Don't ask one AI. Ask all of them.",
+  title: "Consense — Don't ask one AI. Ask all of them.",
   description:
-    "Consensus fans your question out to the best AI models, then synthesizes one trustworthy verdict — with a confidence score, where they agreed, and where they didn't.",
+    "Consense fans your question out to the best AI models, then synthesizes one trustworthy verdict — with a confidence score, where they agreed, and where they didn't.",
   openGraph: {
-    title: "Consensus — Don't ask one AI. Ask all of them.",
+    title: "Consense — Don't ask one AI. Ask all of them.",
     description:
       "One question, every top model, one trustworthy verdict — with a calibrated confidence score.",
     type: "website",
@@ -27,7 +27,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <Header />
           <main className="flex-1 pb-24">{children}</main>
           <footer className="py-8 text-center text-xs text-slate-600">
-            Consensus · a decision engine · answers are AI-generated, verify before acting
+            Consense · a decision engine · answers are AI-generated, verify before acting
           </footer>
         </div>
       </body>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { Run } from "@consensus/core";
+import type { Run } from "@consense/core";
 
 export default function HistoryPage() {
   const [runs, setRuns] = useState<Run[] | null>(null);

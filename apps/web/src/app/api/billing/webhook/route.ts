@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import type { Tier } from "@consensus/core";
+import type { Tier } from "@consense/core";
 import { tierForPriceId, billingConfigured, stripe } from "@/lib/billing";
 import { findUserByStripeCustomer, setStripeSubscription } from "@/lib/subscriptions";
 import { setStripeCustomerId } from "@/lib/repo";

@@ -16,8 +16,8 @@ import {
   type PanelAnswer,
   type Tier,
   type Verdict,
-} from "@consensus/core";
-import { useConsensus, type PanelState } from "../useConsensus";
+} from "@consense/core";
+import { useConsense, type PanelState } from "../useConsense";
 import { API_BASE_URL } from "../config";
 
 const MODES: { id: Mode; label: string }[] = [
@@ -47,7 +47,7 @@ export default function MainApp({
   onSignOutPress,
   onHistoryPress,
 }: MainAppProps) {
-  const { state, ask, reset } = useConsensus(getToken);
+  const { state, ask, reset } = useConsense(getToken);
   const [question, setQuestion] = useState("");
   const [mode, setMode] = useState<Mode>("consensus");
   const [tier, setTier] = useState<Tier>("free");
@@ -94,7 +94,7 @@ export default function MainApp({
           <View style={s.logo}>
             <Text style={s.logoText}>C</Text>
           </View>
-          <Text style={s.brand}>Consensus</Text>
+          <Text style={s.brand}>Consense</Text>
           {onHistoryPress && (
             <TouchableOpacity
               onPress={onHistoryPress}
@@ -155,7 +155,7 @@ export default function MainApp({
               onPress={submit}
               disabled={busy || !question.trim()}
             >
-              <Text style={s.btnText}>{busy ? "Asking…" : "Ask Consensus"}</Text>
+              <Text style={s.btnText}>{busy ? "Asking…" : "Ask Consense"}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -192,7 +192,7 @@ export default function MainApp({
   );
 }
 
-function Panel({ state }: { state: ReturnType<typeof useConsensus>["state"] }) {
+function Panel({ state }: { state: ReturnType<typeof useConsense>["state"] }) {
   return (
     <View style={s.card}>
       <Text style={s.sectionLabel}>Convening the panel</Text>
@@ -219,7 +219,7 @@ function VerdictView({
   state,
 }: {
   verdict: Verdict;
-  state: ReturnType<typeof useConsensus>["state"];
+  state: ReturnType<typeof useConsense>["state"];
 }) {
   const answers: PanelAnswer[] = state.order
     .map((id) => state.answers[id])

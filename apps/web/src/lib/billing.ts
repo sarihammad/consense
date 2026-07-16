@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import type { Tier } from "@consensus/core";
+import type { Tier } from "@consense/core";
 
 /**
  * Stripe billing. Fully optional: with no STRIPE_SECRET_KEY the app runs in

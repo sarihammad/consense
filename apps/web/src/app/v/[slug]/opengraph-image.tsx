@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { getRunBySlug } from "@/lib/repo";
 
 export const runtime = "nodejs";
-export const alt = "A Consensus verdict";
+export const alt = "A Consense verdict";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -15,7 +15,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { slug } = await params;
   const run = await getRunBySlug(slug);
 
-  const recommendation = run?.verdict?.recommendation ?? "A Consensus verdict";
+  const recommendation = run?.verdict?.recommendation ?? "A Consense verdict";
   const confidence = run?.verdict?.confidence;
   const question = run?.question ?? "";
 
@@ -52,7 +52,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           >
             C
           </div>
-          <div style={{ fontSize: 30, fontWeight: 700, color: "#e7e9ee" }}>Consensus</div>
+          <div style={{ fontSize: 30, fontWeight: 700, color: "#e7e9ee" }}>Consense</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { tierAllowsMode, type Mode, type Tier } from "@consensus/core";
-import { useConsensus } from "@/lib/useConsensus";
+import { tierAllowsMode, type Mode, type Tier } from "@consense/core";
+import { useConsense } from "@/lib/useConsense";
 import { ModeSelector } from "@/components/ModeSelector";
 import { PanelStatus } from "@/components/PanelStatus";
 import { VerdictCard } from "@/components/VerdictCard";
@@ -15,7 +15,7 @@ const EXAMPLES = [
 ];
 
 export default function Home() {
-  const { state, ask, reset } = useConsensus();
+  const { state, ask, reset } = useConsense();
   const [question, setQuestion] = useState("");
   const [mode, setMode] = useState<Mode>("consensus");
   const [tier, setTier] = useState<Tier>("free");
@@ -30,8 +30,8 @@ export default function Home() {
         .then((r) => r.json())
         .then((d) => setTier(d.tier))
         .catch(() => {});
-    window.addEventListener("consensus:refresh", onRefresh);
-    return () => window.removeEventListener("consensus:refresh", onRefresh);
+    window.addEventListener("consense:refresh", onRefresh);
+    return () => window.removeEventListener("consense:refresh", onRefresh);
   }, []);
 
   const busy = state.status === "running" || state.status === "synthesizing";
@@ -64,7 +64,7 @@ export default function Home() {
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-slate-400">
             One question goes to every top model. They reason independently, then
-            Consensus synthesizes a single verdict — with a calibrated confidence
+            Consense synthesizes a single verdict — with a calibrated confidence
             score and exactly where they agreed and split.
           </p>
         </div>
@@ -94,7 +94,7 @@ export default function Home() {
                 onClick={() => submit()}
                 disabled={busy || !question.trim()}
               >
-                {busy ? "Asking…" : "Ask Consensus"}
+                {busy ? "Asking…" : "Ask Consense"}
               </button>
             </div>
           </div>

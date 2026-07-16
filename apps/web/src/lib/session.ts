@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { auth as clerkAuth } from "@clerk/nextjs/server";
 import { db, schema } from "@/db/client";
 import { and, eq, gte, sql } from "drizzle-orm";
-import { dailyCreditsFor, type Tier } from "@consensus/core";
+import { dailyCreditsFor, type Tier } from "@consense/core";
 import { COOKIE } from "@/lib/constants";
 import { clerkConfigured } from "@/lib/auth";
 

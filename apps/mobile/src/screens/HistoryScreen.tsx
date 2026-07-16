@@ -7,8 +7,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { fetchHistory, fetchRun } from "@consensus/core/client";
-import { getModel, type PanelAnswer, type Run } from "@consensus/core";
+import { fetchHistory, fetchRun } from "@consense/core/client";
+import { getModel, type PanelAnswer, type Run } from "@consense/core";
 import { API_BASE_URL } from "../config";
 
 export default function HistoryScreen({

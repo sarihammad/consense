@@ -7,7 +7,7 @@ import { VerdictCard } from "@/components/VerdictCard";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Verdict · Consensus" };
+export const metadata: Metadata = { title: "Verdict · Consense" };
 
 /**
  * A private, owner-only view of any past run — including ones never shared

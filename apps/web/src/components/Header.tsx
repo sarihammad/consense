@@ -26,11 +26,11 @@ export function Header() {
     load();
     const onFocus = () => load();
     window.addEventListener("focus", onFocus);
-    window.addEventListener("consensus:refresh", load);
+    window.addEventListener("consense:refresh", load);
     return () => {
       alive = false;
       window.removeEventListener("focus", onFocus);
-      window.removeEventListener("consensus:refresh", load);
+      window.removeEventListener("consense:refresh", load);
     };
   }, []);
 
@@ -42,7 +42,7 @@ export function Header() {
         <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand-soft to-brand-deep text-sm font-bold text-white shadow-glow">
           C
         </span>
-        <span className="text-[15px] font-semibold tracking-tight">Consensus</span>
+        <span className="text-[15px] font-semibold tracking-tight">Consense</span>
         {me && (
           <span
             className="ml-1 flex items-center gap-1 text-[10px] text-slate-500"

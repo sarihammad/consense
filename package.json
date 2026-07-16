@@ -1,15 +1,15 @@
 {
-  "name": "consensus",
+  "name": "consense",
   "private": true,
   "version": "0.1.0",
   "description": "Don't ask one AI. Ask all of them.",
   "scripts": {
-    "dev": "pnpm --filter @consensus/web dev",
-    "dev:mobile": "pnpm --filter @consensus/mobile start",
-    "build": "pnpm --filter @consensus/core build && pnpm --filter @consensus/web build",
+    "dev": "pnpm --filter @consense/web dev",
+    "dev:mobile": "pnpm --filter @consense/mobile start",
+    "build": "pnpm --filter @consense/core build && pnpm --filter @consense/web build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @consensus/core test",
-    "db:push": "pnpm --filter @consensus/web db:push"
+    "test": "pnpm --filter @consense/core test",
+    "db:push": "pnpm --filter @consense/web db:push"
   },
   "packageManager": "pnpm@10.16.1",
   "engines": {

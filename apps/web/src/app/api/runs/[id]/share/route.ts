@@ -1,4 +1,4 @@
-import { slug as makeSlug } from "@consensus/core";
+import { slug as makeSlug } from "@consense/core";
 import { getRun, makePublic } from "@/lib/repo";
 import { getUserId } from "@/lib/session";
 

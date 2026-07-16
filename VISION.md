@@ -1,8 +1,8 @@
-# Consensus
+# Consense
 
 **Don't ask one AI. Ask all of them.**
 
-Consensus fans a single question out to the world's best language models, lets each reason independently, then synthesizes their answers into one trustworthy recommendation — with an explicit confidence score, the points where every model agreed, and the places they didn't.
+Consense fans a single question out to the world's best language models, lets each reason independently, then synthesizes their answers into one trustworthy recommendation — with an explicit confidence score, the points where every model agreed, and the places they didn't.
 
 ---
 
@@ -10,7 +10,7 @@ Consensus fans a single question out to the world's best language models, lets e
 
 The GPT brainstorm nailed the pitch. But I want to be precise about *what the product actually is*, because that determines everything downstream.
 
-**Consensus is not a multi-model chat app. It is a decision engine.**
+**Consense is not a multi-model chat app. It is a decision engine.**
 
 The unit of value is not a conversation — it's a *judgment you can trust*. Anyone can wire up four APIs and show four columns of text. That's the commodity, and it's the thing OpenAI or Poe copies in a weekend. What is genuinely hard, and what people will actually pay for, is the **synthesis layer**: turning four independent, differently-worded, sometimes-contradictory answers into a single calibrated verdict that tells you *how much to trust it and why.*
 
@@ -24,7 +24,7 @@ A few deliberate departures from the GPT conversation, because I think they make
 
 1. **Roles should not be bolted to brands.** The idea of "GPT = optimist, Claude = risk analyst" is cute but wrong — it throws away answer quality by forcing a model into a costume, and it makes the output feel like a party trick. Instead, **Advisory Board mode** assigns *roles* (Optimist, Skeptic, Financial Analyst, Researcher) and lets the orchestrator pick the best model for each, or rotates them. The role structure is the value; the brand mapping is noise.
 
-2. **The moat is calibration and trust, not "many models."** The differentiator we invest in is making the confidence number *mean something* — that a 90% from Consensus is right ~90% of the time. That is hard, defensible, and it's what turns a novelty into a tool people rely on for real decisions.
+2. **The moat is calibration and trust, not "many models."** The differentiator we invest in is making the confidence number *mean something* — that a 90% from Consense is right ~90% of the time. That is hard, defensible, and it's what turns a novelty into a tool people rely on for real decisions.
 
 3. **Both platforms, one brain.** Web and native mobile ship together, but they are thin clients over a single backend. All the intelligence — orchestration, synthesis, API keys — lives server-side in the Next.js app; web and the Expo mobile app both call the same `/api` and share types + the API client from a common `packages/core`. Shareable results (a public verdict link) remain a first-class growth loop the web surface gives us for free.
 
@@ -46,7 +46,7 @@ Stupidly simple. One box.
 
   Mode:  ● Consensus   ○ Debate   ○ Judge   ○ Board
 
-              [  Ask Consensus  ]
+              [  Ask Consense  ]
 ```
 
 ### The thinking state
@@ -109,7 +109,7 @@ Clicking any model name expands its full, unedited answer. Nothing is hidden —
 | **Judge** | All models answer, then a judge model scores each on evidence, rigor, and assumptions, and declares a winner with reasons. | "Which answer is actually best?" — evaluating quality, not just merging. | 2 credits |
 | **Board** | Roles (Optimist, Skeptic, Analyst, Researcher, Domain Expert) are assigned to models; each answers *in role*; synthesizer produces a balanced board recommendation. | Complex decisions that benefit from deliberately adversarial framing. | 2 credits |
 
-**Majority Vote** is not a separate mode — it's a small always-on widget inside the Consensus verdict (`3/4 recommend: Yes`) because on its own it's too thin to be a mode, but it's a great at-a-glance signal.
+**Majority Vote** is not a separate mode — it's a small always-on widget inside the Consense verdict (`3/4 recommend: Yes`) because on its own it's too thin to be a mode, but it's a great at-a-glance signal.
 
 ---
 
@@ -193,7 +193,7 @@ The synthesizer receives all three and produces the final number, but the **agre
 ### Monorepo layout
 
 ```
-consensus/
+consense/
 ├─ packages/
 │  └─ core/          shared types, model registry, provider adapters,
 │                    orchestrator, synthesizer, agreement calc, API client

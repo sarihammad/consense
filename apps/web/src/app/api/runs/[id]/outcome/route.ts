@@ -1,4 +1,4 @@
-import { id as makeId } from "@consensus/core";
+import { id as makeId } from "@consense/core";
 import { getUserId } from "@/lib/session";
 import { getOutcome, getRun, recordOutcome } from "@/lib/repo";
 

@@ -1,11 +1,11 @@
 import { useCallback, useRef, useState } from "react";
-import { streamAsk } from "@consensus/core/client";
-import type { AskEvent, Mode, ModelId, PanelAnswer, Verdict } from "@consensus/core";
+import { streamAsk } from "@consense/core/client";
+import type { AskEvent, Mode, ModelId, PanelAnswer, Verdict } from "@consense/core";
 import { API_BASE_URL } from "./config";
 
 export type PanelState = "waiting" | "thinking" | "done" | "failed";
 
-export interface ConsensusState {
+export interface ConsenseState {
   runId?: string;
   status: "idle" | "running" | "synthesizing" | "complete" | "error";
   panel: Record<ModelId, PanelState>;
@@ -16,17 +16,17 @@ export interface ConsensusState {
   errorCode?: string;
 }
 
-const initial: ConsensusState = { status: "idle", panel: {}, order: [], answers: {} };
+const initial: ConsenseState = { status: "idle", panel: {}, order: [], answers: {} };
 
 /**
- * Same reducer as the web hook — the streaming client (@consensus/core/client)
+ * Same reducer as the web hook — the streaming client (@consense/core/client)
  * is cross-platform, so the mobile app drives the identical event protocol.
  * `getToken` fetches a fresh Clerk session JWT per request (mobile has no
  * cookie jar shared with the backend, so every call authenticates via Bearer
  * token instead — see App.tsx / MainAppWithAuth.tsx).
  */
-export function useConsensus(getToken?: () => Promise<string | null>) {
-  const [state, setState] = useState<ConsensusState>(initial);
+export function useConsense(getToken?: () => Promise<string | null>) {
+  const [state, setState] = useState<ConsenseState>(initial);
   const cancelRef = useRef<(() => void) | null>(null);
 
   const reset = useCallback(() => {

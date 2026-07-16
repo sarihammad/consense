@@ -1,6 +1,6 @@
 "use client";
 
-import { MODE_CREDITS, tierAllowsMode, type Mode, type Tier } from "@consensus/core";
+import { MODE_CREDITS, tierAllowsMode, type Mode, type Tier } from "@consense/core";
 
 const MODE_META: Record<Mode, { label: string; blurb: string }> = {
   consensus: { label: "Consensus", blurb: "Merge every model into one verdict" },

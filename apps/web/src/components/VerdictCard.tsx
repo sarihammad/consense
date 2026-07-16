@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getModel, type Mode, type PanelAnswer, type Verdict } from "@consensus/core";
+import { getModel, type Mode, type PanelAnswer, type Verdict } from "@consense/core";
 import { ConfidenceMeter } from "./ConfidenceMeter";
 import { ModelAnswer } from "./ModelAnswer";
 import { OutcomePrompt } from "./OutcomePrompt";

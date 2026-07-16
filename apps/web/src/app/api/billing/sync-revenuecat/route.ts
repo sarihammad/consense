@@ -1,4 +1,4 @@
-import { tierFromEntitlements } from "@consensus/core";
+import { tierFromEntitlements } from "@consense/core";
 import { getUserId } from "@/lib/session";
 import { setRevenueCatSubscription } from "@/lib/subscriptions";
 

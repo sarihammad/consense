@@ -1,4 +1,4 @@
-import { dailyCreditsFor, higherTier, type Tier } from "@consensus/core";
+import { dailyCreditsFor, higherTier, type Tier } from "@consense/core";
 import { db, schema } from "@/db/client";
 import { eq } from "drizzle-orm";
 

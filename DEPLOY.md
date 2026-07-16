@@ -1,4 +1,4 @@
-# Deploying Consensus
+# Deploying Consense
 
 **Stack: Vercel (Hobby) + Neon Postgres + Upstash Redis, all free tier. $0/month at this scale.**
 
@@ -39,12 +39,12 @@ LLM provider keys (OpenAI/Anthropic/Google/DeepSeek), Clerk (auth), Stripe
 
 ```bash
 # From the repo root — Vercel needs the monorepo root to see pnpm-workspace.yaml
-# and resolve the `workspace:*` dependency on @consensus/core. The actual app
+# and resolve the `workspace:*` dependency on @consense/core. The actual app
 # lives one level down, set via the project's Root Directory.
-vercel link --yes --project consensus
+vercel link --yes --project consense
 
 # Root Directory must be apps/web, not the repo root itself:
-vercel api -X PATCH "/v9/projects/consensus" -F rootDirectory=apps/web
+vercel api -X PATCH "/v9/projects/consense" -F rootDirectory=apps/web
 
 # Provisions a free Neon Postgres project, connects it to this Vercel project,
 # and injects DATABASE_URL (and friends) as environment variables automatically.
@@ -91,7 +91,7 @@ redeploy after being set.
 ## Custom domain
 
 Not set up — the app is live at whatever `*.vercel.app` domain Vercel assigned
-(`vercel project inspect consensus` shows it, or check the Vercel dashboard).
+(`vercel project inspect consense` shows it, or check the Vercel dashboard).
 Buying a domain is a small recurring cost and your call; add one anytime via
 `vercel domains add yourdomain.com` then `vercel domains buy`/DNS setup,
 no code changes needed (see `lib/url.ts` — it already prefers `APP_URL` /

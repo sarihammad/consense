@@ -4,13 +4,13 @@ import { keyFor, liveComplete, liveEmbed } from "./live";
 
 /**
  * Provider router. Picks the live adapter when a key is present for the model's
- * provider, otherwise falls back to the mock provider. `CONSENSUS_FORCE_MOCK=1`
+ * provider, otherwise falls back to the mock provider. `CONSENSE_FORCE_MOCK=1`
  * forces mock everywhere (useful for tests/CI). Neither the orchestrator nor the
  * UI knows or cares which path served a given answer.
  */
 
 function forceMock(): boolean {
-  return process.env.CONSENSUS_FORCE_MOCK === "1";
+  return process.env.CONSENSE_FORCE_MOCK === "1";
 }
 
 export function isLive(model: ModelDescriptor): boolean {

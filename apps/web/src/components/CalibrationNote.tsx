@@ -40,7 +40,7 @@ export function CalibrationNote() {
         </span>
       </div>
       <p className="mb-4 text-xs text-slate-500">
-        Reliability of past verdicts by the confidence we showed. Consensus tunes new
+        Reliability of past verdicts by the confidence we showed. Consense tunes new
         confidence scores toward what actually happened.
       </p>
       <div className="space-y-2">

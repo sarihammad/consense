@@ -1,11 +1,11 @@
 import { db, schema } from "@/db/client";
 import { and, desc, eq } from "drizzle-orm";
-import type { Mode, ModelId, PanelAnswer, Run, RunStatus, Verdict } from "@consensus/core";
+import type { Mode, ModelId, PanelAnswer, Run, RunStatus, Verdict } from "@consense/core";
 
 /**
  * Repository: the only place that reads/writes runs. Serializes the JSON-shaped
  * columns at this boundary so the rest of the app works with typed domain
- * objects (Run) from @consensus/core. Postgres (via Neon's HTTP driver) is a
+ * objects (Run) from @consense/core. Postgres (via Neon's HTTP driver) is a
  * network database, so every call here is async — unlike the sqlite driver
  * this replaced, there is no synchronous escape hatch.
  */

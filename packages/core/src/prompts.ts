@@ -87,7 +87,7 @@ export function synthesizerPrompt(
       ? `\nThis is JUDGE mode: also decide which single panelist gave the best answer and why (most evidence, most rigor, fewest unwarranted assumptions). Put the winner and reasons at the START of "recommendation".`
       : "";
 
-  return `You are the Consensus synthesizer. ${answers.length} expert AI models answered a question independently. Your job is to merge them into ONE trustworthy verdict a person can act on.
+  return `You are the Consense synthesizer. ${answers.length} expert AI models answered a question independently. Your job is to merge them into ONE trustworthy verdict a person can act on.
 
 You are given a computed AGREEMENT SCORE of ${agreementScore} (0-100), derived from how semantically aligned the models' recommendations are. Treat it as ground truth about alignment. Your "confidence" should be informed by it, but ALSO by:
 - how verifiable/factual the question is (cap confidence for subjective or speculative questions — you cannot be 95% sure whether someone should quit their job),

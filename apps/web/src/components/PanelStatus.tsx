@@ -1,7 +1,7 @@
 "use client";
 
-import { getModel, type ModelId } from "@consensus/core";
-import type { ConsensusState, PanelState } from "@/lib/useConsensus";
+import { getModel, type ModelId } from "@consense/core";
+import type { ConsenseState, PanelState } from "@/lib/useConsense";
 
 const DOT: Record<PanelState, string> = {
   waiting: "bg-slate-600",
@@ -18,7 +18,7 @@ const LABEL: Record<PanelState, string> = {
 };
 
 /** The live "convening the panel" view shown while models think. */
-export function PanelStatus({ state }: { state: ConsensusState }) {
+export function PanelStatus({ state }: { state: ConsenseState }) {
   const synthesizing = state.status === "synthesizing";
   return (
     <div className="card animate-fade-up p-5 shadow-glow">

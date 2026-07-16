@@ -1,4 +1,4 @@
-import { TIERS, type Tier } from "@consensus/core";
+import { TIERS, type Tier } from "@consense/core";
 import { ensureUser, getUserId } from "@/lib/session";
 import { setStripeCustomerId } from "@/lib/repo";
 import { appUrl, billingConfigured, priceIdFor, stripe } from "@/lib/billing";

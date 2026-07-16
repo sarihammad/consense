@@ -17,7 +17,7 @@ importers:
       '@clerk/clerk-expo':
         specifier: ^2.7.5
         version: 2.19.31(15ff7332fdc3b6382c4919cef2708460)
-      '@consensus/core':
+      '@consense/core':
         specifier: workspace:*
         version: link:../../packages/core
       expo:
@@ -54,7 +54,7 @@ importers:
       '@clerk/nextjs':
         specifier: ^6.9.6
         version: 6.39.6(next@15.5.20(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@consensus/core':
+      '@consense/core':
         specifier: workspace:*
         version: link:../../packages/core
       '@neondatabase/serverless':

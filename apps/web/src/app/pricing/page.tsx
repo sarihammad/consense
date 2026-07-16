@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TIERS, type Tier } from "@consensus/core";
+import { TIERS, type Tier } from "@consense/core";
 
 const ORDER: Tier[] = ["free", "pro", "power"];
 
@@ -46,7 +46,7 @@ export default function PricingPage() {
           body: JSON.stringify({ tier: plan }),
         });
         await refresh();
-        window.dispatchEvent(new Event("consensus:refresh"));
+        window.dispatchEvent(new Event("consense:refresh"));
         setNote(`Upgraded to ${TIERS[plan].label} (dev mode — no Stripe key set).`);
       }
     } finally {
@@ -65,7 +65,7 @@ export default function PricingPage() {
         body: JSON.stringify({ tier: "free" }),
       });
       await refresh();
-      window.dispatchEvent(new Event("consensus:refresh"));
+      window.dispatchEvent(new Event("consense:refresh"));
       setNote("Downgraded to Free (dev mode).");
     }
   };

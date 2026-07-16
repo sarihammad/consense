@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { PurchasesOffering, PurchasesPackage } from "react-native-purchases";
-import { TIERS } from "@consensus/core";
+import { TIERS } from "@consense/core";
 import { getOffering, purchasePackage } from "../revenuecat";
 import { revenueCatConfigured } from "../config";
 import { API_BASE_URL } from "../config";
@@ -57,7 +57,7 @@ export default function Paywall({
         <View style={s.card}>
           <Text style={s.notice}>
             RevenueCat isn't configured for this build. Upgrade from the web app at your
-            Consensus URL → Pricing, or set EXPO_PUBLIC_REVENUECAT_*_KEY to enable in-app
+            Consense URL → Pricing, or set EXPO_PUBLIC_REVENUECAT_*_KEY to enable in-app
             purchases here.
           </Text>
         </View>

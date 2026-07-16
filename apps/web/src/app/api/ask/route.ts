@@ -10,7 +10,7 @@ import {
   type PanelAnswer,
   type Tier,
   type Verdict,
-} from "@consensus/core";
+} from "@consense/core";
 import { clerkConfigured, COOKIE, consumeCredits, ensureUser, getUserId } from "@/lib/session";
 import { createRun, saveResult } from "@/lib/repo";
 import { calibrationCurve } from "@/lib/calibration";
@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 /**
  * POST /api/ask — fans the question out to the panel and streams the live
  * convening state + final verdict back as Server-Sent Events. Consumed by both
- * the web UI and the mobile app via @consensus/core's streamAsk client.
+ * the web UI and the mobile app via @consense/core's streamAsk client.
  */
 export async function POST(req: Request): Promise<Response> {
   let body: AskRequest;

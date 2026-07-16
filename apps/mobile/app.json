@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "Consensus",
-    "slug": "consensus",
+    "name": "Consense",
+    "slug": "consense",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "scheme": "consensus",
+    "scheme": "consense",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.consensus.app"
+      "bundleIdentifier": "com.consense.app"
     },
     "android": {
-      "package": "com.consensus.app"
+      "package": "com.consense.app"
     },
     "splash": {
       "backgroundColor": "#0b0d12"
