@@ -7,12 +7,14 @@ import { COOKIE } from "@/lib/constants";
 import { clerkConfigured } from "@/lib/auth";
 
 /**
- * Session identity. With Clerk configured, the user id is Clerk's own id
- * (`user_xxx`) resolved from either the web session cookie or a mobile
- * Bearer token — clerkMiddleware() authenticates both against the same
- * request context, which is what lets one backend serve web and Expo. With
- * no Clerk keys set, we fall back to the anonymous `cid` cookie (set by
- * middleware) so the app runs standalone.
+ * Session identity. Sign-in is optional: if Clerk is configured AND the
+ * visitor is signed in, the user id is Clerk's own id (`user_xxx`), resolved
+ * from either the web session cookie or a mobile Bearer token —
+ * clerkMiddleware() authenticates both against the same request context,
+ * which is what lets one backend serve web and Expo. Otherwise — no Clerk
+ * configured, or Clerk configured but the visitor hasn't signed in — we fall
+ * back to the anonymous `cid` cookie (set by middleware for everyone), so the
+ * free trial never requires an account.
  */
 
 export { COOKIE, clerkConfigured };
@@ -20,7 +22,7 @@ export { COOKIE, clerkConfigured };
 export async function getUserId(): Promise<string | null> {
   if (clerkConfigured()) {
     const { userId } = await clerkAuth();
-    return userId;
+    if (userId) return userId;
   }
   const store = await cookies();
   return store.get(COOKIE)?.value ?? null;

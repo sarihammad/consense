@@ -1,24 +1,18 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
 import { COOKIE } from "@/lib/constants";
 import { clerkConfigured } from "@/lib/auth";
 
 /**
- * Two auth modes (VISION.md §5): with Clerk configured, every route requires a
- * signed-in user except public share links, auth pages, and webhooks. Without
- * Clerk configured, every visitor gets an anonymous session cookie instead —
- * the app is fully usable with zero auth provider set up.
+ * Sign-in is optional. Everyone gets an anonymous session cookie so the free
+ * trial (a few questions/day, no signup) works immediately, whether or not
+ * Clerk is configured — signing in (when Clerk is configured) just upgrades
+ * you to a persistent, cross-device identity for history and subscriptions.
+ * Clerk's middleware still runs so `auth()` resolves correctly downstream for
+ * whoever *is* signed in; it just never calls `auth.protect()`.
  */
-
-const isPublicRoute = createRouteMatcher([
-  "/sign-in(.*)",
-  "/sign-up(.*)",
-  "/v/(.*)",
-  "/api/webhooks/(.*)",
-]);
-
-function anonymousMiddleware(req: NextRequest) {
+function ensureAnonymousCookie(req: NextRequest): NextResponse {
   const res = NextResponse.next();
   if (!req.cookies.get(COOKIE)) {
     const id = `u_${crypto.randomUUID()}`;
@@ -33,10 +27,8 @@ function anonymousMiddleware(req: NextRequest) {
 }
 
 export default clerkConfigured()
-  ? clerkMiddleware(async (auth, req) => {
-      if (!isPublicRoute(req)) await auth.protect();
-    })
-  : anonymousMiddleware;
+  ? clerkMiddleware(async (_auth, req) => ensureAnonymousCookie(req))
+  : ensureAnonymousCookie;
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg).*)"],

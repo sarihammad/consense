@@ -11,7 +11,7 @@ import {
   type Tier,
   type Verdict,
 } from "@consense/core";
-import { clerkConfigured, COOKIE, consumeCredits, ensureUser, getUserId } from "@/lib/session";
+import { COOKIE, consumeCredits, ensureUser, getUserId } from "@/lib/session";
 import { createRun, saveResult } from "@/lib/repo";
 import { calibrationCurve } from "@/lib/calibration";
 import { checkRateLimit, clientIp } from "@/lib/ratelimit";
@@ -49,19 +49,16 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
 
-  // With Clerk configured, clerkMiddleware() already authenticated this
-  // request (via session cookie on web or Bearer token on mobile) before it
-  // reached us, so getUserId() resolves directly. Without Clerk, a brand-new
-  // visitor's cookie was only just set on the *response* by middleware and
-  // isn't visible via cookies() within this same request — so we mint it here
-  // too, same as before Clerk existed.
+  // A signed-in Clerk user resolves directly. Otherwise: a brand-new visitor's
+  // anonymous cookie was only just set on middleware's *response* and isn't
+  // visible via cookies() within this same request, so we mint it here too —
+  // sign-in is optional, everyone gets a working session either way.
   let userId = await getUserId();
   let setCookie: string | undefined;
-  if (!userId && !clerkConfigured()) {
+  if (!userId) {
     userId = `u_${crypto.randomUUID()}`;
     setCookie = `${COOKIE}=${userId}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${60 * 60 * 24 * 365}`;
   }
-  if (!userId) return Response.json({ error: "no session" }, { status: 401 });
 
   // Gate modes by subscription tier (VISION.md §7).
   const user = await ensureUser(userId);

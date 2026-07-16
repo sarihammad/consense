@@ -64,11 +64,13 @@ mock answers so the whole product is demoable offline.
 ### Auth (Clerk) and subscriptions (Stripe + RevenueCat)
 
 Auth is Clerk — standard email/password plus Google + Apple OAuth, shared by web and
-mobile via one project. With no `CLERK_SECRET_KEY` set, the app instead uses an
-anonymous cookie session (no sign-in at all); the moment both `CLERK_SECRET_KEY` and
-`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` are set, every route requires sign-in. Enable
-Google/Apple as "social connections" in the Clerk dashboard — their buttons then just
-appear, no code changes needed.
+mobile via one project. **Sign-in is always optional**: every visitor gets a working
+anonymous session (the free trial — a few questions/day, no account needed) whether or
+not Clerk is configured. With `CLERK_SECRET_KEY` and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
+set, signing in additionally gets you a persistent, cross-device identity — needed for
+subscriptions and history that follows you between devices — but it's never required
+just to ask a question. Enable Google/Apple as "social connections" in the Clerk
+dashboard — their buttons then just appear, no code changes needed.
 
 Subscriptions are two rails reconciled into one effective tier per user
 (`apps/web/src/lib/subscriptions.ts`):
