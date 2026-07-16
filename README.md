@@ -151,6 +151,6 @@ Next: file/image inputs, saved boards, and native mobile polish (VISION.md §6).
 
 ## Deploying
 
-Live at **https://consensus-inky-kappa.vercel.app**. See [DEPLOY.md](./DEPLOY.md) —
+Live at **https://consense-sari-hammads-projects.vercel.app**. See [DEPLOY.md](./DEPLOY.md) —
 the web app deploys to Vercel with a Neon Postgres database and Upstash Redis for
 rate limiting, all on permanently-free tiers at this scale.
