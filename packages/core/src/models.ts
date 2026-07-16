@@ -27,7 +27,7 @@ export const MODELS: ModelDescriptor[] = [
     color: "#d97757",
   },
   {
-    id: "gemini-3-pro",
+    id: "gemini-3-pro-preview",
     provider: "google",
     label: "Gemini 3 Pro",
     short: "Gemini",
@@ -37,9 +37,9 @@ export const MODELS: ModelDescriptor[] = [
     color: "#4285f4",
   },
   {
-    id: "deepseek-v3",
+    id: "deepseek-v4-pro",
     provider: "deepseek",
-    label: "DeepSeek V3",
+    label: "DeepSeek V4 Pro",
     short: "DeepSeek",
     costWeight: 1,
     tier: "standard",
