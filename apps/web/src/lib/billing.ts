@@ -14,9 +14,11 @@ export function billingConfigured(): boolean {
 let _stripe: Stripe | null = null;
 export function stripe(): Stripe {
   if (!process.env.STRIPE_SECRET_KEY) throw new Error("STRIPE_SECRET_KEY not set");
-  // Omit apiVersion so the SDK uses the account default and we don't pin to a
-  // version string the types churn on across SDK upgrades.
-  if (!_stripe) _stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+  // Pin explicitly rather than relying on the account's default API version,
+  // so an account-level default change can't silently alter behavior here.
+  if (!_stripe) {
+    _stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2026-06-24.dahlia" });
+  }
   return _stripe;
 }
 

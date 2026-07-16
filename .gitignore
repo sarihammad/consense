@@ -12,3 +12,10 @@ out/
 coverage/
 .vercel
 .env*
+
+# Local AI-agent tooling (Claude Code / Windsurf skills, plugin state) —
+# machine-specific, not part of the app.
+.agents/
+.claude/
+.windsurf/
+skills-lock.json

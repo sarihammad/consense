@@ -6,6 +6,13 @@ import { appUrl, billingConfigured, priceIdFor, stripe } from "@/lib/billing";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+function randomLetters(n: number): string {
+  const alphabet = "abcdefghijklmnopqrstuvwxyz";
+  return Array.from({ length: n }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join(
+    ""
+  );
+}
+
 /** POST /api/billing/checkout { plan } — start a Stripe Checkout for a paid tier. */
 export async function POST(req: Request): Promise<Response> {
   const userId = await getUserId();
@@ -41,6 +48,14 @@ export async function POST(req: Request): Promise<Response> {
     metadata: { userId, plan },
     success_url: `${appUrl()}/pricing?upgraded=1`,
     cancel_url: `${appUrl()}/pricing`,
+    // Collects nothing until a Tax Registration exists for the customer's
+    // jurisdiction (Stripe Tax silently collects $0 with no registration,
+    // rather than erroring) — see DEPLOY.md for the registration step.
+    automatic_tax: { enabled: true },
+    // Tags Checkout sessions from this flow for Dashboard analytics.
+    integration_identifier: `consense-${randomLetters(8)}`,
+    // Deliberately omit payment_method_types — Stripe picks eligible methods
+    // dynamically from Dashboard settings, which maximizes conversion.
   });
 
   return Response.json({ url: session.url, tier: TIERS[plan].label });
