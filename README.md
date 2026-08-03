@@ -1,6 +1,6 @@
 # Consense
 
-**Don't ask one AI. Ask all of them.**
+**Big decisions deserve more than one opinion.**
 
 Consense fans a single question out to the best language models, lets each reason
 independently, then synthesizes their answers into one trustworthy verdict — with a

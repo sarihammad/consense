@@ -94,6 +94,8 @@ export interface Verdict {
   risks: string[];
   /** e.g. "3/4 recommend: Yes" — the always-on majority-vote widget. */
   majority?: string;
+  /** 1-3 pieces of information not in the question that would most change the answer. */
+  missingInfo: string[];
 }
 
 export type RunStatus = "pending" | "running" | "synthesizing" | "complete" | "error";

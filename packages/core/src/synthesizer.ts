@@ -27,6 +27,7 @@ export async function synthesize(
       agreements: [],
       disagreements: [],
       risks: ["The entire panel failed to respond."],
+      missingInfo: [],
     };
   }
 
@@ -47,6 +48,7 @@ export async function synthesize(
           disagreements: parsed.disagreements ?? [],
           risks: parsed.risks ?? [],
           majority: parsed.majority,
+          missingInfo: parsed.missingInfo ?? [],
         };
       }
     } catch {
@@ -146,11 +148,27 @@ function buildVerdict(
       : "Reasonable advisors weight the tradeoffs differently — pressure-test the downside.",
   ];
 
+  const missingInfo = [
+    "The specific numbers behind this decision (cost, timeline, or amount) weren't in the question — they'd narrow this more than anything else.",
+    winner === "conditional"
+      ? "Which condition you're actually closer to meeting isn't clear from the question."
+      : "How reversible this decision is for you specifically — that changes how much the risk here should weigh.",
+  ];
+
   const yesNo = counts.yes + counts.no + counts.conditional;
   const topCount = counts[winner];
   const majority = `${topCount}/${yesNo} lean ${
     winner === "yes" ? "proceed" : winner === "no" ? "against" : "it depends"
   }`;
 
-  return { recommendation, confidence, agreementScore, agreements, disagreements, risks, majority };
+  return {
+    recommendation,
+    confidence,
+    agreementScore,
+    agreements,
+    disagreements,
+    risks,
+    majority,
+    missingInfo,
+  };
 }

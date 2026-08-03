@@ -80,7 +80,7 @@ export default function AuthScreen() {
         <Text style={s.logoText}>C</Text>
       </View>
       <Text style={s.title}>Consense</Text>
-      <Text style={s.subtitle}>Don't ask one AI. Ask all of them.</Text>
+      <Text style={s.subtitle}>Big decisions deserve more than one opinion.</Text>
 
       {mode !== "verify" ? (
         <>

@@ -153,6 +153,23 @@ export function VerdictCard({
         </div>
       )}
 
+      {/* What would change this answer */}
+      {verdict.missingInfo.length > 0 && (
+        <div className="card p-5">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-sky-400">
+            <span>◐</span> What would change this answer
+          </h3>
+          <ul className="space-y-2">
+            {verdict.missingInfo.map((m, i) => (
+              <li key={i} className="flex gap-2 text-sm text-slate-300">
+                <span className="text-slate-600">•</span>
+                <span>{m}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Read every model */}
       <div className="card p-5">
         <h3 className="mb-3 text-sm font-semibold text-slate-300">Read every model</h3>

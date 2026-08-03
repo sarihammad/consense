@@ -118,7 +118,7 @@ export default function MainApp({
 
         {state.status === "idle" && (
           <Text style={s.tagline}>
-            Don't ask one AI. <Text style={{ color: "#8b7dff" }}>Ask all of them.</Text>
+            Big decisions deserve <Text style={{ color: "#8b7dff" }}>more than one opinion.</Text>
           </Text>
         )}
 

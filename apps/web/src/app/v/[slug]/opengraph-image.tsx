@@ -83,7 +83,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
               <span style={{ fontSize: 20, color: "#a99ce8" }}>confidence</span>
             </div>
           )}
-          <div style={{ fontSize: 20, color: "#5b6472" }}>Don&apos;t ask one AI. Ask all of them.</div>
+          <div style={{ fontSize: 20, color: "#5b6472" }}>Big decisions deserve more than one opinion.</div>
         </div>
       </div>
     ),

@@ -56,10 +56,10 @@ export default function Home() {
       {idle && (
         <div className="mb-8 animate-fade-up text-center">
           <h1 className="text-4xl font-semibold tracking-tight sm:text-[2.75rem]">
-            Don&apos;t ask one AI.
+            Big decisions deserve
             <br className="sm:hidden" />{" "}
             <span className="bg-gradient-to-r from-brand-soft via-indigo-300 to-sky-300 bg-clip-text text-transparent">
-              Ask all of them.
+              more than one opinion.
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-slate-400">
