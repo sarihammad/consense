@@ -12,7 +12,7 @@ import {
   type Verdict,
 } from "@consense/core";
 import { COOKIE, consumeCredits, ensureUser, getUserId } from "@/lib/session";
-import { createRun, saveResult } from "@/lib/repo";
+import { createRun, logEvent, saveResult } from "@/lib/repo";
 import { calibrationCurve } from "@/lib/calibration";
 import { checkRateLimit, clientIp } from "@/lib/ratelimit";
 
@@ -82,6 +82,7 @@ export async function POST(req: Request): Promise<Response> {
 
   const runId = makeId();
   await createRun({ id: runId, userId, question, mode, modelIds });
+  logEvent({ id: makeId("ev"), userId, name: "ask_submitted", meta: { mode, tier: user.tier } });
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({

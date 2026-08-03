@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { tierAllowsMode, type Mode, type Tier } from "@consense/core";
 import { useConsense } from "@/lib/useConsense";
+import { track } from "@/lib/track";
 import { ModeSelector } from "@/components/ModeSelector";
 import { PanelStatus } from "@/components/PanelStatus";
 import { VerdictCard } from "@/components/VerdictCard";
@@ -21,6 +22,7 @@ export default function Home() {
   const [tier, setTier] = useState<Tier>("free");
 
   useEffect(() => {
+    track("session_started");
     fetch("/api/me")
       .then((r) => r.json())
       .then((d) => setTier(d.tier))
@@ -106,7 +108,10 @@ export default function Home() {
           {EXAMPLES.map((ex) => (
             <button
               key={ex}
-              onClick={() => submit(ex, mode)}
+              onClick={() => {
+                track("example_clicked", { example: ex });
+                submit(ex, mode);
+              }}
               className="chip border-ink-line text-slate-400 transition-colors hover:border-slate-600 hover:text-slate-200"
             >
               {ex}

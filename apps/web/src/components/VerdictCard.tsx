@@ -2,10 +2,26 @@
 
 import { useState } from "react";
 import { getModel, type Mode, type PanelAnswer, type Verdict } from "@consense/core";
+import { track } from "@/lib/track";
 import { ConfidenceMeter } from "./ConfidenceMeter";
 import { ModelAnswer } from "./ModelAnswer";
 import { OutcomePrompt } from "./OutcomePrompt";
 import { CalibrationNote } from "./CalibrationNote";
+
+/**
+ * One contextual, factual headline for the moment that's actually notable
+ * about this verdict — never a fabricated number, only what the data already
+ * shows. Returns null rather than forcing a banal line onto an average case.
+ */
+function moment(verdict: Verdict): string | null {
+  if (verdict.disagreements.length === 0 && verdict.agreementScore >= 90) {
+    return "● The full panel agrees — confidence here reflects consistency, not just a vote.";
+  }
+  if (!verdict.disagreementSummary && verdict.missingInfo.length > 0 && verdict.confidence < 70) {
+    return "◐ This recommendation is sensitive to information not in your question — see below.";
+  }
+  return null;
+}
 
 function ModelDots({ ids }: { ids: string[] }) {
   return (
@@ -45,6 +61,7 @@ export function VerdictCard({
 
   const share = async () => {
     if (!runId) return;
+    track("verdict_shared");
     setSharing(true);
     try {
       const res = await fetch(`/api/runs/${runId}/share`, { method: "POST" });
@@ -89,6 +106,12 @@ export function VerdictCard({
             </p>
           </div>
         </div>
+
+        {moment(verdict) && (
+          <p className="mt-5 border-t border-ink-line pt-4 text-[13px] leading-relaxed text-slate-400">
+            {moment(verdict)}
+          </p>
+        )}
       </div>
 
       {/* Outcome capture (only on runs this session owns) */}
@@ -114,9 +137,14 @@ export function VerdictCard({
       {/* Disagreements */}
       {verdict.disagreements.length > 0 && (
         <div className="card p-5">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-amber-400">
+          <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-amber-400">
             <span>⚠</span> Where they split
           </h3>
+          {verdict.disagreementSummary && (
+            <p className="mb-3 text-[13px] leading-relaxed text-slate-400">
+              {verdict.disagreementSummary}
+            </p>
+          )}
           <ul className="space-y-2.5">
             {verdict.disagreements.map((d, i) => (
               <li key={i} className="flex gap-2 text-sm">

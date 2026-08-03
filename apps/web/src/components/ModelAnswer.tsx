@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getModel, type PanelAnswer } from "@consense/core";
+import { track } from "@/lib/track";
 
 /** Collapsible drill-down into a single model's full, unedited answer. */
 export function ModelAnswer({ answer }: { answer: PanelAnswer }) {
@@ -12,7 +13,12 @@ export function ModelAnswer({ answer }: { answer: PanelAnswer }) {
     <div className="rounded-xl border border-ink-line bg-black/20">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          setOpen((o) => {
+            if (!o) track("model_answer_expanded", { modelId: answer.modelId });
+            return !o;
+          });
+        }}
         aria-expanded={open}
         aria-label={`${open ? "Collapse" : "Expand"} ${m?.label ?? answer.modelId}'s full answer`}
         className="flex w-full items-center gap-3 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"

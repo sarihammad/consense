@@ -49,6 +49,7 @@ export async function synthesize(
           risks: parsed.risks ?? [],
           majority: parsed.majority,
           missingInfo: parsed.missingInfo ?? [],
+          disagreementSummary: (parsed.disagreements?.length ?? 0) > 0 ? parsed.disagreementSummary : undefined,
         };
       }
     } catch {
@@ -137,9 +138,12 @@ function buildVerdict(
   ];
 
   // Disagreements: anyone off the majority lean.
-  const disagreements = answers
-    .filter((a) => leanOf(a) !== winner)
-    .map((a) => ({ modelId: a.modelId, position: a.recommendation }));
+  const dissenters = answers.filter((a) => leanOf(a) !== winner);
+  const disagreements = dissenters.map((a) => ({ modelId: a.modelId, position: a.recommendation }));
+  const disagreementSummary =
+    dissenters.length > 0
+      ? "The split comes down to how much weight to put on the downside versus the stated upside — not a factual disagreement, a difference in risk tolerance."
+      : undefined;
 
   const risks = [
     "Verify the load-bearing assumption before you act.",
@@ -170,5 +174,6 @@ function buildVerdict(
     risks,
     majority,
     missingInfo,
+    disagreementSummary,
   };
 }

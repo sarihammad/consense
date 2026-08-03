@@ -32,7 +32,7 @@ export function CalibrationNote() {
   const active = data.buckets.filter((b) => b.n > 0);
 
   return (
-    <div className="card p-5">
+    <div id="why-trust-the-number" className="card scroll-mt-6 p-5">
       <div className="mb-1 flex items-center gap-2">
         <h3 className="text-sm font-semibold text-slate-300">Why trust the number</h3>
         <span className="chip ml-auto border-ink-line text-slate-500">

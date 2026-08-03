@@ -96,6 +96,8 @@ export interface Verdict {
   majority?: string;
   /** 1-3 pieces of information not in the question that would most change the answer. */
   missingInfo: string[];
+  /** One sentence on WHY the panel split, not just what — e.g. differing priorities or assumptions. Omitted when there's no real disagreement. */
+  disagreementSummary?: string;
 }
 
 export type RunStatus = "pending" | "running" | "synthesizing" | "complete" | "error";

@@ -67,6 +67,23 @@ export const runs = pgTable("runs", {
     .default(sql`extract(epoch from now())::integer`),
 });
 
+/**
+ * Minimal product-analytics log — no third-party provider wired up yet, just
+ * enough to answer the questions that actually decide what to build next
+ * (activation, repeat-ask rate, mode mix by tier, share rate, return rate).
+ * Query directly with SQL until the event volume justifies a real dashboard.
+ */
+export const events = pgTable("events", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  name: text("name").notNull(),
+  meta: text("meta"), // JSON, small and optional — e.g. {"mode":"consensus"}
+  createdAt: integer("created_at")
+    .notNull()
+    .default(sql`extract(epoch from now())::integer`),
+});
+
 export type UserRow = typeof users.$inferSelect;
 export type RunRow = typeof runs.$inferSelect;
 export type OutcomeRow = typeof outcomes.$inferSelect;
+export type EventRow = typeof events.$inferSelect;

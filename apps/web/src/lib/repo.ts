@@ -118,3 +118,24 @@ export async function getOutcome(runId: string): Promise<schema.OutcomeRow | nul
 export async function setStripeCustomerId(userId: string, customerId: string): Promise<void> {
   await db.update(schema.users).set({ stripeCustomerId: customerId }).where(eq(schema.users.id, userId));
 }
+
+/* ----------------------------- events ------------------------------- */
+
+/** Fire-and-forget product event. Never throws — analytics must not break the app. */
+export async function logEvent(input: {
+  id: string;
+  userId: string;
+  name: string;
+  meta?: Record<string, unknown>;
+}): Promise<void> {
+  try {
+    await db.insert(schema.events).values({
+      id: input.id,
+      userId: input.userId,
+      name: input.name,
+      meta: input.meta ? JSON.stringify(input.meta) : null,
+    });
+  } catch {
+    /* never let analytics failure surface to the user */
+  }
+}
