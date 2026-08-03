@@ -39,15 +39,23 @@ export async function ensureUser(userId: string): Promise<schema.UserRow> {
   const now = Math.floor(Date.now() / 1000);
   const existing = (await db.select().from(schema.users).where(eq(schema.users.id, userId)))[0];
   if (!existing) {
-    await db.insert(schema.users).values({
-      id: userId,
-      tier: "free",
-      creditsRemaining: dailyCreditsFor("free"),
-      creditsResetAt: startOfNextDay(),
-      createdAt: now,
-    });
+    // onConflictDoNothing: two concurrent first requests for the same
+    // brand-new cookie (e.g. two tabs, or a page firing /api/me twice) can
+    // both see "not found" and both try to insert — without this, the
+    // loser hits a raw unique-constraint violation instead of a handled path.
+    await db
+      .insert(schema.users)
+      .values({
+        id: userId,
+        tier: "free",
+        creditsRemaining: dailyCreditsFor("free"),
+        creditsResetAt: startOfNextDay(),
+        createdAt: now,
+      })
+      .onConflictDoNothing();
     // Re-select so the returned row reflects every column's schema default
-    // (email, stripe*, revenueCat*) instead of hand-listing them here.
+    // (email, stripe*, revenueCat*) instead of hand-listing them here —
+    // and reflects the winner's row if we lost the race above.
     return (await db.select().from(schema.users).where(eq(schema.users.id, userId)))[0]!;
   }
   if (existing.creditsResetAt <= now) {

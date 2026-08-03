@@ -52,8 +52,17 @@ export async function synthesize(
           disagreementSummary: (parsed.disagreements?.length ?? 0) > 0 ? parsed.disagreementSummary : undefined,
         };
       }
-    } catch {
-      /* fall through to deterministic verdict */
+      // Parsed successfully but didn't have the one required field — log
+      // enough to diagnose a prompt/parsing regression, then fall through.
+      console.error("synthesizer: parsed response missing recommendation", {
+        mode,
+        rawPreview: raw.slice(0, 500),
+      });
+    } catch (err) {
+      console.error("synthesizer: live call failed, falling back to deterministic verdict", {
+        mode,
+        error: err instanceof Error ? err.message : String(err),
+      });
     }
   }
 
