@@ -10,11 +10,11 @@
     "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.consense.app",
+      "bundleIdentifier": "com.sarihammad.consense",
       "buildNumber": "1"
     },
     "android": {
-      "package": "com.consense.app",
+      "package": "com.sarihammad.consense",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
