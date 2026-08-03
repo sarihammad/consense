@@ -27,7 +27,7 @@ export const MODELS: ModelDescriptor[] = [
     color: "#d97757",
   },
   {
-    id: "gemini-3-pro-preview",
+    id: "gemini-3.1-pro-preview",
     provider: "google",
     label: "Gemini 3 Pro",
     short: "Gemini",
