@@ -90,12 +90,11 @@ redeploy after being set.
 
 ## Custom domain
 
-Not set up — the app is live at whatever `*.vercel.app` domain Vercel assigned
-(`vercel project inspect consense` shows it, or check the Vercel dashboard).
-Buying a domain is a small recurring cost and your call; add one anytime via
-`vercel domains add yourdomain.com` then `vercel domains buy`/DNS setup,
-no code changes needed (see `lib/url.ts` — it already prefers `APP_URL` /
-falls back to Vercel's own production URL).
+Live at **consense.pro** (registered via Porkbun, DNS delegated to Vercel's
+nameservers — `ns1`/`ns2.vercel-dns.com`). No code changes were needed for
+this (see `lib/url.ts` — it already prefers `APP_URL` / falls back to
+Vercel's own production URL), just adding the domain in the Vercel project
+and pointing the registrar's nameservers at Vercel.
 
 ## Mobile isn't part of this
 
