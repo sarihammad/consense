@@ -1,6 +1,12 @@
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import { SignIn } from "@clerk/nextjs";
 import { clerkConfigured } from "@/lib/auth";
+
+export const metadata: Metadata = {
+  title: "Sign in — Consense",
+  robots: { index: false },
+};
 
 export default function SignInPage() {
   // No ClerkProvider is mounted (see layout.tsx) unless Clerk is configured,

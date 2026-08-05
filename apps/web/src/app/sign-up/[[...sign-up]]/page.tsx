@@ -1,6 +1,12 @@
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import { SignUp } from "@clerk/nextjs";
 import { clerkConfigured } from "@/lib/auth";
+
+export const metadata: Metadata = {
+  title: "Sign up — Consense",
+  robots: { index: false },
+};
 
 export default function SignUpPage() {
   if (!clerkConfigured()) redirect("/");
