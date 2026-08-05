@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
+import Link from "next/link";
 import { Header } from "@/components/Header";
 import { clerkConfigured } from "@/lib/auth";
 import { appUrl } from "@/lib/url";
@@ -26,8 +27,16 @@ function Shell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-5">
           <Header />
           <main className="flex-1 pb-24">{children}</main>
-          <footer className="py-8 text-center text-xs text-slate-600">
-            Consense · a decision engine · answers are AI-generated, verify before acting
+          <footer className="flex flex-col items-center gap-2 py-8 text-center text-xs text-slate-600">
+            <span>Consense · a decision engine · answers are AI-generated, verify before acting</span>
+            <span className="flex items-center gap-3">
+              <Link href="/terms" className="hover:text-slate-400 hover:underline">
+                Terms
+              </Link>
+              <Link href="/privacy" className="hover:text-slate-400 hover:underline">
+                Privacy
+              </Link>
+            </span>
           </footer>
         </div>
       </body>

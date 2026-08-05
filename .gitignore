@@ -12,6 +12,7 @@ out/
 coverage/
 .vercel
 .env*
+*.p8
 
 # Local AI-agent tooling (Claude Code / Windsurf skills, plugin state) —
 # machine-specific, not part of the app.

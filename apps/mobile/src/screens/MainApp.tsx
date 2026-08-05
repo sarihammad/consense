@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -187,6 +188,18 @@ export default function MainApp({
           </View>
         )}
         {showResult && state.verdict && <VerdictView verdict={state.verdict} state={state} />}
+
+        {state.status === "idle" && (
+          <View style={s.legalRow}>
+            <TouchableOpacity onPress={() => Linking.openURL("https://www.consense.pro/terms")}>
+              <Text style={s.legalLink}>Terms</Text>
+            </TouchableOpacity>
+            <Text style={s.legalDot}>·</Text>
+            <TouchableOpacity onPress={() => Linking.openURL("https://www.consense.pro/privacy")}>
+              <Text style={s.legalLink}>Privacy</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -373,4 +386,7 @@ const s = StyleSheet.create({
   bullet: { color: "#cbd5e1", fontSize: 14, lineHeight: 21, marginBottom: 6 },
   answerRow: { flexDirection: "row", gap: 10, paddingVertical: 8, alignItems: "flex-start" },
   answerText: { color: "#94a3b8", fontSize: 13, marginTop: 3, lineHeight: 19 },
+  legalRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 28 },
+  legalLink: { color: "#475569", fontSize: 12 },
+  legalDot: { color: "#334155", fontSize: 12 },
 });

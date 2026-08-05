@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -158,6 +159,26 @@ export default function AuthScreen() {
       )}
 
       {error && <Text style={s.error}>{error}</Text>}
+
+      {mode !== "verify" && (
+        <Text style={s.legal}>
+          By continuing, you agree to Consense&apos;s{" "}
+          <Text
+            style={s.legalLink}
+            onPress={() => Linking.openURL("https://www.consense.pro/terms")}
+          >
+            Terms
+          </Text>{" "}
+          and{" "}
+          <Text
+            style={s.legalLink}
+            onPress={() => Linking.openURL("https://www.consense.pro/privacy")}
+          >
+            Privacy Policy
+          </Text>
+          .
+        </Text>
+      )}
     </ScrollView>
   );
 }
@@ -212,4 +233,6 @@ const s = StyleSheet.create({
   oauthTextLight: { color: "#fff", fontWeight: "600", fontSize: 14 },
   helper: { color: "#94a3b8", fontSize: 13, textAlign: "center", marginBottom: 16 },
   error: { color: "#fca5a5", fontSize: 13, textAlign: "center", marginTop: 16 },
+  legal: { color: "#475569", fontSize: 11, textAlign: "center", marginTop: 24, lineHeight: 16 },
+  legalLink: { color: "#64748b", textDecorationLine: "underline" },
 });

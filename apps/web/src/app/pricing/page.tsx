@@ -146,6 +146,17 @@ export default function PricingPage() {
       </div>
 
       <p className="mt-8 text-center text-xs text-slate-600">
+        Subscribing means you agree to our{" "}
+        <a href="/terms" className="text-slate-500 underline hover:text-slate-400">
+          Terms
+        </a>{" "}
+        and{" "}
+        <a href="/privacy" className="text-slate-500 underline hover:text-slate-400">
+          Privacy Policy
+        </a>
+        .
+      </p>
+      <p className="mt-1 text-center text-xs text-slate-600">
         No Stripe key set? Upgrades run in dev mode so you can try every tier locally.
       </p>
       <p className="mt-1 text-center text-xs text-slate-600">
