@@ -127,7 +127,7 @@ question ──▶ orchestrator ──▶ fan out to panel (concurrent, Promise.
 |------|:-------:|--------------|
 | Consensus | 1 | Independent answers merged into one verdict |
 | Judge | 2 | Scores each answer and crowns the best |
-| Board | 2 | Assigns advisory-board roles (optimist, skeptic, …) |
+| Advisory Board | 2 | Assigns roles (optimist, skeptic, ...) |
 | Debate | 3 | Models critique each other, then synthesize |
 
 ## Status
@@ -136,7 +136,7 @@ Runnable end-to-end against mocks, on web and mobile:
 
 - **The full Consense loop** — concurrent fan-out, embedding-based agreement, a
   synthesized verdict with calibrated confidence, live streaming panel
-- **All four modes** — Consensus, Debate, Judge, Board (with role assignment)
+- **All four modes** — Consensus, Debate, Judge, Advisory Board (with role assignment)
 - **Sessions & history** — anonymous sessions, per-tier daily credits, run history,
   shareable verdict permalinks
 - **Auth** — Clerk (standard email/password + Google/Apple OAuth) across web and

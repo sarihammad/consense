@@ -107,7 +107,7 @@ Clicking any model name expands its full, unedited answer. Nothing is hidden —
 | **Consensus** | All models answer independently → synthesizer merges into one verdict with agreement/disagreement/confidence. | The default. Most questions. | 1 credit |
 | **Debate** | Round 1: models answer. Round 2: each model reads and critiques the others. Round 3: final synthesis incorporating the rebuttals. | High-stakes or contested decisions where you want the reasoning stress-tested. | 3 credits |
 | **Judge** | All models answer, then a judge model scores each on evidence, rigor, and assumptions, and declares a winner with reasons. | "Which answer is actually best?" — evaluating quality, not just merging. | 2 credits |
-| **Board** | Roles (Optimist, Skeptic, Analyst, Researcher, Domain Expert) are assigned to models; each answers *in role*; synthesizer produces a balanced board recommendation. | Complex decisions that benefit from deliberately adversarial framing. | 2 credits |
+| **Advisory Board** | Roles (Optimist, Skeptic, Analyst, Researcher, Domain Expert) are assigned to models; each answers *in role*; synthesizer produces a balanced board recommendation. | Complex decisions that benefit from deliberately adversarial framing. | 2 credits |
 
 **Majority Vote** is not a separate mode — it's a small always-on widget inside the Consense verdict (`3/4 recommend: Yes`) because on its own it's too thin to be a mode, but it's a great at-a-glance signal.
 
@@ -240,7 +240,7 @@ outcomes     (id, run_id, user_reported_result, created_at)   -- fuels calibrati
 - Shareable public verdict permalinks
 
 ### v1.1 — depth (done)
-- **Debate**, **Judge**, and **Board** modes
+- **Debate**, **Judge**, and **Advisory Board** modes
 - **Clerk auth** — standard email/password + Google/Apple OAuth, web + mobile
 - **Stripe (web) + RevenueCat (mobile) billing**, reconciled into one effective tier (§5a)
 - **Outcome tracking → calibration loop** ("Did buying the house work out?") — shipped ahead of schedule since it's the moat (§4)

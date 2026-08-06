@@ -5,13 +5,14 @@ import Link from "next/link";
 import { tierAllowsMode, type Mode, type Tier } from "@consense/core";
 import { useConsense } from "@/lib/useConsense";
 import { track } from "@/lib/track";
-import { ModeSelector } from "@/components/ModeSelector";
+import { MODE_META, ModeSelector } from "@/components/ModeSelector";
 import { PanelStatus } from "@/components/PanelStatus";
 import { VerdictCard } from "@/components/VerdictCard";
 
 const EXAMPLES = [
   "Should I take the startup job or stay at my stable company?",
   "Is now a good time to buy a house if I plan to move in 4 years?",
+  "Should we hire this candidate, or keep looking?",
   "Should we rewrite our backend in Rust or stay on Node?",
 ];
 
@@ -65,9 +66,9 @@ export default function Home() {
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-slate-400">
-            One question goes to every top model. They reason independently, then
-            Consense synthesizes a single verdict — with a calibrated confidence
-            score and exactly where they agreed and split.
+            Not one AI&apos;s guess — every leading model reasons independently, then
+            Consense synthesizes one verdict with a real confidence score and
+            exactly where they agreed or split.
           </p>
         </div>
       )}
@@ -124,7 +125,7 @@ export default function Home() {
         <div className="mb-4 mt-6 flex items-start gap-3">
           <div className="flex-1">
             <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
-              Question · {mode}
+              Question · {MODE_META[mode].label}
             </div>
             <p className="mt-1 text-lg font-medium text-slate-200">{question}</p>
           </div>

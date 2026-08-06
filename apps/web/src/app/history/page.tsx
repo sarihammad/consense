@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Run } from "@consense/core";
+import { MODE_META } from "@/components/ModeSelector";
 
 export default function HistoryPage() {
   const [runs, setRuns] = useState<Run[] | null>(null);
@@ -44,7 +45,7 @@ export default function HistoryPage() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-slate-200">{run.question}</p>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  {run.mode} · {new Date(run.createdAt).toLocaleString()}
+                  {MODE_META[run.mode].label} · {new Date(run.createdAt).toLocaleString()}
                   {!run.verdict && " · still running or failed"}
                 </p>
               </div>

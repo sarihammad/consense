@@ -110,6 +110,6 @@ Respond ONLY with a single JSON object, no markdown fencing:
   "risks": ["<the key risks or caveats to watch>"],
   "majority": "<e.g. '3/4 recommend: buy' — a one-line vote tally if the question has a yes/no shape, else omit>",
   "missingInfo": ["<1-3 concrete pieces of information NOT in the question that would most change this recommendation if known — be specific to this question, not generic advice>"],
-  "disagreementSummary": "<ONLY if disagreements is non-empty: one sentence on WHY the panel split — the underlying difference in assumptions or priorities driving it, not a restatement of what each model said. Omit this field entirely if the panel agrees.>"
+  "disagreementSummary": "<ONLY if disagreements is non-empty: one sentence on WHY the panel split — name the specific differing assumption driving it (e.g. 'Claude assumes rates stay high; GPT assumes a five-year hold'), not a vague abstraction like 'differing risk tolerance'. If the models never state an underlying assumption explicitly, say so plainly rather than inventing one. Omit this field entirely if the panel agrees.>"
 }`;
 }

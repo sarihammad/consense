@@ -117,24 +117,24 @@ export function VerdictCard({
       {/* Outcome capture (only on runs this session owns) */}
       {owned && runId && <OutcomePrompt runId={runId} />}
 
-      {/* Agreements */}
-      {verdict.agreements.length > 0 && (
-        <div className="card p-5">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-emerald-400">
-            <span>✓</span> Where they agreed
+      {/* What would change this answer — the differentiator, surfaced right after the verdict itself */}
+      {verdict.missingInfo.length > 0 && (
+        <div className="card border-sky-500/20 bg-sky-500/[0.03] p-5">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-sky-400">
+            <span>◐</span> What would change this answer
           </h3>
-          <ul className="space-y-2.5">
-            {verdict.agreements.map((a, i) => (
-              <li key={i} className="text-sm text-slate-300">
-                {a.statement}
-                <ModelDots ids={a.modelIds} />
+          <ul className="space-y-2">
+            {verdict.missingInfo.map((m, i) => (
+              <li key={i} className="flex gap-2 text-sm text-slate-300">
+                <span className="text-slate-600">•</span>
+                <span>{m}</span>
               </li>
             ))}
           </ul>
         </div>
       )}
 
-      {/* Disagreements */}
+      {/* Disagreements — surfaced before agreement; the split is the interesting part */}
       {verdict.disagreements.length > 0 && (
         <div className="card p-5">
           <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-amber-400">
@@ -164,6 +164,23 @@ export function VerdictCard({
         </div>
       )}
 
+      {/* Agreements */}
+      {verdict.agreements.length > 0 && (
+        <div className="card p-5">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-emerald-400">
+            <span>✓</span> Where they agreed
+          </h3>
+          <ul className="space-y-2.5">
+            {verdict.agreements.map((a, i) => (
+              <li key={i} className="text-sm text-slate-300">
+                {a.statement}
+                <ModelDots ids={a.modelIds} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Risks */}
       {verdict.risks.length > 0 && (
         <div className="card p-5">
@@ -175,23 +192,6 @@ export function VerdictCard({
               <li key={i} className="flex gap-2 text-sm text-slate-300">
                 <span className="text-slate-600">•</span>
                 <span>{r}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* What would change this answer */}
-      {verdict.missingInfo.length > 0 && (
-        <div className="card p-5">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-sky-400">
-            <span>◐</span> What would change this answer
-          </h3>
-          <ul className="space-y-2">
-            {verdict.missingInfo.map((m, i) => (
-              <li key={i} className="flex gap-2 text-sm text-slate-300">
-                <span className="text-slate-600">•</span>
-                <span>{m}</span>
               </li>
             ))}
           </ul>

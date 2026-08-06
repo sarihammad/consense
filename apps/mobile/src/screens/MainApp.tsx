@@ -25,7 +25,7 @@ const MODES: { id: Mode; label: string }[] = [
   { id: "consensus", label: "Consensus" },
   { id: "debate", label: "Debate" },
   { id: "judge", label: "Judge" },
-  { id: "board", label: "Board" },
+  { id: "board", label: "Advisory Board" },
 ];
 
 const DOT: Record<PanelState, string> = {
