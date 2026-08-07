@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  dailyCreditsFor,
+  monthlyCreditsFor,
   higherTier,
   tierAllowsMode,
   tierFromEntitlements,
@@ -23,11 +23,11 @@ describe("tierAllowsMode", () => {
   });
 });
 
-describe("dailyCreditsFor", () => {
-  it("matches each tier's configured daily credits", () => {
-    expect(dailyCreditsFor("free")).toBe(TIERS.free.dailyCredits);
-    expect(dailyCreditsFor("pro")).toBe(TIERS.pro.dailyCredits);
-    expect(dailyCreditsFor("power")).toBe(TIERS.power.dailyCredits);
+describe("monthlyCreditsFor", () => {
+  it("matches each tier's configured monthly credits", () => {
+    expect(monthlyCreditsFor("free")).toBe(TIERS.free.monthlyCredits);
+    expect(monthlyCreditsFor("pro")).toBe(TIERS.pro.monthlyCredits);
+    expect(monthlyCreditsFor("power")).toBe(TIERS.power.monthlyCredits);
   });
 });
 

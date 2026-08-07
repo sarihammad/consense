@@ -37,20 +37,23 @@ export async function synthesize(
       const raw = await complete(synthModel, synthesizerPrompt(question, answers, agreementScore, mode));
       const parsed = extractJson<Partial<Verdict>>(raw);
       if (parsed?.recommendation) {
-        return {
-          recommendation: parsed.recommendation,
-          confidence: applyCalibration(
-            clamp(Math.round(parsed.confidence ?? agreementScore), 0, 100),
-            curve
-          ),
-          agreementScore,
-          agreements: parsed.agreements ?? [],
-          disagreements: parsed.disagreements ?? [],
-          risks: parsed.risks ?? [],
-          majority: parsed.majority,
-          missingInfo: parsed.missingInfo ?? [],
-          disagreementSummary: (parsed.disagreements?.length ?? 0) > 0 ? parsed.disagreementSummary : undefined,
-        };
+        return sanitizeVerdict(
+          {
+            recommendation: parsed.recommendation,
+            confidence: applyCalibration(
+              clamp(Math.round(parsed.confidence ?? agreementScore), 0, 100),
+              curve
+            ),
+            agreementScore,
+            agreements: parsed.agreements ?? [],
+            disagreements: parsed.disagreements ?? [],
+            risks: parsed.risks ?? [],
+            majority: parsed.majority,
+            missingInfo: parsed.missingInfo ?? [],
+            disagreementSummary: parsed.disagreementSummary,
+          },
+          usable
+        );
       }
       // Parsed successfully but didn't have the one required field — log
       // enough to diagnose a prompt/parsing regression, then fall through.
@@ -67,6 +70,33 @@ export async function synthesize(
   }
 
   return buildVerdict(question, usable, agreementScore, curve);
+}
+
+/**
+ * Deterministic guardrails on the synthesizer's output (review §14). The synth
+ * model has broad authority; these cheap checks catch it citing models that
+ * didn't respond, claiming an "agreement" only one model holds, or crediting a
+ * failed panelist — without adding another model to the loop. `usable` is the
+ * set of panelists that actually answered.
+ */
+export function sanitizeVerdict(v: Verdict, usable: PanelAnswer[]): Verdict {
+  const validIds = new Set(usable.map((a) => a.modelId));
+
+  const agreements = v.agreements
+    .map((a) => ({ ...a, modelIds: a.modelIds.filter((id) => validIds.has(id)) }))
+    // an "agreement" needs at least two models actually holding it
+    .filter((a) => a.modelIds.length >= 2);
+
+  const disagreements = v.disagreements.filter((d) => validIds.has(d.modelId));
+
+  return {
+    ...v,
+    confidence: clamp(Math.round(v.confidence), 0, 100),
+    agreements,
+    disagreements,
+    // Only keep a "why they split" summary if a split actually survived.
+    disagreementSummary: disagreements.length > 0 ? v.disagreementSummary : undefined,
+  };
 }
 
 /* ------------------------------------------------------------------ *

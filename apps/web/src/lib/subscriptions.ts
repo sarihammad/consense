@@ -1,4 +1,4 @@
-import { dailyCreditsFor, higherTier, type Tier } from "@consense/core";
+import { monthlyCreditsFor, higherTier, type Tier } from "@consense/core";
 import { db, schema } from "@/db/client";
 import { eq } from "drizzle-orm";
 
@@ -25,7 +25,7 @@ import { eq } from "drizzle-orm";
 async function ensureRow(userId: string): Promise<void> {
   await db
     .insert(schema.users)
-    .values({ id: userId, tier: "free", creditsRemaining: dailyCreditsFor("free"), creditsResetAt: 0 })
+    .values({ id: userId, tier: "free", creditsRemaining: monthlyCreditsFor("free"), creditsResetAt: 0 })
     .onConflictDoNothing();
 }
 
@@ -42,7 +42,7 @@ async function recomputeAndPersist(userId: string): Promise<void> {
     // change is felt right away, same as the manual dev-upgrade path.
     await db
       .update(schema.users)
-      .set({ tier: effective, creditsRemaining: dailyCreditsFor(effective) })
+      .set({ tier: effective, creditsRemaining: monthlyCreditsFor(effective) })
       .where(eq(schema.users.id, userId));
   }
 }

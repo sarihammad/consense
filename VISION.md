@@ -167,7 +167,7 @@ The synthesizer receives all three and produces the final number, but the **agre
 
 ### Key design decisions
 
-- **Unified provider interface via the Vercel AI SDK** so adding a model is registering one adapter, not rewriting the pipeline. Models live in a **registry** (`models.ts`) with metadata (id, provider, cost, tier, enabled) — this is what lets us swap models as new ones ship without touching orchestration.
+- **Thin, direct provider adapters** (one per provider, in `providers/live.ts`) behind a single `complete()` interface, so adding a model is registering one adapter, not rewriting the pipeline. We deliberately don't wrap everything in a generic LLM framework — providers genuinely differ (structured output, reasoning controls, retries, timeouts), and the thin adapter keeps those differences honest. Models live in a **registry** (`models.ts`) with metadata (id, provider, cost, tier, enabled) — this is what lets us swap models as new ones ship without touching orchestration.
 - **Everything is concurrent.** All panelists are called in parallel with `Promise.allSettled` — one slow or failing provider degrades gracefully (the verdict notes "3 of 4 responded") rather than blocking.
 - **Streaming end-to-end.** The panel-status UI is driven by SSE events (`model_started`, `model_done`, `synthesizing`, `verdict_chunk`) so the app feels alive during the ~10–30s a full run takes.
 - **Structured output.** Panelists return JSON (recommendation, confidence, key points) via structured-output mode, so the synthesizer works on clean data, not prose scraping.
@@ -180,7 +180,7 @@ The synthesizer receives all three and produces the final number, but the **agre
 |-------|--------|-----|
 | Framework | Next.js 15 (App Router), TypeScript | One codebase for UI + API, first-class streaming, easy deploy |
 | UI | Tailwind + shadcn/ui | Fast, clean, accessible components |
-| LLM plumbing | Vercel AI SDK | Unified interface across OpenAI/Anthropic/Google/DeepSeek |
+| LLM plumbing | Direct provider adapters | Thin per-provider `complete()` over OpenAI/Anthropic/Google/DeepSeek REST |
 | Synthesizer | Claude Opus 4.8 | Strongest structured reasoning for the merge step |
 | Auth | Clerk | One project, shared by web (cookie session) and mobile (Bearer token); standard email/password + Google/Apple OAuth |
 | DB | Postgres (Neon/Supabase) + Drizzle | Serverless-friendly, typed queries |

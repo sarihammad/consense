@@ -75,7 +75,7 @@ export default function PricingPage() {
       <div className="mb-10 text-center">
         <h1 className="text-3xl font-semibold tracking-tight">Simple, honest pricing</h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
-          Credits meter to real cost — Consensus is 1, Judge and Board are 2, Debate is 3.
+          Start free. Upgrade when a good decision is worth more than the price.
         </p>
       </div>
 

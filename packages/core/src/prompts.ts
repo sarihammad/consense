@@ -34,7 +34,7 @@ const ROLE_FRAMING: Record<Role, string> = {
 
 export function panelistPrompt(question: string, mode: Mode, role?: Role): string {
   const roleBlock = role ? `${ROLE_FRAMING[role]}\n\n` : "";
-  return `${roleBlock}You are one member of a panel of expert AI advisors. Answer the user's question independently and in your own voice. Another model will later synthesize the whole panel's answers, so give your genuine, well-reasoned position.
+  return `${roleBlock}You are one of several independent AI models on a panel. Answer the user's question independently and in your own voice. Another model will later synthesize the whole panel's answers, so give your genuine, well-reasoned position.
 
 QUESTION:
 ${question}

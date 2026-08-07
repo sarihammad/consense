@@ -1,6 +1,17 @@
 import { db, schema } from "@/db/client";
 import { and, desc, eq } from "drizzle-orm";
-import type { Mode, ModelId, PanelAnswer, Run, RunStatus, Verdict } from "@consense/core";
+import {
+  AGREEMENT_VERSION,
+  PIPELINE_VERSION,
+  PROMPT_VERSION,
+  SYNTHESIZER_MODEL_ID,
+  type Mode,
+  type ModelId,
+  type PanelAnswer,
+  type Run,
+  type RunStatus,
+  type Verdict,
+} from "@consense/core";
 
 /**
  * Repository: the only place that reads/writes runs. Serializes the JSON-shaped
@@ -41,6 +52,10 @@ export async function createRun(input: {
     modelIds: JSON.stringify(input.modelIds),
     status: "running",
     answers: "[]",
+    pipelineVersion: PIPELINE_VERSION,
+    promptVersion: PROMPT_VERSION,
+    agreementVersion: AGREEMENT_VERSION,
+    synthesizerModel: SYNTHESIZER_MODEL_ID,
   });
 }
 

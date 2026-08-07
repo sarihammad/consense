@@ -95,7 +95,7 @@ export default function Home() {
             <PanelPicker value={panel} onChange={setPanel} tier={tier} disabled={busy} />
             <div className="flex items-center justify-between">
               <span className="hidden text-xs text-slate-600 sm:block">
-                ⌘↵ to ask · {mode === "consensus" ? "1 credit" : "more for deeper modes"}
+                ⌘↵ to ask
               </span>
               <button
                 className="btn-primary ml-auto"

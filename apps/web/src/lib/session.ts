@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { auth as clerkAuth } from "@clerk/nextjs/server";
 import { db, schema } from "@/db/client";
 import { and, eq, gte, sql } from "drizzle-orm";
-import { dailyCreditsFor, type Tier } from "@consense/core";
+import { monthlyCreditsFor, type Tier } from "@consense/core";
 import { COOKIE } from "@/lib/constants";
 import { clerkConfigured } from "@/lib/auth";
 
@@ -28,10 +28,11 @@ export async function getUserId(): Promise<string | null> {
   return store.get(COOKIE)?.value ?? null;
 }
 
-function startOfNextDay(now = Date.now()): number {
+function startOfNextMonth(now = Date.now()): number {
   const d = new Date(now);
-  d.setUTCHours(24, 0, 0, 0);
-  return Math.floor(d.getTime() / 1000);
+  // First instant of the next UTC month.
+  const next = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1, 0, 0, 0, 0));
+  return Math.floor(next.getTime() / 1000);
 }
 
 /** Ensure a user row exists and its daily credits are current for its tier. */
@@ -48,8 +49,8 @@ export async function ensureUser(userId: string): Promise<schema.UserRow> {
       .values({
         id: userId,
         tier: "free",
-        creditsRemaining: dailyCreditsFor("free"),
-        creditsResetAt: startOfNextDay(),
+        creditsRemaining: monthlyCreditsFor("free"),
+        creditsResetAt: startOfNextMonth(),
         createdAt: now,
       })
       .onConflictDoNothing();
@@ -59,8 +60,8 @@ export async function ensureUser(userId: string): Promise<schema.UserRow> {
     return (await db.select().from(schema.users).where(eq(schema.users.id, userId)))[0]!;
   }
   if (existing.creditsResetAt <= now) {
-    const grant = dailyCreditsFor(existing.tier as Tier);
-    const resetAt = startOfNextDay();
+    const grant = monthlyCreditsFor(existing.tier as Tier);
+    const resetAt = startOfNextMonth();
     await db
       .update(schema.users)
       .set({ creditsRemaining: grant, creditsResetAt: resetAt })

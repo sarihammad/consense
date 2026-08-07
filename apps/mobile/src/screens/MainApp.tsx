@@ -11,7 +11,6 @@ import {
 import { StatusBar } from "expo-status-bar";
 import {
   getModel,
-  MODE_CREDITS,
   tierAllowsMode,
   type Mode,
   type PanelAnswer,
@@ -146,7 +145,8 @@ export default function MainApp({
                     style={[s.modeChip, mode === m.id && s.modeChipActive]}
                   >
                     <Text style={[s.modeText, mode === m.id && s.modeTextActive]}>
-                      {m.label} · {locked ? "🔒" : `${MODE_CREDITS[m.id]}cr`}
+                      {m.label}
+                      {locked ? " · 🔒" : ""}
                     </Text>
                   </TouchableOpacity>
                 );

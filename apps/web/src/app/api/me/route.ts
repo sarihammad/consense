@@ -24,7 +24,7 @@ export async function GET(): Promise<Response> {
     auth: clerkConfigured() ? "clerk" : "anonymous",
   };
   if (!userId) {
-    return Response.json({ tier: "free", creditsRemaining: TIERS.free.dailyCredits, ...base });
+    return Response.json({ tier: "free", creditsRemaining: TIERS.free.monthlyCredits, ...base });
   }
   const user = await ensureUser(userId);
   const tier = user.tier as Tier;
@@ -32,7 +32,7 @@ export async function GET(): Promise<Response> {
     tier,
     label: TIERS[tier].label,
     creditsRemaining: user.creditsRemaining,
-    dailyCredits: TIERS[tier].dailyCredits,
+    monthlyCredits: TIERS[tier].monthlyCredits,
     stripeActive: user.stripeActive,
     revenueCatActive: user.revenueCatActive,
     ...base,

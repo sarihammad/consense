@@ -9,25 +9,25 @@ export interface TierDef {
   label: string;
   /** Monthly price in USD; 0 for free. */
   price: number;
-  /** Daily credit grant. Power is a very high fair-use ceiling. */
-  dailyCredits: number;
+  /** Monthly credit grant. Power is a very high fair-use ceiling. */
+  monthlyCredits: number;
   /** Which deliberation modes this tier can use. */
   modes: Mode[];
   /** Marketing bullet points for the pricing page. */
   features: string[];
 }
 
-export const POWER_DAILY_CEILING = 100000;
+export const POWER_MONTHLY_CEILING = 100000;
 
 export const TIERS: Record<Tier, TierDef> = {
   free: {
     id: "free",
     label: "Free",
     price: 0,
-    dailyCredits: 5,
+    monthlyCredits: 10,
     modes: ["consensus"],
     features: [
-      "5 Consensus queries / day",
+      "10 Consensus verdicts / month",
       "The 4-model standard panel",
       "Shareable verdicts",
       "7-day history",
@@ -37,10 +37,10 @@ export const TIERS: Record<Tier, TierDef> = {
     id: "pro",
     label: "Pro",
     price: 15,
-    dailyCredits: 100,
+    monthlyCredits: 300,
     modes: MODES,
     features: [
-      "100 queries / day",
+      "Generous monthly usage",
       "All modes — Debate, Judge, Advisory Board",
       "The 4-model standard panel",
       "Unlimited history",
@@ -50,11 +50,11 @@ export const TIERS: Record<Tier, TierDef> = {
     id: "power",
     label: "Power",
     price: 29,
-    dailyCredits: POWER_DAILY_CEILING,
+    monthlyCredits: POWER_MONTHLY_CEILING,
     modes: MODES,
     features: [
       "Everything in Pro",
-      "Unlimited queries (fair use)",
+      "Unlimited verdicts (fair use)",
       "Custom panel — choose which models deliberate",
       "Export any verdict as Markdown",
     ],
@@ -75,8 +75,8 @@ export function tierAllowsExport(tier: Tier): boolean {
   return tier === "power";
 }
 
-export function dailyCreditsFor(tier: Tier): number {
-  return TIERS[tier].dailyCredits;
+export function monthlyCreditsFor(tier: Tier): number {
+  return TIERS[tier].monthlyCredits;
 }
 
 /**

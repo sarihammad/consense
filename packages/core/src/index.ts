@@ -1,6 +1,7 @@
 export * from "./types";
 export * from "./tiers";
 export * from "./models";
+export * from "./versions";
 export * from "./prompts";
 export * from "./agreement";
 export * from "./calibration";

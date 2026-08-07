@@ -60,6 +60,13 @@ export const runs = pgTable("runs", {
   verdict: text("verdict"), // JSON Verdict | null
   agreementScore: integer("agreement_score"),
   confidence: integer("confidence"),
+  // Pipeline provenance (see @consense/core versions.ts) — which system
+  // produced this verdict, so outcome/calibration data stays comparable across
+  // prompt/model/agreement changes.
+  pipelineVersion: text("pipeline_version"),
+  promptVersion: text("prompt_version"),
+  agreementVersion: text("agreement_version"),
+  synthesizerModel: text("synthesizer_model"),
   isPublic: boolean("is_public").notNull().default(false),
   shareSlug: text("share_slug").unique(),
   createdAt: integer("created_at")

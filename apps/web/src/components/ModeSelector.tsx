@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MODE_CREDITS, tierAllowsMode, type Mode, type Tier } from "@consense/core";
+import { tierAllowsMode, type Mode, type Tier } from "@consense/core";
 
 export const MODE_META: Record<Mode, { label: string; blurb: string }> = {
   consensus: { label: "Consensus", blurb: "Merge every model into one verdict" },
@@ -39,9 +39,7 @@ function ModeCard({
     >
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium">{MODE_META[m].label}</span>
-        <span className="text-[10px] text-slate-500">
-          {locked ? "🔒" : `${MODE_CREDITS[m]}cr`}
-        </span>
+        {locked && <span className="text-[10px] text-slate-500">🔒</span>}
       </div>
       <p className="mt-0.5 text-[11px] leading-tight text-slate-500">{MODE_META[m].blurb}</p>
     </button>

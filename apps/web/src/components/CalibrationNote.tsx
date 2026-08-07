@@ -34,14 +34,16 @@ export function CalibrationNote() {
   return (
     <div id="why-trust-the-number" className="card scroll-mt-6 p-5">
       <div className="mb-1 flex items-center gap-2">
-        <h3 className="text-sm font-semibold text-slate-300">Why trust the number</h3>
+        <h3 className="text-sm font-semibold text-slate-300">How past verdicts turned out</h3>
         <span className="chip ml-auto border-ink-line text-slate-500">
           {data.sampleSize} outcome{data.sampleSize === 1 ? "" : "s"} logged
         </span>
       </div>
       <p className="mb-4 text-xs text-slate-500">
-        Reliability of past verdicts by the confidence we showed. Consense tunes new
-        confidence scores toward what actually happened.
+        Share of past verdicts users reported as positive, grouped by the confidence we
+        showed. New confidence scores are tuned toward these reported outcomes. (A
+        positive outcome is the user&apos;s judgment, not proof the call was objectively
+        right — see how we define confidence above.)
       </p>
       <div className="space-y-2">
         {active.map((b) => (
@@ -56,7 +58,7 @@ export function CalibrationNote() {
               />
             </div>
             <span className="w-16 shrink-0 text-right text-xs tabular-nums text-slate-400">
-              {Math.round(b.empiricalRate * 100)}% right
+              {Math.round(b.empiricalRate * 100)}% positive
             </span>
           </div>
         ))}
