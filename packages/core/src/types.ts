@@ -56,6 +56,14 @@ export interface PanelAnswer {
   modelId: ModelId;
   /** One-to-two sentence bottom line. */
   recommendation: string;
+  /**
+   * The bottom line distilled to a short, comparable stance — the chosen
+   * option for a choice question ("postgres"), or "yes"/"no"/"conditional"
+   * for a yes/no one. This is what agreement is computed over, so two models
+   * that discuss the same topic but recommend opposite things don't read as
+   * agreeing (see agreement.ts).
+   */
+  stance: string;
   /** The model's full reasoning, shown in the drill-down. */
   reasoning: string;
   /** The 2-5 load-bearing points behind the recommendation. */
@@ -87,7 +95,7 @@ export interface Verdict {
   recommendation: string;
   /** Final displayed confidence 0-100 (blended, calibrated). */
   confidence: number;
-  /** Objective, embedding-derived alignment 0-100, shown separately. */
+  /** Alignment 0-100, computed from how many models share the same stance. */
   agreementScore: number;
   agreements: AgreementCluster[];
   disagreements: Disagreement[];

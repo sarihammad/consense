@@ -109,7 +109,7 @@ export function VerdictCard({
             </div>
             <div className="text-3xl font-semibold tabular-nums">{verdict.agreementScore}%</div>
             <p className="mt-1 text-[11px] leading-tight text-slate-600">
-              computed from answer similarity
+              how many landed on the same recommendation
             </p>
           </div>
         </div>

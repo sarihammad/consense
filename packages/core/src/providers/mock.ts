@@ -80,6 +80,17 @@ export function mockAnswer(model: ModelDescriptor, question: string) {
 
   const recommendation = `${verb}. ${pick(REASONING_FRAGMENTS[shape.lean], seed)}`;
 
+  // Short comparable stance, consistent with the lean so mock agreement clusters
+  // the way real stance-based agreement would.
+  const stance =
+    kind === "choice"
+      ? shape.lean === "yes"
+        ? "first option"
+        : shape.lean === "no"
+          ? "second option"
+          : "conditional"
+      : shape.lean;
+
   const keyPoints = [
     pick(REASONING_FRAGMENTS[shape.lean], seed),
     pick(REASONING_FRAGMENTS.conditional, seed >> 3),
@@ -96,6 +107,7 @@ export function mockAnswer(model: ModelDescriptor, question: string) {
 
   return {
     recommendation,
+    stance,
     reasoning,
     keyPoints,
     selfConfidence: shape.confidence,

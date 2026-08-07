@@ -11,12 +11,13 @@ const PANELIST_OUTPUT_CONTRACT = `
 Respond ONLY with a single JSON object, no markdown fencing, of the form:
 {
   "recommendation": "<one or two sentence bottom-line answer>",
+  "stance": "<your bottom line distilled to the SHORTEST comparable label: for a choice question, the option you'd pick as a lowercase token or two (e.g. 'postgres', 'stay on node'); for a yes/no question, exactly 'yes', 'no', or 'conditional'. This must capture WHICH WAY you land, so that 'use X' and 'avoid X' come out as clearly different stances.>",
   "reasoning": "<your full reasoning, a few short paragraphs>",
   "keyPoints": ["<2-5 load-bearing points>"],
   "selfConfidence": <integer 0-100, how confident you are in the recommendation>
 }
 Be decisive. If the question is subjective or speculative, still commit to a
-recommendation but reflect the uncertainty in selfConfidence.`.trim();
+recommendation and a stance, but reflect the uncertainty in selfConfidence.`.trim();
 
 const ROLE_FRAMING: Record<Role, string> = {
   optimist:

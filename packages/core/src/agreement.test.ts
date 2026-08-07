@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { computeAgreement } from "./agreement";
 import type { PanelAnswer } from "./types";
 
-function answer(recommendation: string, overrides: Partial<PanelAnswer> = {}): PanelAnswer {
+/** Build an answer with a given stance (what agreement now clusters on). */
+function answer(stance: string, overrides: Partial<PanelAnswer> = {}): PanelAnswer {
   return {
     modelId: "test-model",
-    recommendation,
+    recommendation: stance,
+    stance,
     reasoning: "",
     keyPoints: [],
     selfConfidence: 70,
@@ -16,7 +18,7 @@ function answer(recommendation: string, overrides: Partial<PanelAnswer> = {}): P
 
 describe("computeAgreement", () => {
   it("returns 100 for a single answer (nothing to disagree with)", async () => {
-    expect(await computeAgreement([answer("Yes, proceed.")])).toBe(100);
+    expect(await computeAgreement([answer("yes")])).toBe(100);
   });
 
   it("returns 0 for zero usable answers", async () => {
@@ -24,40 +26,47 @@ describe("computeAgreement", () => {
     expect(await computeAgreement([answer("x", { failed: true })])).toBe(0);
   });
 
-  it("scores identical recommendations as high agreement", async () => {
-    const answers = [
-      answer("Yes, proceed with the purchase, the fundamentals are strong."),
-      answer("Yes, proceed with the purchase, the fundamentals are strong."),
-      answer("Yes, proceed with the purchase, the fundamentals are strong."),
-    ];
-    const score = await computeAgreement(answers);
-    expect(score).toBeGreaterThan(80);
+  it("scores a unanimous stance as 100", async () => {
+    expect(await computeAgreement([answer("yes"), answer("yes"), answer("yes")])).toBe(100);
   });
 
-  it("scores completely different vocabularies as lower agreement than identical ones", async () => {
-    const identical = await computeAgreement([
-      answer("Yes, proceed with the purchase, the fundamentals are strong."),
-      answer("Yes, proceed with the purchase, the fundamentals are strong."),
+  it("scores two opposite stances as 0 even when the recommendation text overlaps", async () => {
+    // The whole point of stance-based agreement: both answers talk about Postgres,
+    // so their prose is similar, but they recommend opposite things.
+    const score = await computeAgreement([
+      answer("postgres", {
+        recommendation: "Use Postgres over Mongo — transactional integrity matters most here.",
+      }),
+      answer("mongodb", {
+        recommendation: "Don't use Postgres; choose Mongo despite Postgres's stronger transactions.",
+      }),
     ]);
-    const divergent = await computeAgreement([
-      answer("Yes, proceed with the purchase, the fundamentals are strong."),
-      answer("No, hold off, the risk is unacceptable and unrecoverable."),
+    expect(score).toBe(0);
+  });
+
+  it("scores a 3-1 split by the size of the dominant bloc", async () => {
+    // 3 of 4 share a stance → (3-1)/(4-1) = 67.
+    const score = await computeAgreement([
+      answer("yes"),
+      answer("yes"),
+      answer("yes"),
+      answer("no"),
     ]);
-    expect(divergent).toBeLessThan(identical);
+    expect(score).toBe(67);
   });
 
   it("ignores failed panelists when computing agreement", async () => {
     const withFailure = await computeAgreement([
-      answer("Yes, proceed."),
-      answer("Yes, proceed."),
-      answer("this should be ignored entirely", { failed: true }),
+      answer("yes"),
+      answer("yes"),
+      answer("garbage", { failed: true }),
     ]);
-    const withoutFailure = await computeAgreement([answer("Yes, proceed."), answer("Yes, proceed.")]);
+    const withoutFailure = await computeAgreement([answer("yes"), answer("yes")]);
     expect(withFailure).toBe(withoutFailure);
   });
 
   it("always returns an integer in [0, 100]", async () => {
-    const score = await computeAgreement([answer("a"), answer("completely unrelated text b")]);
+    const score = await computeAgreement([answer("a"), answer("b")]);
     expect(Number.isInteger(score)).toBe(true);
     expect(score).toBeGreaterThanOrEqual(0);
     expect(score).toBeLessThanOrEqual(100);

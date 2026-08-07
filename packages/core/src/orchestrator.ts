@@ -15,6 +15,7 @@ import { extractJson } from "./util";
 
 interface ParsedAnswer {
   recommendation: string;
+  stance: string;
   reasoning: string;
   keyPoints: string[];
   selfConfidence: number;
@@ -22,8 +23,12 @@ interface ParsedAnswer {
 
 function parseAnswer(raw: string): ParsedAnswer {
   const j = extractJson<Partial<ParsedAnswer>>(raw);
+  const recommendation = j?.recommendation?.trim() || "No clear recommendation.";
   return {
-    recommendation: j?.recommendation?.trim() || "No clear recommendation.",
+    recommendation,
+    // Fall back to the recommendation if the model omitted a stance; agreement
+    // then degrades to comparing recommendations rather than breaking.
+    stance: (j?.stance?.trim() || recommendation).slice(0, 120),
     reasoning: j?.reasoning?.trim() || raw.slice(0, 800),
     keyPoints: Array.isArray(j?.keyPoints) ? j!.keyPoints!.slice(0, 5) : [],
     selfConfidence: clampInt(j?.selfConfidence ?? 50),
@@ -50,6 +55,7 @@ async function runPanelist(
     return {
       modelId: model.id,
       recommendation: "",
+      stance: "",
       reasoning: "",
       keyPoints: [],
       selfConfidence: 0,
