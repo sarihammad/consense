@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { getModel, type Mode, type PanelAnswer, type Verdict } from "@consense/core";
 import { track } from "@/lib/track";
+import { downloadMarkdown, verdictToMarkdown } from "@/lib/exportVerdict";
 import { ConfidenceMeter } from "./ConfidenceMeter";
 import { ModelAnswer } from "./ModelAnswer";
 import { OutcomePrompt } from "./OutcomePrompt";
@@ -45,6 +46,9 @@ export function VerdictCard({
   runId,
   owned = false,
   onRerun,
+  question,
+  mode,
+  canExport = false,
 }: {
   verdict: Verdict;
   answers: PanelAnswer[];
@@ -52,6 +56,9 @@ export function VerdictCard({
   runId?: string;
   owned?: boolean;
   onRerun?: (mode: Mode) => void;
+  question?: string;
+  mode?: Mode;
+  canExport?: boolean;
 }) {
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
@@ -218,9 +225,22 @@ export function VerdictCard({
             {shareUrl ? "Link copied ✓" : sharing ? "Sharing…" : "Share verdict"}
           </button>
         )}
-        {onRerun && (
+        {onRerun && mode !== "debate" && (
           <button className="btn-ghost" onClick={() => onRerun("debate")}>
-            Run as Debate
+            Stress-test this verdict →
+          </button>
+        )}
+        {canExport && question && mode && (
+          <button
+            className="btn-ghost"
+            onClick={() =>
+              downloadMarkdown(
+                "consense-verdict.md",
+                verdictToMarkdown(question, mode, verdict, answers)
+              )
+            }
+          >
+            Export
           </button>
         )}
       </div>

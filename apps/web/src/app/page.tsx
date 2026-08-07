@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { tierAllowsMode, type Mode, type Tier } from "@consense/core";
+import { tierAllowsMode, type Mode, type ModelId, type Tier } from "@consense/core";
 import { useConsense } from "@/lib/useConsense";
 import { track } from "@/lib/track";
 import { MODE_META, ModeSelector } from "@/components/ModeSelector";
+import { PanelPicker } from "@/components/PanelPicker";
 import { PanelStatus } from "@/components/PanelStatus";
 import { VerdictCard } from "@/components/VerdictCard";
 
@@ -21,6 +22,7 @@ export default function Home() {
   const [question, setQuestion] = useState("");
   const [mode, setMode] = useState<Mode>("consensus");
   const [tier, setTier] = useState<Tier>("free");
+  const [panel, setPanel] = useState<ModelId[]>([]);
 
   useEffect(() => {
     track("session_started");
@@ -45,7 +47,9 @@ export default function Home() {
     const trimmed = q.trim();
     if (!trimmed || busy) return;
     setQuestion(trimmed);
-    ask(trimmed, m);
+    // Only send a custom panel when one is actually chosen; the server ignores
+    // it anyway for non-Power tiers and falls back to the default panel.
+    ask(trimmed, m, panel.length ? panel : undefined);
   };
 
   const answers = state.order
@@ -66,9 +70,9 @@ export default function Home() {
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-slate-400">
-            Not one AI&apos;s guess — every leading model reasons independently, then
-            Consense synthesizes one verdict with a real confidence score and
-            exactly where they agreed or split.
+            Multiple frontier AI models reason independently. Consense compares their
+            reasoning and gives you one clear recommendation — plus where they agree,
+            disagree, and what could change the answer.
           </p>
         </div>
       )}
@@ -88,6 +92,7 @@ export default function Home() {
           />
           <div className="mt-4 space-y-3">
             <ModeSelector value={mode} onChange={setMode} disabled={busy} tier={tier} />
+            <PanelPicker value={panel} onChange={setPanel} tier={tier} disabled={busy} />
             <div className="flex items-center justify-between">
               <span className="hidden text-xs text-slate-600 sm:block">
                 ⌘↵ to ask · {mode === "consensus" ? "1 credit" : "more for deeper modes"}
@@ -164,6 +169,9 @@ export default function Home() {
           runId={state.runId}
           owned
           onRerun={(m) => submit(question, m)}
+          question={question}
+          mode={mode}
+          canExport={tier === "power"}
         />
       )}
     </div>

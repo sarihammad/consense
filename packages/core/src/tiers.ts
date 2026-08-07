@@ -41,9 +41,8 @@ export const TIERS: Record<Tier, TierDef> = {
     modes: MODES,
     features: [
       "100 queries / day",
-      "All modes — Debate, Judge, Board",
-      "Choose your panel",
-      "Follow-up questions",
+      "All modes — Debate, Judge, Advisory Board",
+      "The 4-model standard panel",
       "Unlimited history",
     ],
   },
@@ -54,16 +53,26 @@ export const TIERS: Record<Tier, TierDef> = {
     dailyCredits: POWER_DAILY_CEILING,
     modes: MODES,
     features: [
-      "Unlimited queries (fair use)",
       "Everything in Pro",
-      "Priority models",
-      "API access",
+      "Unlimited queries (fair use)",
+      "Custom panel — choose which models deliberate",
+      "Export any verdict as Markdown",
     ],
   },
 };
 
 export function tierAllowsMode(tier: Tier, mode: Mode): boolean {
   return TIERS[tier].modes.includes(mode);
+}
+
+/** Choosing a non-default panel is a Power feature (see PanelPicker + /api/ask). */
+export function tierAllowsCustomPanel(tier: Tier): boolean {
+  return tier === "power";
+}
+
+/** Exporting a verdict (Markdown download) is a Power feature. */
+export function tierAllowsExport(tier: Tier): boolean {
+  return tier === "power";
 }
 
 export function dailyCreditsFor(tier: Tier): number {

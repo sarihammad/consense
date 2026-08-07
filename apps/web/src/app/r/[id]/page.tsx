@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import type { Tier } from "@consense/core";
 import { getRun } from "@/lib/repo";
-import { getUserId } from "@/lib/session";
+import { ensureUser, getUserId } from "@/lib/session";
 import { VerdictCard } from "@/components/VerdictCard";
 
 export const runtime = "nodejs";
@@ -20,6 +21,8 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
 
   if (!run || !run.verdict || run.userId !== userId) notFound();
 
+  const user = await ensureUser(userId);
+
   return (
     <div className="pt-6">
       <div className="mb-4">
@@ -35,6 +38,9 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         order={run.modelIds}
         runId={run.id}
         owned
+        question={run.question}
+        mode={run.mode}
+        canExport={(user.tier as Tier) === "power"}
       />
     </div>
   );

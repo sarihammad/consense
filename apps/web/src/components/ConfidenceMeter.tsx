@@ -18,12 +18,12 @@ export function ConfidenceMeter({ value }: { value: number }) {
     <div>
       <div className="mb-1.5 flex items-baseline justify-between">
         <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
-          Confidence
+          Verdict confidence
           <button
             type="button"
             onClick={() => setExplain((e) => !e)}
             aria-expanded={explain}
-            aria-label="What does confidence mean?"
+            aria-label="What does verdict confidence mean?"
             className="rounded-full text-slate-600 normal-case tracking-normal hover:text-slate-400"
           >
             ⓘ
@@ -33,11 +33,13 @@ export function ConfidenceMeter({ value }: { value: number }) {
       </div>
       {explain && (
         <p className="mb-2 text-[11px] leading-relaxed text-slate-500">
-          Blended from how much the panel agreed, how consistent and well-supported each
-          answer's reasoning was, and how verifiable the question itself is — discounted
-          for models' well-known overconfidence, then checked against{" "}
+          How strongly the panel&apos;s reasoning supports this recommendation — not a
+          probability that it&apos;s objectively correct. It blends how much the models
+          agreed, how consistent and well-supported their reasoning was, and how
+          verifiable the question is, discounted for known overconfidence, then checked
+          against{" "}
           <a href="#why-trust-the-number" className="text-brand-soft hover:underline">
-            how past verdicts at this confidence level actually turned out
+            how past verdicts at this level actually turned out
           </a>
           .
         </p>

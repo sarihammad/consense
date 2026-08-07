@@ -26,9 +26,9 @@ const ROLE_FRAMING: Record<Role, string> = {
   analyst:
     "You are the ANALYST on an advisory board. Reason quantitatively where possible — tradeoffs, numbers, expected values, and second-order effects.",
   researcher:
-    "You are the RESEARCHER on an advisory board. Identify what is known vs. unknown, what evidence bears on the question, and what to verify before deciding.",
+    "Take the EVIDENCE role on an advisory board. From what you already know (you have no live search), separate what's established from what's uncertain, and name what would need to be verified before deciding.",
   expert:
-    "You are the DOMAIN EXPERT on an advisory board. Apply specialized knowledge relevant to the question and flag field-specific considerations a generalist would miss.",
+    "Take the SPECIALIST role on an advisory board. Bring depth on whatever domain the question actually concerns, and flag field-specific considerations a generalist would miss — without overstating certainty.",
 };
 
 export function panelistPrompt(question: string, mode: Mode, role?: Role): string {

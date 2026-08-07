@@ -2,11 +2,14 @@ import {
   MODE_CREDITS,
   MODES,
   defaultPanel,
+  getModel,
   id as makeId,
   runAsk,
+  tierAllowsCustomPanel,
   tierAllowsMode,
   type AskRequest,
   type Mode,
+  type ModelId,
   type PanelAnswer,
   type Tier,
   type Verdict,
@@ -37,8 +40,6 @@ export async function POST(req: Request): Promise<Response> {
   if (!question) return Response.json({ error: "question is required" }, { status: 400 });
   if (!MODES.includes(mode)) return Response.json({ error: "invalid mode" }, { status: 400 });
 
-  const modelIds = body.modelIds?.length ? body.modelIds : defaultPanel();
-
   // Defense-in-depth under the per-session credit system: credits reset for
   // free by clearing cookies, this doesn't. No-ops if Upstash isn't configured.
   const rate = await checkRateLimit(clientIp(req));
@@ -65,12 +66,20 @@ export async function POST(req: Request): Promise<Response> {
   if (!tierAllowsMode(user.tier as Tier, mode as Mode)) {
     return Response.json(
       {
-        error: `${mode} mode is a Pro feature. Upgrade to unlock Debate, Judge, and Board.`,
+        error: `${mode} mode is a Pro feature. Upgrade to unlock Debate, Judge, and Advisory Board.`,
         code: "tier_locked",
       },
       { status: 402 }
     );
   }
+
+  // Panel selection: a custom (non-default) panel is a Power feature. Validate
+  // any provided ids against the registry so only real models get through, and
+  // fall back to the default panel for anyone not on Power.
+  const requested = (body.modelIds ?? []).filter((id): id is ModelId => Boolean(getModel(id)));
+  const isCustom = requested.length >= 2;
+  const modelIds =
+    isCustom && tierAllowsCustomPanel(user.tier as Tier) ? requested : defaultPanel();
 
   const cost = MODE_CREDITS[mode as Mode];
   if (!(await consumeCredits(userId, cost))) {
