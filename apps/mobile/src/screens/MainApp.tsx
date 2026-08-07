@@ -53,6 +53,7 @@ export default function MainApp({
   const [mode, setMode] = useState<Mode>("consensus");
   const [tier, setTier] = useState<Tier>("free");
   const [credits, setCredits] = useState<number | null>(null);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const refreshMe = async () => {
     try {
@@ -135,7 +136,7 @@ export default function MainApp({
               onChangeText={setQuestion}
             />
             <View style={s.modeRow}>
-              {MODES.map((m) => {
+              {MODES.filter((m) => advancedOpen || m.id === "consensus").map((m) => {
                 const locked = !tierAllowsMode(tier, m.id);
                 return (
                   <TouchableOpacity
@@ -151,6 +152,11 @@ export default function MainApp({
                 );
               })}
             </View>
+            {!advancedOpen && (
+              <TouchableOpacity onPress={() => setAdvancedOpen(true)} disabled={busy}>
+                <Text style={s.advancedLink}>Need deeper analysis? Debate, Judge, Advisory Board →</Text>
+              </TouchableOpacity>
+            )}
             <TouchableOpacity
               style={[s.btn, (busy || !question.trim()) && s.btnDisabled]}
               onPress={submit}
@@ -244,7 +250,7 @@ function VerdictView({
         <Text style={s.recLabel}>RECOMMENDATION</Text>
         <Text style={s.rec}>{verdict.recommendation}</Text>
         <View style={s.meterHeader}>
-          <Text style={s.meterLabel}>CONFIDENCE</Text>
+          <Text style={s.meterLabel}>VERDICT CONFIDENCE</Text>
           <Text style={s.meterValue}>{verdict.confidence}%</Text>
         </View>
         <View style={s.meterTrack}>
@@ -254,12 +260,12 @@ function VerdictView({
         {verdict.majority && <Text style={s.majority}>{verdict.majority}</Text>}
       </View>
 
-      {verdict.agreements.length > 0 && (
+      {verdict.missingInfo.length > 0 && (
         <View style={s.card}>
-          <Text style={[s.sectionLabel, { color: "#34d399" }]}>✓ Where they agreed</Text>
-          {verdict.agreements.map((a, i) => (
+          <Text style={[s.sectionLabel, { color: "#38bdf8" }]}>◐ What would change this answer</Text>
+          {verdict.missingInfo.map((m, i) => (
             <Text key={i} style={s.bullet}>
-              • {a.statement}
+              • {m}
             </Text>
           ))}
         </View>
@@ -268,12 +274,26 @@ function VerdictView({
       {verdict.disagreements.length > 0 && (
         <View style={s.card}>
           <Text style={[s.sectionLabel, { color: "#fbbf24" }]}>⚠ Where they split</Text>
+          {verdict.disagreementSummary && (
+            <Text style={s.summaryText}>{verdict.disagreementSummary}</Text>
+          )}
           {verdict.disagreements.map((d, i) => (
             <Text key={i} style={s.bullet}>
               <Text style={{ color: getModel(d.modelId)?.color ?? "#cbd5e1" }}>
                 {getModel(d.modelId)?.short ?? d.modelId}:{" "}
               </Text>
               {d.position}
+            </Text>
+          ))}
+        </View>
+      )}
+
+      {verdict.agreements.length > 0 && (
+        <View style={s.card}>
+          <Text style={[s.sectionLabel, { color: "#34d399" }]}>✓ Where they agreed</Text>
+          {verdict.agreements.map((a, i) => (
+            <Text key={i} style={s.bullet}>
+              • {a.statement}
             </Text>
           ))}
         </View>
@@ -386,6 +406,8 @@ const s = StyleSheet.create({
   bullet: { color: "#cbd5e1", fontSize: 14, lineHeight: 21, marginBottom: 6 },
   answerRow: { flexDirection: "row", gap: 10, paddingVertical: 8, alignItems: "flex-start" },
   answerText: { color: "#94a3b8", fontSize: 13, marginTop: 3, lineHeight: 19 },
+  advancedLink: { color: "#64748b", fontSize: 12, marginTop: 4, marginBottom: 2 },
+  summaryText: { color: "#94a3b8", fontSize: 13, lineHeight: 19, marginBottom: 8 },
   legalRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 28 },
   legalLink: { color: "#475569", fontSize: 12 },
   legalDot: { color: "#334155", fontSize: 12 },
