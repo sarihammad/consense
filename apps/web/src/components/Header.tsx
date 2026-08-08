@@ -8,11 +8,10 @@ interface Me {
   tier: string;
   label?: string;
   creditsRemaining: number;
-  providerMode: "live" | "mock";
   auth: "clerk" | "anonymous";
 }
 
-/** Top bar: wordmark, provider-mode dot, credits pill, tier + nav. */
+/** Top bar: wordmark, credits pill, tier + nav. */
 export function Header() {
   const [me, setMe] = useState<Me | null>(null);
 
@@ -43,19 +42,6 @@ export function Header() {
           C
         </span>
         <span className="text-[15px] font-semibold tracking-tight">Consense</span>
-        {me && (
-          <span
-            className="ml-1 flex items-center gap-1 text-[10px] text-slate-500"
-            title={me.providerMode === "live" ? "Live models" : "Mock models (no keys set)"}
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                me.providerMode === "live" ? "bg-emerald-400" : "bg-slate-500"
-              }`}
-            />
-            {me.providerMode}
-          </span>
-        )}
       </Link>
 
       <nav className="flex items-center gap-2.5 text-sm">
@@ -72,10 +58,10 @@ export function Header() {
                 ? "border-brand/40 bg-brand/15 text-brand-soft"
                 : "border-ink-line text-slate-400"
             }`}
-            title="Daily credits remaining"
+            title="Verdicts remaining this month"
           >
             {isPro && <span className="font-semibold">{me.label}</span>}
-            {me.creditsRemaining >= 100000 ? "∞" : me.creditsRemaining} cr
+            {me.creditsRemaining >= 100000 ? "∞" : me.creditsRemaining} left
           </span>
         )}
         {me?.auth === "clerk" && <AuthControls />}

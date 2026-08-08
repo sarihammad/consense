@@ -31,7 +31,7 @@ function ModeCard({
       disabled={disabled}
       onClick={onClick}
       title={locked ? `${MODE_META[m].label} is a Pro mode` : MODE_META[m].blurb}
-      className={`group relative rounded-xl border px-3 py-2.5 text-left transition-all disabled:opacity-50 ${
+      className={`group relative w-full rounded-xl border px-3.5 py-3 text-left transition-all disabled:opacity-50 ${
         active
           ? "border-brand/60 bg-brand/15 shadow-[0_0_0_1px_rgba(109,94,252,0.2)]"
           : "border-ink-line bg-ink-raised/40 hover:border-slate-600 hover:bg-ink-hover"
@@ -80,9 +80,10 @@ export function ModeSelector({
           type="button"
           onClick={() => setExpanded(true)}
           disabled={disabled}
-          className="mt-2 text-[11px] text-slate-500 underline decoration-dotted underline-offset-2 hover:text-slate-300 disabled:opacity-50"
+          className="mt-2.5 block text-xs text-slate-500 transition-colors hover:text-slate-300 disabled:opacity-50"
         >
-          Need deeper analysis? Debate, Judge, and Advisory Board →
+          Need deeper analysis?{" "}
+          <span className="text-brand-soft">Debate, Judge, and Advisory Board →</span>
         </button>
       ) : (
         <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">

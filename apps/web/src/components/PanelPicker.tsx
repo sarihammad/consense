@@ -30,7 +30,7 @@ export function PanelPicker({
         type="button"
         onClick={() => setOpen(true)}
         disabled={disabled}
-        className="text-[11px] text-slate-500 underline decoration-dotted underline-offset-2 hover:text-slate-300 disabled:opacity-50"
+        className="block text-xs text-slate-500 transition-colors hover:text-slate-300 disabled:opacity-50"
       >
         {allowed
           ? isDefault

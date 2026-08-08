@@ -69,10 +69,10 @@ export default function Home() {
               more than one opinion.
             </span>
           </h1>
-          <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-slate-400">
-            Multiple frontier AI models reason independently. Consense compares their
-            reasoning and gives you one clear recommendation — plus where they agree,
-            disagree, and what could change the answer.
+          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-slate-400">
+            Make difficult decisions with confidence. Multiple frontier AI models reason
+            independently, then Consense produces one recommendation, explains why, and
+            shows exactly where the experts agree or disagree.
           </p>
         </div>
       )}
