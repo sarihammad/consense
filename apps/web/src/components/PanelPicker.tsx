@@ -5,8 +5,8 @@ import Link from "next/link";
 import { MODELS, defaultPanel, tierAllowsCustomPanel, type ModelId, type Tier } from "@consense/core";
 
 /**
- * Choose which models sit on the panel — a Power feature. Non-Power users see
- * the option (as an upsell) but can't change it; the server enforces the same
+ * Choose which models sit on the panel — a Pro feature. Free users see the
+ * option (as an upsell) but can't change it; the server enforces the same
  * gate, so this is UI convenience, not the security boundary (see /api/ask).
  */
 export function PanelPicker({
@@ -36,7 +36,7 @@ export function PanelPicker({
           ? isDefault
             ? "Customize the panel →"
             : `Custom panel · ${value.length} models →`
-          : "Custom panel — a Power feature →"}
+          : "Custom panel — a Pro feature →"}
       </button>
     );
   }
@@ -46,7 +46,7 @@ export function PanelPicker({
       <div className="rounded-xl border border-ink-line bg-ink-raised/40 p-3 text-[12px] text-slate-400">
         Choosing exactly which models deliberate is a{" "}
         <Link href="/pricing" className="text-brand-soft hover:underline">
-          Power feature
+          Pro feature
         </Link>
         . Everyone gets the full 4-model panel.
         <button

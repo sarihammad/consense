@@ -73,9 +73,9 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
 
-  // Panel selection: a custom (non-default) panel is a Power feature. Validate
+  // Panel selection: a custom (non-default) panel is a Pro feature. Validate
   // any provided ids against the registry so only real models get through, and
-  // fall back to the default panel for anyone not on Power.
+  // fall back to the default panel for anyone not on Pro.
   const requested = (body.modelIds ?? []).filter((id): id is ModelId => Boolean(getModel(id)));
   const isCustom = requested.length >= 2;
   const modelIds =

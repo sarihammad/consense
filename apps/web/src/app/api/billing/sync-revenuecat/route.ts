@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * POST /api/billing/sync-revenuecat — called by the mobile app immediately
- * after a purchase completes, so the UI reflects Pro/Power without waiting on
+ * after a purchase completes, so the UI reflects the upgrade without waiting on
  * webhook delivery latency. Critically, this does NOT trust the client's
  * purchase result: it re-fetches the subscriber record from RevenueCat's REST
  * API using the secret API key and derives entitlements from THAT — the

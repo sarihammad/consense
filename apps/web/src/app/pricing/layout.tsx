@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Pricing — Consense",
   description:
-    "Free, Pro, and Power tiers. Credits meter to real cost — Consensus is 1 credit, Judge and Board are 2, Debate is 3.",
+    "Free to try, then one Pro plan at $29/mo — every mode, a custom model panel, unlimited verdicts.",
 };
 
 export default function PricingLayout({ children }: { children: React.ReactNode }) {

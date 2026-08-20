@@ -36,16 +36,23 @@ export const TIERS: Record<Tier, TierDef> = {
   pro: {
     id: "pro",
     label: "Pro",
-    price: 15,
-    monthlyCredits: 300,
+    price: 29,
+    monthlyCredits: POWER_MONTHLY_CEILING,
     modes: MODES,
     features: [
-      "Generous monthly usage",
+      "Unlimited verdicts (fair use)",
       "All modes — Debate, Judge, Advisory Board",
-      "The 4-model standard panel",
+      "Custom panel — choose which models deliberate",
+      "Export any verdict as Markdown",
       "Unlimited history",
     ],
   },
+  // No longer sold as a separate tier (single $29 Pro now carries everything
+  // this used to gate) — kept defined, not deleted, so Tier stays a stable
+  // 3-value type for anything still keyed on it (RevenueCat entitlement
+  // constants, tier ranking, historical DB rows). Not offered on /pricing,
+  // and /api/billing/checkout rejects it. See tierAllowsCustomPanel/Export
+  // below, both now keyed on "not free" rather than "power" specifically.
   power: {
     id: "power",
     label: "Power",
@@ -65,14 +72,14 @@ export function tierAllowsMode(tier: Tier, mode: Mode): boolean {
   return TIERS[tier].modes.includes(mode);
 }
 
-/** Choosing a non-default panel is a Power feature (see PanelPicker + /api/ask). */
+/** Choosing a non-default panel is a paid feature (see PanelPicker + /api/ask). */
 export function tierAllowsCustomPanel(tier: Tier): boolean {
-  return tier === "power";
+  return tier !== "free";
 }
 
-/** Exporting a verdict (Markdown download) is a Power feature. */
+/** Exporting a verdict (Markdown download) is a paid feature. */
 export function tierAllowsExport(tier: Tier): boolean {
-  return tier === "power";
+  return tier !== "free";
 }
 
 export function monthlyCreditsFor(tier: Tier): number {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { TIERS, type Tier } from "@consense/core";
 
-const ORDER: Tier[] = ["free", "pro", "power"];
+const ORDER: Tier[] = ["free", "pro"];
 
 export default function PricingPage() {
   const [tier, setTier] = useState<Tier>("free");
@@ -85,10 +85,12 @@ export default function PricingPage() {
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-3 stagger">
+      <div className="mx-auto grid max-w-xl gap-4 sm:grid-cols-2 stagger">
         {ORDER.map((id) => {
           const t = TIERS[id];
-          const current = id === tier;
+          // A historical "power" row (retired tier, see tiers.ts) has the same
+          // entitlements as pro now, so treat it as the same card here.
+          const current = id === tier || (id === "pro" && tier === "power");
           const highlight = id === "pro";
           return (
             <div

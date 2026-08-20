@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import type { Tier } from "@consense/core";
+import { tierAllowsExport, type Tier } from "@consense/core";
 import { getRun } from "@/lib/repo";
 import { ensureUser, getUserId } from "@/lib/session";
 import { VerdictCard } from "@/components/VerdictCard";
+import { MODE_META } from "@/components/ModeSelector";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
     <div className="pt-6">
       <div className="mb-4">
         <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
-          {run.mode} · {new Date(run.createdAt).toLocaleString()}
+          {MODE_META[run.mode].label} · {new Date(run.createdAt).toLocaleString()}
         </div>
         <h1 className="mt-1 text-lg font-medium text-slate-200">{run.question}</h1>
       </div>
@@ -40,7 +41,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         owned
         question={run.question}
         mode={run.mode}
-        canExport={(user.tier as Tier) === "power"}
+        canExport={tierAllowsExport(user.tier as Tier)}
       />
     </div>
   );

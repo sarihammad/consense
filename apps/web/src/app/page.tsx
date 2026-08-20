@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { tierAllowsMode, type Mode, type ModelId, type Tier } from "@consense/core";
+import { tierAllowsExport, type Mode, type ModelId, type Tier } from "@consense/core";
 import { useConsense } from "@/lib/useConsense";
 import { track } from "@/lib/track";
 import { MODE_META, ModeSelector } from "@/components/ModeSelector";
@@ -48,7 +48,7 @@ export default function Home() {
     if (!trimmed || busy) return;
     setQuestion(trimmed);
     // Only send a custom panel when one is actually chosen; the server ignores
-    // it anyway for non-Power tiers and falls back to the default panel.
+    // it anyway for the free tier and falls back to the default panel.
     ask(trimmed, m, panel.length ? panel : undefined);
   };
 
@@ -171,7 +171,7 @@ export default function Home() {
           onRerun={(m) => submit(question, m)}
           question={question}
           mode={mode}
-          canExport={tier === "power"}
+          canExport={tierAllowsExport(tier)}
         />
       )}
     </div>

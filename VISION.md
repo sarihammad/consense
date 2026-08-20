@@ -258,22 +258,32 @@ outcomes     (id, run_id, user_reported_result, created_at)   -- fuels calibrati
 
 ## 7. Pricing
 
-Credit-based, because modes cost different amounts and "unlimited" invites abuse of a per-query-expensive product.
+Two tiers: a bounded free trial, and one Pro plan that carries everything —
+no thin middle tier with weak differentiation from either side.
 
-| | **Free** | **Pro — $15/mo** | **Power — $29/mo** |
-|---|---|---|---|
-| Consensus queries | 5 / day | 100 / day | Unlimited* |
-| Modes | Consensus only | All modes | All modes |
-| Models | Standard 4 | Standard + choose panel | All + priority |
-| History | 7 days | Unlimited | Unlimited |
-| Follow-ups | — | ✓ | ✓ |
-| Files & images | — | ✓ | ✓ |
-| Shareable verdicts | ✓ | ✓ | ✓ |
-| API access | — | — | ✓ |
+| | **Free** | **Pro — $29/mo** |
+|---|---|---|
+| Consensus verdicts | 10 / month | Unlimited* |
+| Modes | Consensus only | All modes — Debate, Judge, Advisory Board |
+| Model panel | Standard 4 | Standard 4, or choose your own |
+| History | 7 days | Unlimited |
+| Export (Markdown) | — | ✓ |
+| Shareable verdicts | ✓ | ✓ |
 
 *\*Fair-use ceiling to cap runaway model spend.*
 
-Credits meter cleanly to real cost: Consensus = 1, Judge/Board = 2, Debate = 3. This keeps unit economics honest — a Debate run calls the models 2–3× as often, and the pricing reflects that.
+Credits still meter internally to real cost (Consensus = 1, Judge/Board = 2,
+Debate = 3 — a Debate run calls the models 2–3× as often), but this is
+deliberately kept out of the marketing surface and the per-mode UI: showing
+users a running credit cost invites exactly the wrong instinct — rationing
+usage on the questions that matter most. The monthly allowance is what's
+marketed; credits are the internal accounting underneath it.
+
+An earlier version of this pricing had a third "Power" tier at the same $29
+gating custom panels/export/unlimited above a thinner $15 Pro. It's retired:
+Pro absorbed everything Power used to gate, at the price that already
+reflected that value, rather than asking users to evaluate three tiers where
+two were mostly the same tool.
 
 ---
 
