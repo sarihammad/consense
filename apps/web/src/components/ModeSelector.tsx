@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { tierAllowsMode, type Mode, type Tier } from "@consense/core";
 
 export const MODE_META: Record<Mode, { label: string; blurb: string }> = {
@@ -10,47 +9,14 @@ export const MODE_META: Record<Mode, { label: string; blurb: string }> = {
   board: { label: "Advisory Board", blurb: "Assigned expert roles, each weighs in" },
 };
 
-const ADVANCED: Mode[] = ["debate", "judge", "board"];
-
-function ModeCard({
-  m,
-  active,
-  locked,
-  disabled,
-  onClick,
-}: {
-  m: Mode;
-  active: boolean;
-  locked: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      title={locked ? `${MODE_META[m].label} is a Pro mode` : MODE_META[m].blurb}
-      className={`group relative w-full rounded-xl border px-3.5 py-3 text-left transition-all disabled:opacity-50 ${
-        active
-          ? "border-brand/60 bg-brand/15 shadow-[0_0_0_1px_rgba(109,94,252,0.2)]"
-          : "border-ink-line bg-ink-raised/40 hover:border-slate-600 hover:bg-ink-hover"
-      }`}
-    >
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">{MODE_META[m].label}</span>
-        {locked && <span className="text-[10px] text-slate-500">🔒</span>}
-      </div>
-      <p className="mt-0.5 text-[11px] leading-tight text-slate-500">{MODE_META[m].blurb}</p>
-    </button>
-  );
-}
+const ORDER: Mode[] = ["consensus", "debate", "judge", "board"];
 
 /**
- * Consensus is the one obvious path — a new user shouldn't have to weigh four
- * unfamiliar options before asking their first question. The other three stay
- * fully available (they justify the paid tiers), just one click deeper —
- * discovered after seeing what Consensus does, not before.
+ * A compact mode dropdown — Consensus is the default, the other three sit one
+ * click away instead of taking up hero real estate with four cards. Locked
+ * modes stay selectable here (a light hint via 🔒); the real gate is server-
+ * side in /api/ask, which is what actually turns a locked pick into an
+ * upgrade prompt.
  */
 export function ModeSelector({
   value,
@@ -63,42 +29,29 @@ export function ModeSelector({
   disabled?: boolean;
   tier?: Tier;
 }) {
-  const [expanded, setExpanded] = useState(() => value !== "consensus");
-
   return (
-    <div>
-      <ModeCard
-        m="consensus"
-        active={value === "consensus"}
-        locked={false}
+    <div className="relative inline-block">
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value as Mode)}
         disabled={disabled}
-        onClick={() => onChange("consensus")}
-      />
-
-      {!expanded ? (
-        <button
-          type="button"
-          onClick={() => setExpanded(true)}
-          disabled={disabled}
-          className="mt-2.5 block text-xs text-slate-500 transition-colors hover:text-slate-300 disabled:opacity-50"
-        >
-          Need deeper analysis?{" "}
-          <span className="text-brand-soft">Debate, Judge, and Advisory Board →</span>
-        </button>
-      ) : (
-        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {ADVANCED.map((m) => (
-            <ModeCard
-              key={m}
-              m={m}
-              active={value === m}
-              locked={!tierAllowsMode(tier, m)}
-              disabled={disabled}
-              onClick={() => onChange(m)}
-            />
-          ))}
-        </div>
-      )}
+        aria-label="Analysis mode"
+        title={MODE_META[value].blurb}
+        className="appearance-none rounded-lg border border-ink-line bg-ink-raised/40 py-2 pl-3 pr-7 text-sm font-medium text-slate-200 outline-none transition-colors hover:border-slate-600 disabled:opacity-50"
+      >
+        {ORDER.map((m) => (
+          <option key={m} value={m} className="bg-ink-soft text-slate-200">
+            {MODE_META[m].label}
+            {!tierAllowsMode(tier, m) ? " 🔒" : ""}
+          </option>
+        ))}
+      </select>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-500"
+      >
+        ▾
+      </span>
     </div>
   );
 }

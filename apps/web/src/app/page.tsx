@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { tierAllowsExport, type Mode, type ModelId, type Tier } from "@consense/core";
 import { useConsense } from "@/lib/useConsense";
@@ -9,6 +9,19 @@ import { MODE_META, ModeSelector } from "@/components/ModeSelector";
 import { PanelPicker } from "@/components/PanelPicker";
 import { PanelStatus } from "@/components/PanelStatus";
 import { VerdictCard } from "@/components/VerdictCard";
+import {
+  FAQSection,
+  FinalCTA,
+  HowItWorks,
+  ModelStrip,
+  ModesExplainer,
+  PricingPreview,
+  SharingSection,
+  TrustSection,
+  UseCases,
+  VerdictShowcase,
+  WhyNotOneAI,
+} from "@/components/Landing";
 
 const EXAMPLES = [
   "Should I take the startup job or stay at my stable company?",
@@ -23,6 +36,7 @@ export default function Home() {
   const [mode, setMode] = useState<Mode>("consensus");
   const [tier, setTier] = useState<Tier>("free");
   const [panel, setPanel] = useState<ModelId[]>([]);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     track("session_started");
@@ -52,6 +66,14 @@ export default function Home() {
     ask(trimmed, m, panel.length ? panel : undefined);
   };
 
+  // Populate the prompt from a landing-page example without asking on the
+  // visitor's behalf — clicking around examples shouldn't spend a credit.
+  const populate = (q: string) => {
+    setQuestion(q);
+    document.getElementById("ask")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    textareaRef.current?.focus();
+  };
+
   const answers = state.order
     .map((id) => state.answers[id])
     .filter((a): a is NonNullable<typeof a> => Boolean(a));
@@ -70,16 +92,20 @@ export default function Home() {
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-slate-400">
-            Make difficult decisions with confidence. Multiple frontier AI models reason
-            independently, then Consense produces one recommendation, explains why, and
-            shows exactly where the experts agree or disagree.
+            Multiple frontier AI models reason independently. Consense compares their reasoning
+            and gives you one clear recommendation — including where they agree, disagree, and
+            what could change the answer.
           </p>
         </div>
       )}
 
       {(idle || busy) && (
-        <div className="animate-fade-up rounded-2xl border border-ink-line bg-ink-soft/80 p-4 shadow-card backdrop-blur-sm transition-shadow focus-within:shadow-glow sm:p-5">
+        <div
+          id="ask"
+          className="scroll-mt-20 animate-fade-up rounded-2xl border border-ink-line bg-ink-soft/80 p-4 shadow-card backdrop-blur-sm transition-shadow focus-within:shadow-glow sm:p-5"
+        >
           <textarea
+            ref={textareaRef}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => {
@@ -90,15 +116,15 @@ export default function Home() {
             placeholder="What would you like help deciding?"
             className="w-full resize-none bg-transparent text-lg leading-relaxed outline-none placeholder:text-slate-600 disabled:opacity-60"
           />
-          <div className="mt-4 space-y-3">
-            <ModeSelector value={mode} onChange={setMode} disabled={busy} tier={tier} />
-            <PanelPicker value={panel} onChange={setPanel} tier={tier} disabled={busy} />
-            <div className="flex items-center justify-between">
-              <span className="hidden text-xs text-slate-600 sm:block">
-                ⌘↵ to ask
-              </span>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-y-2">
+            <div className="flex flex-wrap items-center gap-3">
+              <ModeSelector value={mode} onChange={setMode} disabled={busy} tier={tier} />
+              <PanelPicker value={panel} onChange={setPanel} tier={tier} disabled={busy} />
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="hidden text-xs text-slate-600 sm:block">⌘↵ to ask</span>
               <button
-                className="btn-primary ml-auto"
+                className={`btn-primary ${question.trim() ? "shadow-glow" : ""}`}
                 onClick={() => submit()}
                 disabled={busy || !question.trim()}
               >
@@ -124,6 +150,22 @@ export default function Home() {
             </button>
           ))}
         </div>
+      )}
+
+      {idle && (
+        <>
+          <ModelStrip />
+          <VerdictShowcase />
+          <HowItWorks />
+          <WhyNotOneAI />
+          <UseCases onPick={populate} />
+          <ModesExplainer />
+          <TrustSection />
+          <SharingSection />
+          <PricingPreview />
+          <FAQSection />
+          <FinalCTA onAsk={() => populate(question)} />
+        </>
       )}
 
       {!idle && (

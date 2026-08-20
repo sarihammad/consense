@@ -8,6 +8,7 @@ interface Me {
   tier: string;
   label?: string;
   creditsRemaining: number;
+  monthlyCredits?: number;
   auth: "clerk" | "anonymous";
 }
 
@@ -34,6 +35,18 @@ export function Header() {
   }, []);
 
   const isPro = me && me.tier !== "free";
+  // A free visitor who hasn't asked anything yet reads better as "N free"
+  // than "N left" — "left" implies they've already spent some.
+  const untouched = me && !isPro && me.creditsRemaining >= (me.monthlyCredits ?? me.creditsRemaining);
+  const creditsLabel = me
+    ? me.creditsRemaining >= 100000
+      ? "∞ left"
+      : isPro
+        ? `${me.creditsRemaining} left`
+        : untouched
+          ? `${me.creditsRemaining} free`
+          : `${me.creditsRemaining} left`
+    : "";
 
   return (
     <header className="flex items-center justify-between py-5">
@@ -45,6 +58,18 @@ export function Header() {
       </Link>
 
       <nav className="flex items-center gap-2.5 text-sm">
+        <Link
+          href="/#how-it-works"
+          className="hidden text-slate-400 transition-colors hover:text-slate-200 sm:inline-block"
+        >
+          How it works
+        </Link>
+        <Link
+          href="/#examples"
+          className="hidden text-slate-400 transition-colors hover:text-slate-200 sm:inline-block"
+        >
+          Examples
+        </Link>
         <Link href="/history" className="text-slate-400 transition-colors hover:text-slate-200">
           History
         </Link>
@@ -61,7 +86,7 @@ export function Header() {
             title="Verdicts remaining this month"
           >
             {isPro && <span className="font-semibold">{me.label}</span>}
-            {me.creditsRemaining >= 100000 ? "∞" : me.creditsRemaining} left
+            {creditsLabel}
           </span>
         )}
         {me?.auth === "clerk" && <AuthControls />}

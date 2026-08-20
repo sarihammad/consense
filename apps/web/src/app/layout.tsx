@@ -31,16 +31,69 @@ function Shell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-5">
           <Header />
           <main className="flex-1 pb-24">{children}</main>
-          <footer className="flex flex-col items-center gap-2 py-8 text-center text-xs text-slate-600">
-            <span>Consense · a decision engine · answers are AI-generated, verify before acting</span>
-            <span className="flex items-center gap-3">
-              <Link href="/terms" className="hover:text-slate-400 hover:underline">
-                Terms
-              </Link>
-              <Link href="/privacy" className="hover:text-slate-400 hover:underline">
-                Privacy
-              </Link>
-            </span>
+          <footer className="mt-16 border-t border-ink-line py-10 text-sm">
+            <div className="grid gap-8 sm:grid-cols-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-brand-soft to-brand-deep text-xs font-bold text-white">
+                    C
+                  </span>
+                  <span className="text-sm font-semibold tracking-tight text-slate-300">
+                    Consense
+                  </span>
+                </div>
+                <p className="mt-2 max-w-[22ch] text-xs leading-relaxed text-slate-600">
+                  One question, every top model, one auditable verdict.
+                </p>
+              </div>
+              <div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
+                  Product
+                </div>
+                <ul className="mt-2 space-y-1.5 text-xs text-slate-500">
+                  <li>
+                    <Link href="/#how-it-works" className="hover:text-slate-300 hover:underline">
+                      How it works
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/#examples" className="hover:text-slate-300 hover:underline">
+                      Examples
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/pricing" className="hover:text-slate-300 hover:underline">
+                      Pricing
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/history" className="hover:text-slate-300 hover:underline">
+                      History
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
+                  Legal
+                </div>
+                <ul className="mt-2 space-y-1.5 text-xs text-slate-500">
+                  <li>
+                    <Link href="/terms" className="hover:text-slate-300 hover:underline">
+                      Terms
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/privacy" className="hover:text-slate-300 hover:underline">
+                      Privacy
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <p className="mt-8 text-center text-[11px] text-slate-700">
+              Consense · a decision engine · answers are AI-generated, verify before acting
+            </p>
           </footer>
         </div>
       </body>
