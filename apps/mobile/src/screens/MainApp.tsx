@@ -423,7 +423,7 @@ const s = StyleSheet.create({
   bullet: { color: "#cbd5e1", fontSize: 14, lineHeight: 21, marginBottom: 6 },
   answerRow: { flexDirection: "row", gap: 10, paddingVertical: 8, alignItems: "flex-start" },
   answerText: { color: "#94a3b8", fontSize: 13, marginTop: 3, lineHeight: 19 },
-  advancedLink: { color: "#64748b", fontSize: 12, marginTop: 4, marginBottom: 2 },
+  advancedLink: { color: "#64748b", fontSize: 12, marginTop: 4, marginBottom: 14 },
   summaryText: { color: "#94a3b8", fontSize: 13, lineHeight: 19, marginBottom: 8 },
   legalRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 28 },
   legalLink: { color: "#475569", fontSize: 12 },
