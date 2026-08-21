@@ -29,6 +29,7 @@
       "resizeMode": "contain",
       "backgroundColor": "#0b0d12"
     },
+    "plugins": ["expo-fmt-consteval-fix"],
     "extra": {
       "eas": {
         "projectId": "ee16d7f6-0821-4b88-93a7-ed5969b72789"

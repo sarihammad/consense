@@ -27,6 +27,7 @@
   },
   "devDependencies": {
     "@types/react": "~18.3.12",
+    "expo-fmt-consteval-fix": "^1.0.0",
     "typescript": "^5.6.3"
   }
 }

@@ -60,6 +60,9 @@ importers:
       '@types/react':
         specifier: ~18.3.12
         version: 18.3.31
+      expo-fmt-consteval-fix:
+        specifier: ^1.0.0
+        version: 1.0.0(@expo/config-plugins@9.0.17)
       typescript:
         specifier: ^5.6.3
         version: 5.9.3
@@ -3863,6 +3866,11 @@ packages:
     peerDependencies:
       expo: '*'
       react-native: '*'
+
+  expo-fmt-consteval-fix@1.0.0:
+    resolution: {integrity: sha512-O4mqiOS7QzzmWT1irknAiHoJiw/wcVhwGKZaiEiVjggV9/+k1caQqfQxsZNqtQho+LLDKeFvWw+2ir2fOk+P2A==}
+    peerDependencies:
+      '@expo/config-plugins': '>=7.0.0'
 
   expo-font@13.0.4:
     resolution: {integrity: sha512-eAP5hyBgC8gafFtprsz0HMaB795qZfgJWqTmU0NfbSin1wUuVySFMEPMOrTkTgmazU73v4Cb4x7p86jY1XXYUw==}
@@ -10381,6 +10389,10 @@ snapshots:
       expo: 52.0.49(@babel/core@7.29.7)(@babel/preset-env@7.29.7(@babel/core@7.29.7))(bufferutil@4.1.0)(react-native@0.76.9(@babel/core@7.29.7)(@babel/preset-env@7.29.7(@babel/core@7.29.7))(@types/react@18.3.31)(bufferutil@4.1.0)(react@18.3.1)(utf-8-validate@6.0.6))(react@18.3.1)(utf-8-validate@6.0.6)
       react-native: 0.76.9(@babel/core@7.29.7)(@babel/preset-env@7.29.7(@babel/core@7.29.7))(@types/react@18.3.31)(bufferutil@4.1.0)(react@18.3.1)(utf-8-validate@6.0.6)
       web-streams-polyfill: 3.3.3
+
+  expo-fmt-consteval-fix@1.0.0(@expo/config-plugins@9.0.17):
+    dependencies:
+      '@expo/config-plugins': 9.0.17
 
   expo-font@13.0.4(expo@52.0.49(@babel/core@7.29.7)(@babel/preset-env@7.29.7(@babel/core@7.29.7))(bufferutil@4.1.0)(react-native@0.76.9(@babel/core@7.29.7)(@babel/preset-env@7.29.7(@babel/core@7.29.7))(@types/react@18.3.31)(bufferutil@4.1.0)(react@18.3.1)(utf-8-validate@6.0.6))(react@18.3.1)(utf-8-validate@6.0.6))(react@18.3.1):
     dependencies:
