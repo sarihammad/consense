@@ -115,8 +115,22 @@ export default function MainApp({
               <Text style={s.link}>History</Text>
             </TouchableOpacity>
           )}
+          {onUpgradePress && tier === "free" && (
+            <TouchableOpacity
+              onPress={onUpgradePress}
+              style={[s.upgradeBtn, onHistoryPress && { marginLeft: 0 }]}
+              accessibilityLabel="Upgrade to Pro"
+            >
+              <Text style={s.upgradeBtnText}>Upgrade</Text>
+            </TouchableOpacity>
+          )}
           {credits !== null && (
-            <Text style={[s.creditsPill, onHistoryPress && { marginLeft: 0 }]}>
+            <Text
+              style={[
+                s.creditsPill,
+                (onHistoryPress || (onUpgradePress && tier === "free")) && { marginLeft: 0 },
+              ]}
+            >
               {tierLabel ? `${tierLabel} · ` : ""}
               {credits >= 100000
                 ? "∞ left"
@@ -410,6 +424,16 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
+  upgradeBtn: {
+    marginLeft: "auto",
+    backgroundColor: "rgba(109,94,252,0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(109,94,252,0.4)",
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  upgradeBtnText: { color: "#c7bfff", fontFamily: FONT.bold, fontSize: 12 },
   tagline: { color: "#e7e9ee", fontSize: 26, fontFamily: FONT.bold, marginBottom: 8, lineHeight: 32 },
   subtagline: { color: "#94a3b8", fontSize: 14, lineHeight: 20, marginBottom: 18 },
   card: {

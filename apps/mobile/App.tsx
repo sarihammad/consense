@@ -14,6 +14,7 @@ import HistoryScreen from "./src/screens/HistoryScreen";
 import { tokenCache } from "./src/tokenCache";
 import { CLERK_PUBLISHABLE_KEY } from "./src/config";
 import { FONT } from "./src/theme";
+import { ErrorBoundary } from "./src/ErrorBoundary";
 
 // Web's brand typeface is Lato (globals.css); this makes it the default for
 // every <Text>/<TextInput> in the app without touching every style object —
@@ -48,16 +49,24 @@ export default function App() {
   // rather than a flash — fonts load in well under a second in practice.
   if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: "#0b0d12" }} />;
 
-  if (!CLERK_PUBLISHABLE_KEY) return <AnonymousApp />;
+  if (!CLERK_PUBLISHABLE_KEY) {
+    return (
+      <ErrorBoundary>
+        <AnonymousApp />
+      </ErrorBoundary>
+    );
+  }
 
   return (
-    <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY} tokenCache={tokenCache}>
-      <SignedIn>
-        <MainAppWithAuth />
-      </SignedIn>
-      <SignedOut>
-        <AuthScreen />
-      </SignedOut>
-    </ClerkProvider>
+    <ErrorBoundary>
+      <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY} tokenCache={tokenCache}>
+        <SignedIn>
+          <MainAppWithAuth />
+        </SignedIn>
+        <SignedOut>
+          <AuthScreen />
+        </SignedOut>
+      </ClerkProvider>
+    </ErrorBoundary>
   );
 }
