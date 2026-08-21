@@ -19,10 +19,19 @@ export function AuthControls() {
   return (
     <>
       <SignedIn>
-        <UserButton
-          appearance={{ elements: { avatarBox: "h-6 w-6" } }}
-          afterSignOutUrl="/"
-        />
+        <div className="flex items-center">
+          {/* A Tailwind className here loses a specificity fight against
+              Clerk's own internal styles — the style-object form is the one
+              Clerk's docs guarantee wins, so the avatar comes out looking
+              like a nav-height icon instead of Clerk's default (much
+              larger) size. */}
+          <UserButton
+            appearance={{
+              elements: { avatarBox: { width: "1.5rem", height: "1.5rem" } },
+            }}
+            afterSignOutUrl="/"
+          />
+        </div>
       </SignedIn>
       <SignedOut>
         <Link
