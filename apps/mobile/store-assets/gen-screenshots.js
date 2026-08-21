@@ -48,13 +48,12 @@ function shell(bodyHtml) {
   @font-face { font-family: "Lato"; font-weight: 900; src: url(data:font/ttf;base64,${lato.black}) format("truetype"); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 440px; height: 956px; background: #0b0d12; overflow: hidden; }
-  body { font-family: "Lato", sans-serif; color: #e7e9ee; position: relative; }
+  body { font-family: "Lato", sans-serif; color: #e7e9ee; display:flex; flex-direction:column; }
   .statusbar { display:flex; align-items:center; justify-content:space-between; padding: 18px 26px 0; font-size: 15px; font-weight: 700; color: #fff; }
   .statusbar .icons { display:flex; align-items:center; gap: 6px; font-size: 13px; color:#fff; }
+  .content { flex:1; overflow:hidden; }
   .scroll { padding: 18px; padding-top: 14px; }
   .header { display:flex; align-items:center; gap: 10px; margin-bottom: 20px; }
-  .logo { width:30px; height:30px; border-radius:8px; background:#6d5efc; display:flex; align-items:center; justify-content:center; }
-  .logo span { color:#fff; font-weight:900; font-size:15px; }
   .brand { color:#e7e9ee; font-size:17px; font-weight:700; }
   .creditsPill { margin-left:auto; color:#c7bfff; font-size:12px; border:1px solid #1e222c; border-radius:999px; padding:3px 10px; }
   .tagline { color:#e7e9ee; font-size:26px; font-weight:700; margin-bottom:8px; line-height:32px; }
@@ -94,6 +93,12 @@ function shell(bodyHtml) {
   .rowConf { color:#c7bfff; font-size:18px; font-weight:700; margin-left:auto; }
   .title { color:#e7e9ee; font-size:18px; font-weight:700; }
   .pageHeader { display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid #1e222c; margin-bottom: 4px; }
+  .bottomBar { display:flex; border-top:1px solid #1e222c; background:#0b0d12; padding: 10px 0 28px; }
+  .bottomBar .tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .bottomBar .tabLabel { color:#64748b; font-size:13px; font-weight:700; }
+  .bottomBar .tab.active .tabLabel { color:#e7e9ee; }
+  .bottomBar .indicator { height:2px; width:20px; border-radius:999px; background:transparent; }
+  .bottomBar .tab.active .indicator { background:#6d5efc; }
 </style>
 </head>
 <body>
@@ -106,6 +111,22 @@ function shell(bodyHtml) {
 </html>`;
 }
 
+function bottomBar(active, showAccount = true) {
+  const tabs = ["Ask", "History", ...(showAccount ? ["Account"] : [])];
+  return `
+  <div class="bottomBar">
+    ${tabs
+      .map(
+        (t) => `
+      <div class="tab${t === active ? " active" : ""}">
+        <div class="tabLabel">${t}</div>
+        <div class="indicator"></div>
+      </div>`
+      )
+      .join("")}
+  </div>`;
+}
+
 function questionEcho(mode) {
   return `
   <div style="margin-bottom:12px;">
@@ -116,42 +137,46 @@ function questionEcho(mode) {
 
 // ---------- Screen 1: Home / input ----------
 const s1 = shell(`
-  <div class="scroll">
-    <div class="header">
-      <div class="logo"><span>C</span></div>
-      <div class="brand">Consense</div>
-      <div class="creditsPill">10 free</div>
-    </div>
-    <div class="tagline">Big decisions deserve <b>more than one opinion.</b></div>
-    <div class="subtagline">Multiple frontier AI models reason independently. Consense compares their reasoning and gives you one clear recommendation.</div>
-    <div class="card">
-      <div style="color:#e7e9ee; font-size:17px; line-height:24px; margin-bottom:14px;">${QUESTION}</div>
-      <div class="modeRow">
-        <div class="modeChip active">Consensus</div>
+  <div class="content">
+    <div class="scroll">
+      <div class="header">
+        <div class="brand">Consense</div>
+        <div class="creditsPill">10 free</div>
       </div>
-      <div class="btn">Ask Consense</div>
+      <div class="tagline">Big decisions deserve <b>more than one opinion.</b></div>
+      <div class="subtagline">Multiple frontier AI models reason independently. Consense compares their reasoning and gives you one clear recommendation.</div>
+      <div class="card">
+        <div style="color:#e7e9ee; font-size:17px; line-height:24px; margin-bottom:14px;">${QUESTION}</div>
+        <div class="modeRow">
+          <div class="modeChip active">Consensus</div>
+        </div>
+        <div class="btn">Ask Consense</div>
+      </div>
     </div>
   </div>
+  ${bottomBar("Ask")}
 `);
 
 // ---------- Screen 2: Convening the panel ----------
 const s2 = shell(`
-  <div class="scroll">
-    <div class="header">
-      <div class="logo"><span>C</span></div>
-      <div class="brand">Consense</div>
-      <div class="creditsPill">9 left</div>
-    </div>
-    ${questionEcho("CONSENSUS")}
-    <div class="card">
-      <div class="sectionLabel">Convening the panel</div>
-      <div class="panelRow"><div class="dot" style="background:${MODEL.gpt.color}"></div><div class="modelName" style="color:${MODEL.gpt.color}">${MODEL.gpt.name}</div><div class="panelState">done</div></div>
-      <div class="panelRow"><div class="dot" style="background:#fbbf24"></div><div class="modelName" style="color:${MODEL.claude.color}">${MODEL.claude.name}</div><div class="panelState">reasoning…</div></div>
-      <div class="panelRow"><div class="dot" style="background:${MODEL.gemini.color}"></div><div class="modelName" style="color:${MODEL.gemini.color}">${MODEL.gemini.name}</div><div class="panelState">done</div></div>
-      <div class="panelRow"><div class="dot" style="background:#475569"></div><div class="modelName" style="color:${MODEL.deepseek.color}">${MODEL.deepseek.name}</div><div class="panelState">waiting</div></div>
-      <div class="synth">Synthesis pending…</div>
+  <div class="content">
+    <div class="scroll">
+      <div class="header">
+        <div class="brand">Consense</div>
+        <div class="creditsPill">9 left</div>
+      </div>
+      ${questionEcho("CONSENSUS")}
+      <div class="card">
+        <div class="sectionLabel">Convening the panel</div>
+        <div class="panelRow"><div class="dot" style="background:${MODEL.gpt.color}"></div><div class="modelName" style="color:${MODEL.gpt.color}">${MODEL.gpt.name}</div><div class="panelState">done</div></div>
+        <div class="panelRow"><div class="dot" style="background:#fbbf24"></div><div class="modelName" style="color:${MODEL.claude.color}">${MODEL.claude.name}</div><div class="panelState">reasoning…</div></div>
+        <div class="panelRow"><div class="dot" style="background:${MODEL.gemini.color}"></div><div class="modelName" style="color:${MODEL.gemini.color}">${MODEL.gemini.name}</div><div class="panelState">done</div></div>
+        <div class="panelRow"><div class="dot" style="background:#475569"></div><div class="modelName" style="color:${MODEL.deepseek.color}">${MODEL.deepseek.name}</div><div class="panelState">waiting</div></div>
+        <div class="synth">Synthesis pending…</div>
+      </div>
     </div>
   </div>
+  ${bottomBar("Ask")}
 `);
 
 // ---------- Screen 3: Completed verdict ----------
@@ -170,65 +195,71 @@ function verdictCard({ confidence, aligned, majority }) {
 }
 
 const s3 = shell(`
-  <div class="scroll">
-    <div class="header">
-      <div class="logo"><span>C</span></div>
-      <div class="brand">Consense</div>
-      <div class="creditsPill">9 left</div>
-    </div>
-    ${questionEcho("CONSENSUS")}
-    ${verdictCard({ confidence: 82, aligned: 75 })}
-    <div class="card">
-      <div class="sectionLabel" style="color:#38bdf8;">◐ What would change this answer</div>
-      <div class="bullet"><span class="dash">•</span><span>Less than 12 months of runway, or materially worse equity terms.</span></div>
+  <div class="content">
+    <div class="scroll">
+      <div class="header">
+        <div class="brand">Consense</div>
+        <div class="creditsPill">9 left</div>
+      </div>
+      ${questionEcho("CONSENSUS")}
+      ${verdictCard({ confidence: 82, aligned: 75 })}
+      <div class="card">
+        <div class="sectionLabel" style="color:#38bdf8;">◐ What would change this answer</div>
+        <div class="bullet"><span class="dash">•</span><span>Less than 12 months of runway, or materially worse equity terms.</span></div>
+      </div>
     </div>
   </div>
+  ${bottomBar("Ask")}
 `);
 
 // ---------- Screen 4: Where they split ----------
 const s4 = shell(`
-  <div class="scroll">
-    <div class="header">
-      <div class="logo"><span>C</span></div>
-      <div class="brand">Consense</div>
-      <div class="creditsPill">9 left</div>
-    </div>
-    ${questionEcho("CONSENSUS")}
-    <div class="card">
-      <div class="sectionLabel" style="color:#fbbf24;">⚠ Where they split</div>
-      <div class="summaryText">Claude weighs runway risk more heavily; GPT and Gemini place greater weight on career upside.</div>
-      <div class="bullet"><span style="color:${MODEL.claude.color}; font-weight:700;">Claude:</span><span>Without visibility into burn rate, the downside risk is larger than it looks.</span></div>
-      <div class="bullet"><span style="color:${MODEL.gpt.color}; font-weight:700;">GPT:</span><span>The equity and scope upside outweighs the risk with a year of runway saved.</span></div>
-    </div>
-    <div class="card">
-      <div class="sectionLabel" style="color:#38bdf8;">◐ What would change this answer</div>
-      <div class="bullet"><span class="dash">•</span><span>Less than 12 months of personal runway, or materially worse equity terms.</span></div>
-      <div class="bullet"><span class="dash">•</span><span>The startup's most recent funding round and burn rate.</span></div>
-    </div>
-    <div class="card">
-      <div class="sectionLabel" style="color:#f43f5e;">⚑ Risks to watch</div>
-      <div class="bullet"><span class="dash">•</span><span>Startup runway</span></div>
-      <div class="bullet"><span class="dash">•</span><span>Vesting terms</span></div>
-      <div class="bullet"><span class="dash">•</span><span>Opportunity cost of leaving stable comp</span></div>
+  <div class="content">
+    <div class="scroll">
+      <div class="header">
+        <div class="brand">Consense</div>
+        <div class="creditsPill">9 left</div>
+      </div>
+      ${questionEcho("CONSENSUS")}
+      <div class="card">
+        <div class="sectionLabel" style="color:#fbbf24;">⚠ Where they split</div>
+        <div class="summaryText">Claude weighs runway risk more heavily; GPT and Gemini place greater weight on career upside.</div>
+        <div class="bullet"><span style="color:${MODEL.claude.color}; font-weight:700;">Claude:</span><span>Without visibility into burn rate, the downside risk is larger than it looks.</span></div>
+        <div class="bullet"><span style="color:${MODEL.gpt.color}; font-weight:700;">GPT:</span><span>The equity and scope upside outweighs the risk with a year of runway saved.</span></div>
+      </div>
+      <div class="card">
+        <div class="sectionLabel" style="color:#38bdf8;">◐ What would change this answer</div>
+        <div class="bullet"><span class="dash">•</span><span>Less than 12 months of personal runway, or materially worse equity terms.</span></div>
+        <div class="bullet"><span class="dash">•</span><span>The startup's most recent funding round and burn rate.</span></div>
+      </div>
+      <div class="card">
+        <div class="sectionLabel" style="color:#f43f5e;">⚑ Risks to watch</div>
+        <div class="bullet"><span class="dash">•</span><span>Startup runway</span></div>
+        <div class="bullet"><span class="dash">•</span><span>Vesting terms</span></div>
+        <div class="bullet"><span class="dash">•</span><span>Opportunity cost of leaving stable comp</span></div>
+      </div>
     </div>
   </div>
+  ${bottomBar("Ask")}
 `);
 
 // ---------- Screen 5: Debate result ----------
 const s5 = shell(`
-  <div class="scroll">
-    <div class="header">
-      <div class="logo"><span>C</span></div>
-      <div class="brand">Consense</div>
-      <div class="creditsPill">Pro · ∞ left</div>
-    </div>
-    ${questionEcho("DEBATE")}
-    ${verdictCard({ confidence: 88, aligned: 88 })}
-    <div class="card">
-      <div class="sectionLabel" style="color:#fbbf24;">⚠ Where they split</div>
-      <div class="summaryText">After reading each other's reasoning, Claude raised its confidence once GPT and Gemini's career-upside case addressed the runway concern directly — the disagreement narrowed, it didn't disappear.</div>
+  <div class="content">
+    <div class="scroll">
+      <div class="header">
+        <div class="brand">Consense</div>
+        <div class="creditsPill">Pro · ∞ left</div>
+      </div>
+      ${questionEcho("DEBATE")}
+      ${verdictCard({ confidence: 88, aligned: 88 })}
+      <div class="card">
+        <div class="sectionLabel" style="color:#fbbf24;">⚠ Where they split</div>
+        <div class="summaryText">After reading each other's reasoning, Claude raised its confidence once GPT and Gemini's career-upside case addressed the runway concern directly — the disagreement narrowed, it didn't disappear.</div>
+      </div>
     </div>
   </div>
+  ${bottomBar("Ask")}
 `);
 
 // ---------- Screen 6: History ----------
@@ -240,21 +271,24 @@ const HISTORY = [
   { q: "Should we rewrite our backend in Rust or stay on Node?", mode: "Advisory Board", date: "Aug 5", conf: 79 },
 ];
 const s6 = shell(`
-  <div style="padding-top:56px;">
-    <div class="pageHeader" style="padding-left:18px; padding-right:18px;">
-      <div class="title">History</div>
-    </div>
-    <div style="padding:18px;">
-      ${HISTORY.map(h => `
-        <div class="row">
-          <div style="flex:1;">
-            <div class="rowQ">${h.q}</div>
-            <div class="rowMeta">${h.mode} · ${h.date}</div>
-          </div>
-          <div class="rowConf">${h.conf}%</div>
-        </div>`).join("")}
+  <div class="content">
+    <div style="padding-top:56px;">
+      <div class="pageHeader" style="padding-left:18px; padding-right:18px;">
+        <div class="title">History</div>
+      </div>
+      <div style="padding:18px;">
+        ${HISTORY.map(h => `
+          <div class="row">
+            <div style="flex:1;">
+              <div class="rowQ">${h.q}</div>
+              <div class="rowMeta">${h.mode} · ${h.date}</div>
+            </div>
+            <div class="rowConf">${h.conf}%</div>
+          </div>`).join("")}
+      </div>
     </div>
   </div>
+  ${bottomBar("History")}
 `);
 
 // ---------- Screen 7: Read every model ----------
@@ -265,25 +299,27 @@ const ANSWERS = [
   { m: MODEL.deepseek, text: "Take it, conditionally — confirm the vesting schedule and at least 12 months of runway before you sign." },
 ];
 const s7 = shell(`
-  <div class="scroll">
-    <div class="header">
-      <div class="logo"><span>C</span></div>
-      <div class="brand">Consense</div>
-      <div class="creditsPill">9 left</div>
-    </div>
-    ${questionEcho("CONSENSUS")}
-    <div class="card">
-      <div class="sectionLabel">Read every model</div>
-      ${ANSWERS.map(a => `
-        <div class="answerRow">
-          <div class="dot" style="background:${a.m.color}"></div>
-          <div style="flex:1;">
-            <div class="modelName" style="color:${a.m.color}">${a.m.name}</div>
-            <div class="answerText">${a.text}</div>
-          </div>
-        </div>`).join("")}
+  <div class="content">
+    <div class="scroll">
+      <div class="header">
+        <div class="brand">Consense</div>
+        <div class="creditsPill">9 left</div>
+      </div>
+      ${questionEcho("CONSENSUS")}
+      <div class="card">
+        <div class="sectionLabel">Read every model</div>
+        ${ANSWERS.map(a => `
+          <div class="answerRow">
+            <div class="dot" style="background:${a.m.color}"></div>
+            <div style="flex:1;">
+              <div class="modelName" style="color:${a.m.color}">${a.m.name}</div>
+              <div class="answerText">${a.text}</div>
+            </div>
+          </div>`).join("")}
+      </div>
     </div>
   </div>
+  ${bottomBar("Ask")}
 `);
 
 const SCREENS = [
