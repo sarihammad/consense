@@ -89,9 +89,6 @@ export default function MainApp({
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
         <View style={s.header}>
-          <View style={s.logo}>
-            <Text style={s.logoText}>C</Text>
-          </View>
           <Text style={s.brand}>Consense</Text>
           {credits !== null && (
             <Text style={s.creditsPill}>
@@ -363,15 +360,6 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#0b0d12" },
   scroll: { padding: 18, paddingTop: 64, paddingBottom: 48 },
   header: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 20 },
-  logo: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    backgroundColor: "#6d5efc",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  logoText: { color: "#fff", fontFamily: FONT.black, fontSize: 15 },
   brand: { color: "#e7e9ee", fontSize: 17, fontFamily: FONT.bold },
   creditsPill: {
     marginLeft: "auto",

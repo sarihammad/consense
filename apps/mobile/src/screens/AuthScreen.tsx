@@ -78,9 +78,6 @@ export default function AuthScreen() {
 
   return (
     <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
-      <View style={s.logo}>
-        <Text style={s.logoText}>C</Text>
-      </View>
       <Text style={s.title}>Consense</Text>
       <Text style={s.subtitle}>Big decisions deserve more than one opinion.</Text>
 
@@ -186,17 +183,6 @@ export default function AuthScreen() {
 
 const s = StyleSheet.create({
   scroll: { flexGrow: 1, backgroundColor: "#0b0d12", padding: 24, paddingTop: 96, alignItems: "stretch" },
-  logo: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: "#6d5efc",
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "center",
-    marginBottom: 14,
-  },
-  logoText: { color: "#fff", fontFamily: FONT.black, fontSize: 20 },
   title: { color: "#e7e9ee", fontSize: 22, fontFamily: FONT.bold, textAlign: "center" },
   subtitle: { color: "#64748b", fontSize: 13, textAlign: "center", marginTop: 4, marginBottom: 28 },
   card: {
