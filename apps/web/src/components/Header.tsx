@@ -50,33 +50,20 @@ export function Header() {
     : "";
 
   return (
-    <header className="flex items-center justify-between py-5">
+    <header className="flex flex-wrap items-center justify-between gap-y-2 py-5">
       <Link href="/" className="group flex items-center">
         <span className="text-[15px] font-semibold tracking-tight">Consense</span>
       </Link>
 
-      <nav className="flex items-center gap-2.5 text-sm">
-        {/* Anchors into homepage marketing sections that only render for
-            signed-out visitors — pointless once someone's actually signed in. */}
-        {!me?.signedIn && (
-          <>
-            <Link
-              href="/#how-it-works"
-              className="hidden text-slate-400 transition-colors hover:text-slate-200 sm:inline-block"
-            >
-              How it works
-            </Link>
-            <Link
-              href="/#examples"
-              className="hidden text-slate-400 transition-colors hover:text-slate-200 sm:inline-block"
-            >
-              Examples
-            </Link>
-          </>
+      <nav className="flex flex-wrap items-center justify-end gap-2.5 text-sm">
+        {/* Anonymous history is real (tied to the session cookie) but fragile
+            and low-value to advertise to a cold visitor — surfaced once
+            there's an actual account behind it. Also just cuts nav clutter. */}
+        {me?.signedIn && (
+          <Link href="/history" className="text-slate-400 transition-colors hover:text-slate-200">
+            History
+          </Link>
         )}
-        <Link href="/history" className="text-slate-400 transition-colors hover:text-slate-200">
-          History
-        </Link>
         <Link href="/pricing" className="text-slate-400 transition-colors hover:text-slate-200">
           Pricing
         </Link>
