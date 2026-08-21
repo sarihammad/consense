@@ -5,6 +5,7 @@ import { TIERS } from "@consense/core";
 import { getOffering, purchasePackage } from "../revenuecat";
 import { revenueCatConfigured } from "../config";
 import { API_BASE_URL } from "../config";
+import { FONT } from "../theme";
 
 export default function Paywall({
   getToken,
@@ -51,7 +52,9 @@ export default function Paywall({
       </TouchableOpacity>
 
       <Text style={s.title}>Unlock every mode</Text>
-      <Text style={s.subtitle}>Debate, Judge, and Board — plus a much higher daily limit.</Text>
+      <Text style={s.subtitle}>
+        Debate, Judge, and Advisory Board — plus unlimited verdicts and a custom model panel.
+      </Text>
 
       {!revenueCatConfigured() ? (
         <View style={s.card}>
@@ -66,9 +69,12 @@ export default function Paywall({
       ) : !offering ? (
         <Text style={s.notice}>No offerings available right now.</Text>
       ) : (
+        // Everything sold today is the single Pro plan (Power is retired —
+        // see packages/core/src/tiers.ts). Rendered per-package rather than
+        // hardcoded to one card so this doesn't break if the RevenueCat
+        // offering still has more than one product attached.
         offering.availablePackages.map((pkg) => {
-          const tier = pkg.identifier.includes("power") ? "power" : "pro";
-          const def = TIERS[tier];
+          const def = TIERS.pro;
           return (
             <View key={pkg.identifier} style={s.card}>
               <Text style={s.planLabel}>{def.label}</Text>
@@ -103,7 +109,7 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#0b0d12", padding: 24, paddingTop: 72 },
   closeBtn: { position: "absolute", top: 48, right: 20, padding: 8, zIndex: 1 },
   closeText: { color: "#64748b", fontSize: 18 },
-  title: { color: "#e7e9ee", fontSize: 24, fontWeight: "700", textAlign: "center" },
+  title: { color: "#e7e9ee", fontSize: 24, fontFamily: FONT.bold, textAlign: "center" },
   subtitle: { color: "#94a3b8", fontSize: 13, textAlign: "center", marginTop: 6, marginBottom: 28 },
   card: {
     backgroundColor: "rgba(18,21,29,0.7)",
@@ -113,12 +119,12 @@ const s = StyleSheet.create({
     padding: 18,
     marginBottom: 14,
   },
-  planLabel: { color: "#e7e9ee", fontSize: 16, fontWeight: "700" },
-  planPrice: { color: "#c7bfff", fontSize: 22, fontWeight: "700", marginTop: 4, marginBottom: 12 },
+  planLabel: { color: "#e7e9ee", fontSize: 16, fontFamily: FONT.bold },
+  planPrice: { color: "#c7bfff", fontSize: 22, fontFamily: FONT.bold, marginTop: 4, marginBottom: 12 },
   feature: { color: "#94a3b8", fontSize: 13, marginBottom: 4 },
   btn: { backgroundColor: "#6d5efc", borderRadius: 12, paddingVertical: 13, alignItems: "center", marginTop: 12 },
   btnDisabled: { opacity: 0.5 },
-  btnText: { color: "#fff", fontWeight: "600", fontSize: 14 },
+  btnText: { color: "#fff", fontFamily: FONT.bold, fontSize: 14 },
   notice: { color: "#94a3b8", fontSize: 13, lineHeight: 19 },
   error: { color: "#fca5a5", fontSize: 13, textAlign: "center", marginTop: 12 },
 });

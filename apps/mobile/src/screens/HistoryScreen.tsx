@@ -10,6 +10,14 @@ import {
 import { fetchHistory, fetchRun } from "@consense/core/client";
 import { getModel, type PanelAnswer, type Run } from "@consense/core";
 import { API_BASE_URL } from "../config";
+import { FONT } from "../theme";
+
+const MODE_LABEL: Record<string, string> = {
+  consensus: "Consensus",
+  debate: "Debate",
+  judge: "Judge",
+  board: "Advisory Board",
+};
 
 export default function HistoryScreen({
   getToken,
@@ -72,7 +80,8 @@ export default function HistoryScreen({
                   {item.question}
                 </Text>
                 <Text style={s.meta}>
-                  {item.mode} · {new Date(item.createdAt).toLocaleDateString()}
+                  {MODE_LABEL[item.mode] ?? item.mode} ·{" "}
+                  {new Date(item.createdAt).toLocaleDateString()}
                 </Text>
               </View>
               {item.verdict && <Text style={s.confidence}>{item.verdict.confidence}%</Text>}
@@ -102,7 +111,7 @@ function DetailView({ run }: { run: Run }) {
             <Text style={s.recLabel}>RECOMMENDATION</Text>
             <Text style={s.rec}>{run.verdict!.recommendation}</Text>
             <View style={s.meterHeader}>
-              <Text style={s.meterLabel}>CONFIDENCE</Text>
+              <Text style={s.meterLabel}>VERDICT CONFIDENCE</Text>
               <Text style={s.meterValue}>{run.verdict!.confidence}%</Text>
             </View>
             <View style={s.meterTrack}>
@@ -140,7 +149,7 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#1e222c",
   },
-  title: { color: "#e7e9ee", fontSize: 18, fontWeight: "700" },
+  title: { color: "#e7e9ee", fontSize: 18, fontFamily: FONT.bold },
   closeText: { color: "#8b7dff", fontSize: 14 },
   empty: { color: "#64748b", fontSize: 14, textAlign: "center", marginTop: 40 },
   row: {
@@ -154,9 +163,9 @@ const s = StyleSheet.create({
     padding: 14,
     marginBottom: 10,
   },
-  question: { color: "#e2e8f0", fontSize: 15, fontWeight: "600", lineHeight: 20 },
+  question: { color: "#e2e8f0", fontSize: 15, fontFamily: FONT.bold, lineHeight: 20 },
   meta: { color: "#64748b", fontSize: 12, marginTop: 4 },
-  confidence: { color: "#c7bfff", fontSize: 18, fontWeight: "700" },
+  confidence: { color: "#c7bfff", fontSize: 18, fontFamily: FONT.bold },
   card: {
     backgroundColor: "rgba(18,21,29,0.7)",
     borderWidth: 1,
@@ -165,16 +174,16 @@ const s = StyleSheet.create({
     padding: 16,
     marginTop: 14,
   },
-  recLabel: { color: "#8b7dff", fontSize: 11, fontWeight: "700", letterSpacing: 2, marginBottom: 8 },
-  rec: { color: "#f8fafc", fontSize: 17, fontWeight: "600", lineHeight: 24 },
+  recLabel: { color: "#8b7dff", fontSize: 11, fontFamily: FONT.bold, letterSpacing: 2, marginBottom: 8 },
+  rec: { color: "#f8fafc", fontSize: 17, fontFamily: FONT.bold, lineHeight: 24 },
   meterHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginTop: 16 },
-  meterLabel: { color: "#64748b", fontSize: 11, fontWeight: "600", letterSpacing: 1 },
-  meterValue: { color: "#e7e9ee", fontSize: 20, fontWeight: "700" },
+  meterLabel: { color: "#64748b", fontSize: 11, fontFamily: FONT.bold, letterSpacing: 1 },
+  meterValue: { color: "#e7e9ee", fontSize: 20, fontFamily: FONT.bold },
   meterTrack: { height: 8, backgroundColor: "rgba(0,0,0,0.4)", borderRadius: 999, marginTop: 6, overflow: "hidden" },
   meterFill: { height: 8, backgroundColor: "#34d399", borderRadius: 999 },
-  sectionLabel: { color: "#94a3b8", fontSize: 13, fontWeight: "700", marginBottom: 10 },
+  sectionLabel: { color: "#94a3b8", fontSize: 13, fontFamily: FONT.bold, marginBottom: 10 },
   answerRow: { flexDirection: "row", gap: 10, paddingVertical: 8, alignItems: "flex-start" },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 4 },
-  modelName: { fontSize: 14, fontWeight: "600" },
+  modelName: { fontSize: 14, fontFamily: FONT.bold },
   answerText: { color: "#94a3b8", fontSize: 13, marginTop: 3, lineHeight: 19 },
 });

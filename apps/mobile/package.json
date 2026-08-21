@@ -12,12 +12,14 @@
   "dependencies": {
     "@clerk/clerk-expo": "^2.7.5",
     "@consense/core": "workspace:*",
+    "@expo-google-fonts/lato": "^0.4.1",
     "expo": "~52.0.0",
+    "expo-font": "~13.0.1",
     "expo-secure-store": "~14.0.0",
     "expo-status-bar": "~2.0.0",
     "expo-web-browser": "~14.0.1",
     "react": "18.3.1",
-    "react-native": "0.76.5",
+    "react-native": "0.76.9",
     "react-native-purchases": "^8.2.6"
   },
   "devDependencies": {

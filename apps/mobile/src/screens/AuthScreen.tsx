@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import { useOAuth, useSignIn, useSignUp } from "@clerk/clerk-expo";
+import { FONT } from "../theme";
 
 // Required once at module scope so the OAuth browser session can hand control
 // back to the app after Google/Apple sign-in completes (Clerk Expo quickstart).
@@ -195,8 +196,8 @@ const s = StyleSheet.create({
     alignSelf: "center",
     marginBottom: 14,
   },
-  logoText: { color: "#fff", fontWeight: "800", fontSize: 20 },
-  title: { color: "#e7e9ee", fontSize: 22, fontWeight: "700", textAlign: "center" },
+  logoText: { color: "#fff", fontFamily: FONT.black, fontSize: 20 },
+  title: { color: "#e7e9ee", fontSize: 22, fontFamily: FONT.bold, textAlign: "center" },
   subtitle: { color: "#64748b", fontSize: 13, textAlign: "center", marginTop: 4, marginBottom: 28 },
   card: {
     backgroundColor: "rgba(18,21,29,0.7)",
@@ -209,7 +210,7 @@ const s = StyleSheet.create({
   divider: { height: 1, backgroundColor: "#1e222c" },
   btn: { backgroundColor: "#6d5efc", borderRadius: 12, paddingVertical: 14, alignItems: "center" },
   btnDisabled: { opacity: 0.5 },
-  btnText: { color: "#fff", fontWeight: "600", fontSize: 15 },
+  btnText: { color: "#fff", fontFamily: FONT.bold, fontSize: 15 },
   switchText: { color: "#8b7dff", fontSize: 13, textAlign: "center", marginTop: 14 },
   orRow: { flexDirection: "row", alignItems: "center", gap: 10, marginVertical: 24 },
   orLine: { flex: 1, height: 1, backgroundColor: "#1e222c" },
@@ -221,7 +222,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     marginBottom: 10,
   },
-  oauthText: { color: "#111827", fontWeight: "600", fontSize: 14 },
+  oauthText: { color: "#111827", fontFamily: FONT.bold, fontSize: 14 },
   oauthBtnDark: {
     backgroundColor: "#000",
     borderRadius: 12,
@@ -230,7 +231,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#333",
   },
-  oauthTextLight: { color: "#fff", fontWeight: "600", fontSize: 14 },
+  oauthTextLight: { color: "#fff", fontFamily: FONT.bold, fontSize: 14 },
   helper: { color: "#94a3b8", fontSize: 13, textAlign: "center", marginBottom: 16 },
   error: { color: "#fca5a5", fontSize: 13, textAlign: "center", marginTop: 16 },
   legal: { color: "#475569", fontSize: 11, textAlign: "center", marginTop: 24, lineHeight: 16 },

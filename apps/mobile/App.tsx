@@ -1,12 +1,27 @@
 import { useState } from "react";
-import { Modal } from "react-native";
+import { Modal, Text, TextInput, View } from "react-native";
 import { ClerkProvider, SignedIn, SignedOut } from "@clerk/clerk-expo";
+import {
+  Lato_400Regular,
+  Lato_700Bold,
+  Lato_900Black,
+  useFonts,
+} from "@expo-google-fonts/lato";
 import MainApp from "./src/screens/MainApp";
 import MainAppWithAuth from "./src/screens/MainAppWithAuth";
 import AuthScreen from "./src/screens/AuthScreen";
 import HistoryScreen from "./src/screens/HistoryScreen";
 import { tokenCache } from "./src/tokenCache";
 import { CLERK_PUBLISHABLE_KEY } from "./src/config";
+import { FONT } from "./src/theme";
+
+// Web's brand typeface is Lato (globals.css); this makes it the default for
+// every <Text>/<TextInput> in the app without touching every style object —
+// each screen's StyleSheet only needs to override fontFamily for bold/black.
+// @ts-expect-error — defaultProps exists at runtime on RN's Text/TextInput.
+Text.defaultProps = { ...Text.defaultProps, style: [{ fontFamily: FONT.regular }] };
+// @ts-expect-error
+TextInput.defaultProps = { ...TextInput.defaultProps, style: [{ fontFamily: FONT.regular }] };
 
 /** The no-Clerk-configured path — anonymous session, no auth-gated features. */
 function AnonymousApp() {
@@ -28,6 +43,11 @@ function AnonymousApp() {
  * the backend's anonymous-session fallback, exactly like before auth existed.
  */
 export default function App() {
+  const [fontsLoaded] = useFonts({ Lato_400Regular, Lato_700Bold, Lato_900Black });
+  // Same background as every screen's root, so this reads as a blank instant
+  // rather than a flash — fonts load in well under a second in practice.
+  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: "#0b0d12" }} />;
+
   if (!CLERK_PUBLISHABLE_KEY) return <AnonymousApp />;
 
   return (

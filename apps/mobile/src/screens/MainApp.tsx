@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Linking,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -19,6 +20,7 @@ import {
 } from "@consense/core";
 import { useConsense, type PanelState } from "../useConsense";
 import { API_BASE_URL } from "../config";
+import { FONT } from "../theme";
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "consensus", label: "Consensus" },
@@ -26,6 +28,10 @@ const MODES: { id: Mode; label: string }[] = [
   { id: "judge", label: "Judge" },
   { id: "board", label: "Advisory Board" },
 ];
+
+const MODE_LABEL: Record<Mode, string> = Object.fromEntries(
+  MODES.map((m) => [m.id, m.label])
+) as Record<Mode, string>;
 
 const DOT: Record<PanelState, string> = {
   waiting: "#475569",
@@ -51,7 +57,9 @@ export default function MainApp({
   const [question, setQuestion] = useState("");
   const [mode, setMode] = useState<Mode>("consensus");
   const [tier, setTier] = useState<Tier>("free");
+  const [tierLabel, setTierLabel] = useState<string | null>(null);
   const [credits, setCredits] = useState<number | null>(null);
+  const [monthlyCredits, setMonthlyCredits] = useState<number | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const refreshMe = async () => {
@@ -62,7 +70,9 @@ export default function MainApp({
       });
       const data = await res.json();
       setTier(data.tier ?? "free");
+      setTierLabel(data.label ?? null);
       setCredits(data.creditsRemaining ?? null);
+      setMonthlyCredits(data.monthlyCredits ?? null);
     } catch {
       /* ignore — mode gating just stays permissive at "free" */
     }
@@ -107,7 +117,12 @@ export default function MainApp({
           )}
           {credits !== null && (
             <Text style={[s.creditsPill, onHistoryPress && { marginLeft: 0 }]}>
-              {credits >= 100000 ? "∞" : credits} cr
+              {tierLabel ? `${tierLabel} · ` : ""}
+              {credits >= 100000
+                ? "∞ left"
+                : tier === "free" && monthlyCredits !== null && credits >= monthlyCredits
+                  ? `${credits} free`
+                  : `${credits} left`}
             </Text>
           )}
           {onSignOutPress && (
@@ -118,9 +133,16 @@ export default function MainApp({
         </View>
 
         {state.status === "idle" && (
-          <Text style={s.tagline}>
-            Big decisions deserve <Text style={{ color: "#8b7dff" }}>more than one opinion.</Text>
-          </Text>
+          <>
+            <Text style={s.tagline}>
+              Big decisions deserve{" "}
+              <Text style={{ color: "#8b7dff" }}>more than one opinion.</Text>
+            </Text>
+            <Text style={s.subtagline}>
+              Multiple frontier AI models reason independently. Consense compares their
+              reasoning and gives you one clear recommendation.
+            </Text>
+          </>
         )}
 
         {(state.status === "idle" || busy) && (
@@ -141,7 +163,10 @@ export default function MainApp({
                   <TouchableOpacity
                     key={m.id}
                     disabled={busy}
-                    onPress={() => (locked ? onUpgradePress?.() : setMode(m.id))}
+                    // Always selectable, same as the web dropdown — the
+                    // upgrade prompt comes from the server's tier_locked
+                    // error on submit, not a client-side dead end.
+                    onPress={() => setMode(m.id)}
                     style={[s.modeChip, mode === m.id && s.modeChipActive]}
                   >
                     <Text style={[s.modeText, mode === m.id && s.modeTextActive]}>
@@ -169,7 +194,7 @@ export default function MainApp({
 
         {!busy && state.status !== "idle" && (
           <View style={s.qEcho}>
-            <Text style={s.qLabel}>QUESTION · {mode}</Text>
+            <Text style={s.qLabel}>QUESTION · {MODE_LABEL[mode].toUpperCase()}</Text>
             <Text style={s.qText}>{question}</Text>
             <TouchableOpacity
               onPress={() => {
@@ -193,7 +218,9 @@ export default function MainApp({
             )}
           </View>
         )}
-        {showResult && state.verdict && <VerdictView verdict={state.verdict} state={state} />}
+        {showResult && state.verdict && (
+          <VerdictView verdict={state.verdict} state={state} getToken={getToken} />
+        )}
 
         {state.status === "idle" && (
           <View style={s.legalRow}>
@@ -236,13 +263,35 @@ function Panel({ state }: { state: ReturnType<typeof useConsense>["state"] }) {
 function VerdictView({
   verdict,
   state,
+  getToken,
 }: {
   verdict: Verdict;
   state: ReturnType<typeof useConsense>["state"];
+  getToken?: () => Promise<string | null>;
 }) {
+  const [sharing, setSharing] = useState(false);
   const answers: PanelAnswer[] = state.order
     .map((id) => state.answers[id])
     .filter((a): a is PanelAnswer => Boolean(a));
+
+  const share = async () => {
+    if (!state.runId) return;
+    setSharing(true);
+    try {
+      const token = await getToken?.();
+      const res = await fetch(`${API_BASE_URL}/api/runs/${state.runId}/share`, {
+        method: "POST",
+        headers: token ? { authorization: `Bearer ${token}` } : {},
+      });
+      const data = await res.json();
+      await Share.share({ message: `https://www.consense.pro${data.url}` });
+    } catch {
+      /* the share sheet itself reports cancellation; a network failure just
+         means nothing opens, no need for a dedicated error state here */
+    } finally {
+      setSharing(false);
+    }
+  };
 
   return (
     <View>
@@ -327,6 +376,12 @@ function VerdictView({
           </View>
         ))}
       </View>
+
+      {state.runId && (
+        <TouchableOpacity style={s.shareBtn} onPress={share} disabled={sharing}>
+          <Text style={s.shareBtnText}>{sharing ? "Sharing…" : "Share verdict"}</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
@@ -343,8 +398,8 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  logoText: { color: "#fff", fontWeight: "800", fontSize: 15 },
-  brand: { color: "#e7e9ee", fontSize: 17, fontWeight: "700" },
+  logoText: { color: "#fff", fontFamily: FONT.black, fontSize: 15 },
+  brand: { color: "#e7e9ee", fontSize: 17, fontFamily: FONT.bold },
   creditsPill: {
     marginLeft: "auto",
     color: "#c7bfff",
@@ -355,7 +410,8 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
-  tagline: { color: "#e7e9ee", fontSize: 26, fontWeight: "700", marginBottom: 18, lineHeight: 32 },
+  tagline: { color: "#e7e9ee", fontSize: 26, fontFamily: FONT.bold, marginBottom: 8, lineHeight: 32 },
+  subtagline: { color: "#94a3b8", fontSize: 14, lineHeight: 20, marginBottom: 18 },
   card: {
     backgroundColor: "rgba(18,21,29,0.7)",
     borderWidth: 1,
@@ -383,22 +439,22 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   btnDisabled: { opacity: 0.4 },
-  btnText: { color: "#fff", fontWeight: "600", fontSize: 15 },
+  btnText: { color: "#fff", fontFamily: FONT.bold, fontSize: 15 },
   qEcho: { marginBottom: 12 },
-  qLabel: { color: "#475569", fontSize: 11, fontWeight: "600", letterSpacing: 1 },
-  qText: { color: "#e2e8f0", fontSize: 18, fontWeight: "600", marginTop: 4, marginBottom: 6 },
+  qLabel: { color: "#475569", fontSize: 11, fontFamily: FONT.bold, letterSpacing: 1 },
+  qText: { color: "#e2e8f0", fontSize: 18, fontFamily: FONT.bold, marginTop: 4, marginBottom: 6 },
   link: { color: "#8b7dff", fontSize: 13 },
-  sectionLabel: { color: "#94a3b8", fontSize: 13, fontWeight: "700", marginBottom: 10 },
+  sectionLabel: { color: "#94a3b8", fontSize: 13, fontFamily: FONT.bold, marginBottom: 10 },
   panelRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 5 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  modelName: { fontSize: 14, fontWeight: "600" },
+  modelName: { fontSize: 14, fontFamily: FONT.bold },
   panelState: { color: "#64748b", fontSize: 12, marginLeft: "auto" },
   synth: { marginTop: 12, fontSize: 13, borderTopWidth: 1, borderTopColor: "#1e222c", paddingTop: 12 },
-  recLabel: { color: "#8b7dff", fontSize: 11, fontWeight: "700", letterSpacing: 2, marginBottom: 8 },
-  rec: { color: "#f8fafc", fontSize: 19, fontWeight: "600", lineHeight: 26 },
+  recLabel: { color: "#8b7dff", fontSize: 11, fontFamily: FONT.bold, letterSpacing: 2, marginBottom: 8 },
+  rec: { color: "#f8fafc", fontSize: 19, fontFamily: FONT.bold, lineHeight: 26 },
   meterHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginTop: 18 },
-  meterLabel: { color: "#64748b", fontSize: 11, fontWeight: "600", letterSpacing: 1 },
-  meterValue: { color: "#e7e9ee", fontSize: 24, fontWeight: "700" },
+  meterLabel: { color: "#64748b", fontSize: 11, fontFamily: FONT.bold, letterSpacing: 1 },
+  meterValue: { color: "#e7e9ee", fontSize: 24, fontFamily: FONT.bold },
   meterTrack: { height: 10, backgroundColor: "rgba(0,0,0,0.4)", borderRadius: 999, marginTop: 6, overflow: "hidden" },
   meterFill: { height: 10, backgroundColor: "#34d399", borderRadius: 999 },
   aligned: { color: "#94a3b8", fontSize: 12, marginTop: 10 },
@@ -411,4 +467,14 @@ const s = StyleSheet.create({
   legalRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 28 },
   legalLink: { color: "#475569", fontSize: 12 },
   legalDot: { color: "#334155", fontSize: 12 },
+  shareBtn: {
+    borderWidth: 1,
+    borderColor: "#1e222c",
+    backgroundColor: "rgba(18,21,29,0.7)",
+    borderRadius: 12,
+    paddingVertical: 13,
+    alignItems: "center",
+    marginTop: 4,
+  },
+  shareBtnText: { color: "#c7bfff", fontFamily: FONT.bold, fontSize: 14 },
 });
