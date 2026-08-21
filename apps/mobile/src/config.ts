@@ -4,10 +4,20 @@ import { Platform } from "react-native";
  * Base URL of the Consense backend (the Next.js app's /api). On a simulator
  * localhost reaches your dev machine; on a physical device set
  * EXPO_PUBLIC_API_URL to your machine's LAN IP (e.g. http://192.168.1.20:3000).
+ *
+ * A release build (__DEV__ === false — EAS production/preview, or anything
+ * installed from TestFlight/the App Store) falls back to the real backend
+ * instead of localhost. Without this, a build shipped without
+ * EXPO_PUBLIC_API_URL set at build time would silently point every real
+ * user's app at their own device's localhost and fail every request.
  */
 export const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ??
-  (Platform.OS === "android" ? "http://10.0.2.2:3000" : "http://localhost:3000");
+  (__DEV__
+    ? Platform.OS === "android"
+      ? "http://10.0.2.2:3000"
+      : "http://localhost:3000"
+    : "https://www.consense.pro");
 
 /**
  * Clerk publishable key. Must be the SAME Clerk instance as the web backend's
