@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SignIn } from "@clerk/nextjs";
 import { clerkConfigured } from "@/lib/auth";
+import { clerkAppearance } from "@/lib/clerkAppearance";
 
 export const metadata: Metadata = {
   title: "Sign in — Consense",
@@ -13,16 +15,13 @@ export default function SignInPage() {
   // and <SignIn/> throws without one — bounce home rather than crash.
   if (!clerkConfigured()) redirect("/");
   return (
-    <div className="flex justify-center pt-16">
-      <SignIn
-        appearance={{
-          elements: {
-            card: "bg-ink-soft border border-ink-line shadow-card",
-            headerTitle: "text-slate-100",
-            headerSubtitle: "text-slate-400",
-          },
-        }}
-      />
+    <div className="flex flex-col items-center pb-16 pt-[8vh]">
+      <Link href="/" className="mb-8 text-[15px] font-semibold tracking-tight text-slate-200">
+        Consense
+      </Link>
+      <div className="w-full max-w-[400px]">
+        <SignIn appearance={clerkAppearance} />
+      </div>
     </div>
   );
 }

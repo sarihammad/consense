@@ -51,10 +51,7 @@ export function Header() {
 
   return (
     <header className="flex items-center justify-between py-5">
-      <Link href="/" className="group flex items-center gap-2.5">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand-soft to-brand-deep text-sm font-bold text-white shadow-glow">
-          C
-        </span>
+      <Link href="/" className="group flex items-center">
         <span className="text-[15px] font-semibold tracking-tight">Consense</span>
       </Link>
 

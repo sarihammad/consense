@@ -8,6 +8,7 @@ import "@fontsource/lato/700.css";
 import "@fontsource/lato/900.css";
 import { Header } from "@/components/Header";
 import { clerkConfigured } from "@/lib/auth";
+import { clerkAppearance } from "@/lib/clerkAppearance";
 import { appUrl } from "@/lib/url";
 
 export const metadata: Metadata = {
@@ -34,14 +35,9 @@ function Shell({ children }: { children: React.ReactNode }) {
           <footer className="mt-16 border-t border-ink-line py-10 text-sm">
             <div className="grid gap-8 sm:grid-cols-3">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-brand-soft to-brand-deep text-xs font-bold text-white">
-                    C
-                  </span>
-                  <span className="text-sm font-semibold tracking-tight text-slate-300">
-                    Consense
-                  </span>
-                </div>
+                <span className="text-sm font-semibold tracking-tight text-slate-300">
+                  Consense
+                </span>
                 <p className="mt-2 max-w-[22ch] text-xs leading-relaxed text-slate-600">
                   One question, every top model, one auditable verdict.
                 </p>
@@ -109,9 +105,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   if (clerkConfigured()) {
     return (
-      <ClerkProvider
-        appearance={{ variables: { colorPrimary: "#6d5efc", colorBackground: "#0f1219" } }}
-      >
+      <ClerkProvider appearance={clerkAppearance}>
         <Shell>{children}</Shell>
       </ClerkProvider>
     );

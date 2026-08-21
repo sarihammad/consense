@@ -21,7 +21,7 @@
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#4c3fd8"
+        "backgroundColor": "#000000"
       }
     },
     "splash": {
