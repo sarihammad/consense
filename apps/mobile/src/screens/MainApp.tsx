@@ -43,49 +43,36 @@ const DOT: Record<PanelState, string> = {
 export interface MainAppProps {
   getToken?: () => Promise<string | null>;
   onUpgradePress?: () => void;
-  onSignOutPress?: () => void;
-  onHistoryPress?: () => void;
+  /** Whether the tagline/subhead shows — hidden once signed in, ChatGPT-style:
+   *  a returning, authenticated user doesn't need the pitch every time. */
+  signedIn?: boolean;
+  tier: Tier;
+  tierLabel: string | null;
+  credits: number | null;
+  monthlyCredits: number | null;
+  /** Credits change server-side once a run settles — the parent owns the
+   *  fetch (see useMe) since Account needs the same data. */
+  onRunSettled?: () => void;
 }
 
 export default function MainApp({
   getToken,
   onUpgradePress,
-  onSignOutPress,
-  onHistoryPress,
+  signedIn,
+  tier,
+  tierLabel,
+  credits,
+  monthlyCredits,
+  onRunSettled,
 }: MainAppProps) {
   const { state, ask, reset } = useConsense(getToken);
   const [question, setQuestion] = useState("");
   const [mode, setMode] = useState<Mode>("consensus");
-  const [tier, setTier] = useState<Tier>("free");
-  const [tierLabel, setTierLabel] = useState<string | null>(null);
-  const [credits, setCredits] = useState<number | null>(null);
-  const [monthlyCredits, setMonthlyCredits] = useState<number | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
-  const refreshMe = async () => {
-    try {
-      const token = await getToken?.();
-      const res = await fetch(`${API_BASE_URL}/api/me`, {
-        headers: token ? { authorization: `Bearer ${token}` } : {},
-      });
-      const data = await res.json();
-      setTier(data.tier ?? "free");
-      setTierLabel(data.label ?? null);
-      setCredits(data.creditsRemaining ?? null);
-      setMonthlyCredits(data.monthlyCredits ?? null);
-    } catch {
-      /* ignore — mode gating just stays permissive at "free" */
-    }
-  };
-
   useEffect(() => {
-    refreshMe();
-  }, []);
-
-  // Credits change server-side once a run settles — refetch right after.
-  useEffect(() => {
-    if (state.status === "complete" || state.status === "error") refreshMe();
-  }, [state.status]);
+    if (state.status === "complete" || state.status === "error") onRunSettled?.();
+  }, [state.status, onRunSettled]);
 
   const busy = state.status === "running" || state.status === "synthesizing";
   const showResult = state.status === "complete" && state.verdict;
@@ -106,31 +93,8 @@ export default function MainApp({
             <Text style={s.logoText}>C</Text>
           </View>
           <Text style={s.brand}>Consense</Text>
-          {onHistoryPress && (
-            <TouchableOpacity
-              onPress={onHistoryPress}
-              style={{ marginLeft: "auto", marginRight: 12 }}
-              accessibilityLabel="View question history"
-            >
-              <Text style={s.link}>History</Text>
-            </TouchableOpacity>
-          )}
-          {onUpgradePress && tier === "free" && (
-            <TouchableOpacity
-              onPress={onUpgradePress}
-              style={[s.upgradeBtn, onHistoryPress && { marginLeft: 0 }]}
-              accessibilityLabel="Upgrade to Pro"
-            >
-              <Text style={s.upgradeBtnText}>Upgrade</Text>
-            </TouchableOpacity>
-          )}
           {credits !== null && (
-            <Text
-              style={[
-                s.creditsPill,
-                (onHistoryPress || (onUpgradePress && tier === "free")) && { marginLeft: 0 },
-              ]}
-            >
+            <Text style={s.creditsPill}>
               {tierLabel ? `${tierLabel} · ` : ""}
               {credits >= 100000
                 ? "∞ left"
@@ -139,14 +103,9 @@ export default function MainApp({
                   : `${credits} left`}
             </Text>
           )}
-          {onSignOutPress && (
-            <TouchableOpacity onPress={onSignOutPress} style={{ marginLeft: 8 }}>
-              <Text style={s.link}>Sign out</Text>
-            </TouchableOpacity>
-          )}
         </View>
 
-        {state.status === "idle" && (
+        {state.status === "idle" && !signedIn && (
           <>
             <Text style={s.tagline}>
               Big decisions deserve{" "}
@@ -236,7 +195,7 @@ export default function MainApp({
           <VerdictView verdict={state.verdict} state={state} getToken={getToken} />
         )}
 
-        {state.status === "idle" && (
+        {state.status === "idle" && !signedIn && (
           <View style={s.legalRow}>
             <TouchableOpacity onPress={() => Linking.openURL("https://www.consense.pro/terms")}>
               <Text style={s.legalLink}>Terms</Text>
@@ -424,16 +383,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
-  upgradeBtn: {
-    marginLeft: "auto",
-    backgroundColor: "rgba(109,94,252,0.15)",
-    borderWidth: 1,
-    borderColor: "rgba(109,94,252,0.4)",
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-  },
-  upgradeBtnText: { color: "#c7bfff", fontFamily: FONT.bold, fontSize: 12 },
   tagline: { color: "#e7e9ee", fontSize: 26, fontFamily: FONT.bold, marginBottom: 8, lineHeight: 32 },
   subtagline: { color: "#94a3b8", fontSize: 14, lineHeight: 20, marginBottom: 18 },
   card: {

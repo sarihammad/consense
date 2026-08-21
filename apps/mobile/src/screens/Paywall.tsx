@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { PurchasesOffering, PurchasesPackage } from "react-native-purchases";
 import { TIERS } from "@consense/core";
 import { getOffering, purchasePackage } from "../revenuecat";
@@ -101,6 +101,22 @@ export default function Paywall({
       )}
 
       {error && <Text style={s.error}>{error}</Text>}
+
+      {/* Apple guideline 3.1.2: an auto-renewable subscription screen must
+          state the terms and link both the EULA (Terms) and Privacy Policy. */}
+      <Text style={s.renewalNotice}>
+        Subscriptions auto-renew monthly until cancelled. Manage or cancel anytime in your Apple
+        ID / Google account subscription settings.
+      </Text>
+      <View style={s.legalRow}>
+        <TouchableOpacity onPress={() => Linking.openURL("https://www.consense.pro/terms")}>
+          <Text style={s.legalLink}>Terms of Use</Text>
+        </TouchableOpacity>
+        <Text style={s.legalDot}>·</Text>
+        <TouchableOpacity onPress={() => Linking.openURL("https://www.consense.pro/privacy")}>
+          <Text style={s.legalLink}>Privacy Policy</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -127,4 +143,14 @@ const s = StyleSheet.create({
   btnText: { color: "#fff", fontFamily: FONT.bold, fontSize: 14 },
   notice: { color: "#94a3b8", fontSize: 13, lineHeight: 19 },
   error: { color: "#fca5a5", fontSize: 13, textAlign: "center", marginTop: 12 },
+  renewalNotice: {
+    color: "#475569",
+    fontSize: 11,
+    textAlign: "center",
+    lineHeight: 16,
+    marginTop: 20,
+  },
+  legalRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 10 },
+  legalLink: { color: "#64748b", fontSize: 12, textDecorationLine: "underline" },
+  legalDot: { color: "#334155", fontSize: 12 },
 });

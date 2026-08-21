@@ -1,5 +1,5 @@
 import { TIERS, type Tier } from "@consense/core";
-import { clerkConfigured, ensureUser, getUserId } from "@/lib/session";
+import { clerkConfigured, ensureUser, getUserId, isSignedIn } from "@/lib/session";
 import { billingConfigured } from "@/lib/billing";
 
 export const runtime = "nodejs";
@@ -22,6 +22,7 @@ export async function GET(): Promise<Response> {
     providerMode: providerMode(),
     billing: billingConfigured(),
     auth: clerkConfigured() ? "clerk" : "anonymous",
+    signedIn: await isSignedIn(),
   };
   if (!userId) {
     return Response.json({ tier: "free", creditsRemaining: TIERS.free.monthlyCredits, ...base });

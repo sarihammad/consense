@@ -35,22 +35,23 @@ export default function Home() {
   const [question, setQuestion] = useState("");
   const [mode, setMode] = useState<Mode>("consensus");
   const [tier, setTier] = useState<Tier>("free");
+  const [signedIn, setSignedIn] = useState(false);
   const [panel, setPanel] = useState<ModelId[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     track("session_started");
-    fetch("/api/me")
-      .then((r) => r.json())
-      .then((d) => setTier(d.tier))
-      .catch(() => {});
-    const onRefresh = () =>
+    const loadMe = () =>
       fetch("/api/me")
         .then((r) => r.json())
-        .then((d) => setTier(d.tier))
+        .then((d) => {
+          setTier(d.tier);
+          setSignedIn(Boolean(d.signedIn));
+        })
         .catch(() => {});
-    window.addEventListener("consense:refresh", onRefresh);
-    return () => window.removeEventListener("consense:refresh", onRefresh);
+    loadMe();
+    window.addEventListener("consense:refresh", loadMe);
+    return () => window.removeEventListener("consense:refresh", loadMe);
   }, []);
 
   const busy = state.status === "running" || state.status === "synthesizing";
@@ -82,7 +83,7 @@ export default function Home() {
 
   return (
     <div className="pt-6">
-      {idle && (
+      {idle && !signedIn && (
         <div className="mb-8 animate-fade-up text-center">
           <h1 className="text-4xl font-semibold tracking-tight sm:text-[2.75rem]">
             Big decisions deserve
@@ -96,6 +97,16 @@ export default function Home() {
             and gives you one clear recommendation — including where they agree, disagree, and
             what could change the answer.
           </p>
+        </div>
+      )}
+
+      {/* Signed-in idle state stays deliberately minimal, ChatGPT-style — the
+          full pitch below is for visitors who still need convincing. */}
+      {idle && signedIn && (
+        <div className="mb-8 animate-fade-up pt-[12vh] text-center">
+          <h1 className="text-2xl font-medium tracking-tight text-slate-200">
+            What are you deciding?
+          </h1>
         </div>
       )}
 
@@ -135,7 +146,7 @@ export default function Home() {
         </div>
       )}
 
-      {idle && (
+      {idle && !signedIn && (
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {EXAMPLES.map((ex) => (
             <button
@@ -152,7 +163,7 @@ export default function Home() {
         </div>
       )}
 
-      {idle && (
+      {idle && !signedIn && (
         <>
           <ModelStrip />
           <VerdictShowcase />

@@ -10,6 +10,7 @@ interface Me {
   creditsRemaining: number;
   monthlyCredits?: number;
   auth: "clerk" | "anonymous";
+  signedIn: boolean;
 }
 
 /** Top bar: wordmark, credits pill, tier + nav. */
@@ -58,18 +59,24 @@ export function Header() {
       </Link>
 
       <nav className="flex items-center gap-2.5 text-sm">
-        <Link
-          href="/#how-it-works"
-          className="hidden text-slate-400 transition-colors hover:text-slate-200 sm:inline-block"
-        >
-          How it works
-        </Link>
-        <Link
-          href="/#examples"
-          className="hidden text-slate-400 transition-colors hover:text-slate-200 sm:inline-block"
-        >
-          Examples
-        </Link>
+        {/* Anchors into homepage marketing sections that only render for
+            signed-out visitors — pointless once someone's actually signed in. */}
+        {!me?.signedIn && (
+          <>
+            <Link
+              href="/#how-it-works"
+              className="hidden text-slate-400 transition-colors hover:text-slate-200 sm:inline-block"
+            >
+              How it works
+            </Link>
+            <Link
+              href="/#examples"
+              className="hidden text-slate-400 transition-colors hover:text-slate-200 sm:inline-block"
+            >
+              Examples
+            </Link>
+          </>
+        )}
         <Link href="/history" className="text-slate-400 transition-colors hover:text-slate-200">
           History
         </Link>

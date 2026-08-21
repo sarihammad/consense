@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { ClerkProvider, SignedIn, SignedOut } from "@clerk/clerk-expo";
 import {
   Lato_400Regular,
@@ -15,6 +15,8 @@ import { tokenCache } from "./src/tokenCache";
 import { CLERK_PUBLISHABLE_KEY } from "./src/config";
 import { FONT } from "./src/theme";
 import { ErrorBoundary } from "./src/ErrorBoundary";
+import { BottomTabBar, type TabId } from "./src/components/BottomTabBar";
+import { useMe } from "./src/useMe";
 
 // Web's brand typeface is Lato (globals.css); this makes it the default for
 // every <Text>/<TextInput> in the app without touching every style object —
@@ -26,14 +28,25 @@ TextInput.defaultProps = { ...TextInput.defaultProps, style: [{ fontFamily: FONT
 
 /** The no-Clerk-configured path — anonymous session, no auth-gated features. */
 function AnonymousApp() {
-  const [showHistory, setShowHistory] = useState(false);
+  const [tab, setTab] = useState<TabId>("ask");
+  const { tier, tierLabel, credits, monthlyCredits, refresh } = useMe();
   return (
-    <>
-      <MainApp onHistoryPress={() => setShowHistory(true)} />
-      <Modal visible={showHistory} animationType="slide" onRequestClose={() => setShowHistory(false)}>
-        <HistoryScreen onClose={() => setShowHistory(false)} />
-      </Modal>
-    </>
+    <View style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
+        {tab === "ask" ? (
+          <MainApp
+            tier={tier}
+            tierLabel={tierLabel}
+            credits={credits}
+            monthlyCredits={monthlyCredits}
+            onRunSettled={refresh}
+          />
+        ) : (
+          <HistoryScreen />
+        )}
+      </View>
+      <BottomTabBar active={tab} onChange={setTab} showAccount={false} />
+    </View>
   );
 }
 

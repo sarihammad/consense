@@ -28,6 +28,15 @@ export async function getUserId(): Promise<string | null> {
   return store.get(COOKIE)?.value ?? null;
 }
 
+/** Distinct from getUserId(): true only for a real Clerk session, never the
+ *  anonymous cookie fallback. Drives UI that should differ once someone has
+ *  actually signed in, e.g. hiding marketing content on the homepage. */
+export async function isSignedIn(): Promise<boolean> {
+  if (!clerkConfigured()) return false;
+  const { userId } = await clerkAuth();
+  return Boolean(userId);
+}
+
 function startOfNextMonth(now = Date.now()): number {
   const d = new Date(now);
   // First instant of the next UTC month.

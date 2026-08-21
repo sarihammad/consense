@@ -24,7 +24,9 @@ export default function HistoryScreen({
   onClose,
 }: {
   getToken?: () => Promise<string | null>;
-  onClose: () => void;
+  /** Only passed when shown as a modal (legacy path); the tab-bar usage has
+   *  nothing to "close" back to, so the close button just doesn't render. */
+  onClose?: () => void;
 }) {
   const [runs, setRuns] = useState<Run[] | null>(null);
   const [selected, setSelected] = useState<Run | null>(null);
@@ -53,9 +55,11 @@ export default function HistoryScreen({
     <View style={s.root}>
       <View style={s.header}>
         <Text style={s.title}>{selected ? "Verdict" : "History"}</Text>
-        <TouchableOpacity onPress={() => (selected ? setSelected(null) : onClose())}>
-          <Text style={s.closeText}>{selected ? "‹ Back" : "✕ Close"}</Text>
-        </TouchableOpacity>
+        {(selected || onClose) && (
+          <TouchableOpacity onPress={() => (selected ? setSelected(null) : onClose?.())}>
+            <Text style={s.closeText}>{selected ? "‹ Back" : "✕ Close"}</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {selected ? (
