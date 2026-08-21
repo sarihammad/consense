@@ -14,6 +14,11 @@ coverage/
 .env*
 *.p8
 
+# Generated marketing assets (App Store screenshots) — not build inputs,
+# regenerable via gen-screenshots.js, not worth versioning. The generator
+# script itself and its package.json stay tracked.
+apps/mobile/store-assets/screenshots/
+
 # Local AI-agent tooling (Claude Code / Windsurf skills, plugin state) —
 # machine-specific, not part of the app.
 .agents/

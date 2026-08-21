@@ -1,0 +1,5 @@
+{
+  "name": "consense-store-assets",
+  "private": true,
+  "description": "Not part of the pnpm workspace on purpose — isolates this directory so `npm install puppeteer` here doesn't walk up into apps/mobile's workspace:* dependencies, which plain npm can't resolve."
+}
