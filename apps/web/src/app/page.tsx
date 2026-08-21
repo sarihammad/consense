@@ -13,6 +13,7 @@ import {
   FAQSection,
   FinalCTA,
   HowItWorks,
+  MobileAppsTeaser,
   ModelStrip,
   ModesExplainer,
   PricingPreview,
@@ -174,6 +175,7 @@ export default function Home() {
           <TrustSection />
           <SharingSection />
           <PricingPreview />
+          <MobileAppsTeaser />
           <FAQSection />
           <FinalCTA onAsk={() => populate(question)} />
         </>

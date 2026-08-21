@@ -6,6 +6,7 @@ import "@fontsource/lato/300.css";
 import "@fontsource/lato/400.css";
 import "@fontsource/lato/700.css";
 import "@fontsource/lato/900.css";
+import { ComingSoonChips } from "@/components/ComingSoonChips";
 import { Header } from "@/components/Header";
 import { clerkConfigured } from "@/lib/auth";
 import { clerkAppearance } from "@/lib/clerkAppearance";
@@ -85,6 +86,14 @@ function Shell({ children }: { children: React.ReactNode }) {
                     </Link>
                   </li>
                 </ul>
+              </div>
+            </div>
+            <div className="mt-10 border-t border-ink-line pt-8 text-center">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
+                Consense, natively
+              </div>
+              <div className="mt-3">
+                <ComingSoonChips />
               </div>
             </div>
             <p className="mt-8 text-center text-[11px] text-slate-700">

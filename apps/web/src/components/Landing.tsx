@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MODELS, TIERS, type Mode } from "@consense/core";
+import { ComingSoonChips } from "./ComingSoonChips";
 import { ConfidenceMeter } from "./ConfidenceMeter";
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -420,6 +421,19 @@ export function PricingPreview() {
         <Link href="/pricing" className="text-[13px] text-brand-soft hover:underline">
           See full pricing →
         </Link>
+      </div>
+    </Section>
+  );
+}
+
+export function MobileAppsTeaser() {
+  return (
+    <Section eyebrow="On the way" title="Consense for iPhone and Android">
+      <p className="mx-auto max-w-md text-center text-[14px] leading-relaxed text-slate-400">
+        The same 4-model panel, verdicts, and history — natively. Currently in development.
+      </p>
+      <div className="mt-5">
+        <ComingSoonChips />
       </div>
     </Section>
   );
