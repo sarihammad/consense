@@ -52,9 +52,12 @@ export const MODELS: ModelDescriptor[] = [
     color: "#7c6cf6",
   },
   {
-    id: "gpt-5.1-mini",
+    // No general-purpose "5.1 mini" exists — OpenAI only shipped a
+    // Codex-specific mini for that generation, wrong fit for decision
+    // prompts. gpt-5-mini is the real lighter model, confirmed live below.
+    id: "gpt-5-mini",
     provider: "openai",
-    label: "GPT-5.1 mini",
+    label: "GPT-5 mini",
     short: "GPT",
     costWeight: 0.2,
     tier: "lite",
