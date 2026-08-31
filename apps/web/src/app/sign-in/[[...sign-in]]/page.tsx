@@ -6,7 +6,7 @@ import { clerkConfigured } from "@/lib/auth";
 import { clerkAppearance } from "@/lib/clerkAppearance";
 
 export const metadata: Metadata = {
-  title: "Sign in — Consense",
+  title: "Sign in · Consense",
   robots: { index: false },
 };
 

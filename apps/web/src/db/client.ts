@@ -18,7 +18,7 @@ function create() {
   const url = process.env.DATABASE_URL;
   if (!url) {
     throw new Error(
-      "DATABASE_URL is not set. Point it at a Postgres database (e.g. a free Neon project) — see .env.example."
+      "DATABASE_URL is not set. Point it at a Postgres database (e.g. a free Neon project); see .env.example."
     );
   }
   const sql = neon(url);

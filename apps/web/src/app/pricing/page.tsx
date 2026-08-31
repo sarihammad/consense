@@ -19,7 +19,7 @@ export default function PricingPage() {
   useEffect(() => {
     refresh();
     if (new URLSearchParams(location.search).get("upgraded")) {
-      setNote("You're upgraded — enjoy every mode. 🎉");
+      setNote("You're upgraded! Enjoy every mode. 🎉");
     }
   }, []);
 
@@ -47,7 +47,7 @@ export default function PricingPage() {
         });
         await refresh();
         window.dispatchEvent(new Event("consense:refresh"));
-        setNote(`Upgraded to ${TIERS[plan].label} (dev mode — no Stripe key set).`);
+        setNote(`Upgraded to ${TIERS[plan].label} (dev mode: no Stripe key set).`);
       }
     } finally {
       setBusy(null);
@@ -163,7 +163,7 @@ export default function PricingPage() {
       </p>
       <p className="mt-1 text-center text-xs text-slate-600">
         Subscribed from the iOS or Android app instead? That's billed through the App
-        Store / Play Store — manage it from your device's subscription settings, not
+        Store / Play Store; manage it from your device's subscription settings, not
         here. Both grant the same tier on whichever platform you're using.
       </p>
     </div>

@@ -14,13 +14,13 @@ import { appUrl } from "@/lib/url";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
-  title: "Consense — Big decisions deserve more than one opinion",
+  title: "Consense · Big decisions deserve more than one opinion",
   description:
-    "Consense fans your question out to the best AI models, then synthesizes one trustworthy verdict — with a confidence score, where they agreed, and where they didn't.",
+    "Consense fans your question out to the best AI models, then synthesizes one trustworthy verdict, with a confidence score, where they agreed, and where they didn't.",
   openGraph: {
-    title: "Consense — Big decisions deserve more than one opinion",
+    title: "Consense · Big decisions deserve more than one opinion",
     description:
-      "One question, every top model, one trustworthy verdict — with a calibrated confidence score.",
+      "One question, every top model, one trustworthy verdict, with a calibrated confidence score.",
     type: "website",
   },
   twitter: { card: "summary_large_image" },

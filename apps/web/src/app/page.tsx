@@ -94,9 +94,9 @@ export default function Home() {
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-slate-400">
-            Multiple frontier AI models reason independently. Consense compares their reasoning
-            and gives you one clear recommendation — including where they agree, disagree, and
-            what could change the answer.
+            Multiple LLMs reason independently. Consense compares their reasoning and gives you
+            one clear recommendation, showing where they agree, disagree, and what could change
+            the answer.
           </p>
         </div>
       )}

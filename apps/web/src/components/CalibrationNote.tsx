@@ -43,7 +43,7 @@ export function CalibrationNote() {
         Share of past verdicts users reported as positive, grouped by the confidence we
         showed. New confidence scores are tuned toward these reported outcomes. (A
         positive outcome is the user&apos;s judgment, not proof the call was objectively
-        right — see how we define confidence above.)
+        right; see how we define confidence above.)
       </p>
       <div className="space-y-2">
         {active.map((b) => (

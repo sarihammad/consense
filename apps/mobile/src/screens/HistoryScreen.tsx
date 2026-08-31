@@ -67,7 +67,7 @@ export default function HistoryScreen({
       ) : runs === null ? (
         <ActivityIndicator color="#8b7dff" style={{ marginTop: 40 }} />
       ) : runs.length === 0 ? (
-        <Text style={s.empty}>No questions yet — ask your first one.</Text>
+        <Text style={s.empty}>No questions yet. Ask your first one.</Text>
       ) : (
         <FlatList
           data={runs}

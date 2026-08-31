@@ -7,7 +7,7 @@ function descriptor(v: number): string {
   if (v >= 70) return "Solid";
   if (v >= 50) return "Moderate";
   if (v >= 35) return "Tentative";
-  return "Low — treat as a coin-flip";
+  return "Low: treat as a coin-flip";
 }
 
 /** The confidence bar. Color shifts from amber (uncertain) to emerald (sure). */
@@ -33,7 +33,7 @@ export function ConfidenceMeter({ value }: { value: number }) {
       </div>
       {explain && (
         <p className="mb-2 text-[11px] leading-relaxed text-slate-500">
-          How strongly the panel&apos;s reasoning supports this recommendation — not a
+          How strongly the panel&apos;s reasoning supports this recommendation, not a
           probability that it&apos;s objectively correct. It blends how much the models
           agreed, how consistent and well-supported their reasoning was, and how
           verifiable the question is, discounted for known overconfidence, then checked

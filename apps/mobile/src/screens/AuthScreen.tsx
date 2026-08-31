@@ -51,7 +51,7 @@ export default function AuthScreen() {
       if (!signInLoaded) return;
       const result = await signIn.create({ identifier: email, password });
       if (result.status === "complete") await setActiveSignIn({ session: result.createdSessionId });
-      else setError("Additional verification required — check your email.");
+      else setError("Additional verification required: check your email.");
     });
 
   const doSignUp = () =>
@@ -67,7 +67,7 @@ export default function AuthScreen() {
       if (!signUpLoaded) return;
       const result = await signUp.attemptEmailAddressVerification({ code });
       if (result.status === "complete") await setActiveSignUp({ session: result.createdSessionId });
-      else setError("Invalid code — try again.");
+      else setError("Invalid code. Try again.");
     });
 
   const doOAuth = (flow: typeof startGoogleFlow) =>

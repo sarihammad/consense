@@ -141,10 +141,10 @@ const s1 = shell(`
     <div class="scroll">
       <div class="header">
         <div class="brand">Consense</div>
-        <div class="creditsPill">10 free</div>
+        <div class="creditsPill">3 free</div>
       </div>
       <div class="tagline">Big decisions deserve <b>more than one opinion.</b></div>
-      <div class="subtagline">Multiple frontier AI models reason independently. Consense compares their reasoning and gives you one clear recommendation.</div>
+      <div class="subtagline">Multiple LLMs reason independently. Consense compares their reasoning and gives you one clear recommendation.</div>
       <div class="card">
         <div style="color:#e7e9ee; font-size:17px; line-height:24px; margin-bottom:14px;">${QUESTION}</div>
         <div class="modeRow">
@@ -163,7 +163,7 @@ const s2 = shell(`
     <div class="scroll">
       <div class="header">
         <div class="brand">Consense</div>
-        <div class="creditsPill">9 left</div>
+        <div class="creditsPill">2 left</div>
       </div>
       ${questionEcho("CONSENSUS")}
       <div class="card">
@@ -184,7 +184,7 @@ function verdictCard({ confidence, aligned, majority }) {
   return `
     <div class="card">
       <div class="recLabel">RECOMMENDATION</div>
-      <div class="rec">Take the startup role — with conditions.</div>
+      <div class="rec">Take the startup role, with conditions.</div>
       <div class="meterHeader">
         <div class="meterLabel">VERDICT CONFIDENCE</div>
         <div class="meterValue">${confidence}%</div>
@@ -199,7 +199,7 @@ const s3 = shell(`
     <div class="scroll">
       <div class="header">
         <div class="brand">Consense</div>
-        <div class="creditsPill">9 left</div>
+        <div class="creditsPill">2 left</div>
       </div>
       ${questionEcho("CONSENSUS")}
       ${verdictCard({ confidence: 82, aligned: 75 })}
@@ -218,7 +218,7 @@ const s4 = shell(`
     <div class="scroll">
       <div class="header">
         <div class="brand">Consense</div>
-        <div class="creditsPill">9 left</div>
+        <div class="creditsPill">2 left</div>
       </div>
       ${questionEcho("CONSENSUS")}
       <div class="card">
@@ -255,7 +255,7 @@ const s5 = shell(`
       ${verdictCard({ confidence: 88, aligned: 88 })}
       <div class="card">
         <div class="sectionLabel" style="color:#fbbf24;">⚠ Where they split</div>
-        <div class="summaryText">After reading each other's reasoning, Claude raised its confidence once GPT and Gemini's career-upside case addressed the runway concern directly — the disagreement narrowed, it didn't disappear.</div>
+        <div class="summaryText">After reading each other's reasoning, Claude raised its confidence once GPT and Gemini's career-upside case addressed the runway concern directly; the disagreement narrowed, it didn't disappear.</div>
       </div>
     </div>
   </div>
@@ -293,17 +293,17 @@ const s6 = shell(`
 
 // ---------- Screen 7: Read every model ----------
 const ANSWERS = [
-  { m: MODEL.gpt, text: "Take it. The upside — equity, scope, and the chance to build something from the ground floor — outweighs the risk if you have at least a year of runway saved." },
+  { m: MODEL.gpt, text: "Take it. The upside (equity, scope, and the chance to build something from the ground floor) outweighs the risk if you have at least a year of runway saved." },
   { m: MODEL.claude, text: "I'd stay, or negotiate a delayed start. Without visibility into burn rate, the downside risk is larger than the upside looks from here." },
-  { m: MODEL.gemini, text: "Take the offer. Career growth compounds early — the experience and network from an early-stage role are hard to replicate later." },
-  { m: MODEL.deepseek, text: "Take it, conditionally — confirm the vesting schedule and at least 12 months of runway before you sign." },
+  { m: MODEL.gemini, text: "Take the offer. Career growth compounds early: the experience and network from an early-stage role are hard to replicate later." },
+  { m: MODEL.deepseek, text: "Take it, conditionally: confirm the vesting schedule and at least 12 months of runway before you sign." },
 ];
 const s7 = shell(`
   <div class="content">
     <div class="scroll">
       <div class="header">
         <div class="brand">Consense</div>
-        <div class="creditsPill">9 left</div>
+        <div class="creditsPill">2 left</div>
       </div>
       ${questionEcho("CONSENSUS")}
       <div class="card">

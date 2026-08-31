@@ -45,7 +45,7 @@ export async function POST(req: Request): Promise<Response> {
   const rate = await checkRateLimit(clientIp(req));
   if (!rate.allowed) {
     return Response.json(
-      { error: "Too many requests — slow down a little.", code: "rate_limited" },
+      { error: "Too many requests, slow down a little.", code: "rate_limited" },
       { status: 429, headers: { "retry-after": String(rate.retryAfterSeconds ?? 60) } }
     );
   }

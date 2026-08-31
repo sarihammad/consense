@@ -3,10 +3,10 @@ export function ComingSoonChips({ className = "" }: { className?: string }) {
   return (
     <div className={`flex flex-wrap items-center justify-center gap-2 ${className}`}>
       <span className="chip cursor-default border-ink-line text-slate-500">
-        iPhone <span className="ml-1 text-slate-600">— coming soon</span>
+        iPhone <span className="ml-1 text-slate-600">(coming soon)</span>
       </span>
       <span className="chip cursor-default border-ink-line text-slate-500">
-        Android <span className="ml-1 text-slate-600">— coming soon</span>
+        Android <span className="ml-1 text-slate-600">(coming soon)</span>
       </span>
     </div>
   );

@@ -56,7 +56,7 @@ export function ModelStrip() {
         ))}
       </div>
       <p className="mx-auto mt-3 max-w-md text-[13px] leading-relaxed text-slate-500">
-        Each model reasons independently — no model sees another&apos;s answer before submitting
+        Each model reasons independently: no model sees another&apos;s answer before submitting
         its own. Consense compares what they came up with after the fact.
       </p>
     </div>
@@ -79,7 +79,7 @@ export function VerdictShowcase() {
       id="demo"
       eyebrow="See the payoff"
       title="One question. One clear verdict."
-      subtitle="This is the actual verdict format — not a mockup of the interface, the interface itself."
+      subtitle="This is the actual verdict format, not a mockup of the interface but the interface itself."
     >
       <div className="card relative overflow-hidden p-6 sm:p-7">
         <div
@@ -93,7 +93,7 @@ export function VerdictShowcase() {
           <span className="chip ml-auto border-ink-line text-slate-400">Should I take the startup offer?</span>
         </div>
         <p className="font-serif text-2xl leading-snug text-slate-50 sm:text-[1.7rem]">
-          Take the startup role — with conditions.
+          Take the startup role, with conditions.
         </p>
 
         <div className="mt-7 grid gap-6 sm:grid-cols-[1.6fr_1fr]">
@@ -368,8 +368,8 @@ export function TrustSection() {
       </div>
       <p className="mx-auto mt-6 max-w-lg text-center text-[13px] leading-relaxed text-slate-400">
         <span className="font-medium text-slate-300">Confidence that explains itself. </span>
-        Consense weighs how strongly the panel&apos;s reasoning supports the verdict — model
-        alignment, consistency, and the type of decision — then checks that against how similar
+        Consense weighs how strongly the panel&apos;s reasoning supports the verdict (model
+        alignment, consistency, and the type of decision), then checks that against how similar
         past verdicts actually turned out. It isn&apos;t a guarantee of correctness; it&apos;s a
         signal for how cautiously to treat the recommendation.
       </p>
@@ -381,7 +381,7 @@ export function SharingSection() {
   return (
     <Section eyebrow="Built to discuss" title="Share the reasoning, not just the answer">
       <p className="mx-auto max-w-lg text-center text-[14px] leading-relaxed text-slate-400">
-        Every verdict can become a link — the recommendation, the disagreement, the risks, all of
+        Every verdict can become a link: the recommendation, the disagreement, the risks, all of
         it. Easier to send a partner, co-founder, or friend than a two-thousand-word chat
         transcript, and easier to actually discuss.
       </p>
@@ -430,7 +430,7 @@ export function MobileAppsTeaser() {
   return (
     <Section eyebrow="On the way" title="Consense for iPhone and Android">
       <p className="mx-auto max-w-md text-center text-[14px] leading-relaxed text-slate-400">
-        The same 4-model panel, verdicts, and history — natively. Currently in development.
+        The same 4-model panel, verdicts, and history, natively. Currently in development.
       </p>
       <div className="mt-5">
         <ComingSoonChips />
@@ -442,23 +442,23 @@ export function MobileAppsTeaser() {
 const FAQS: [string, string][] = [
   [
     "Which AI models does Consense use?",
-    "GPT-5.1, Claude Opus 4.8, Gemini 3 Pro, and DeepSeek V4 Pro today. The panel evolves as better models ship — you're never locked into one vendor's blind spots.",
+    "GPT-5.1, Claude Opus 4.8, Gemini 3 Pro, and DeepSeek V4 Pro today. The panel evolves as better models ship; you're never locked into one vendor's blind spots.",
   ],
   [
     "Why should I trust multiple AIs more than one?",
-    "Because they don't share blind spots. When independent models reasoning from the same information converge, that's a stronger signal than any one of them sounding confident. When they don't converge, you find out before you act on it — not after.",
+    "Because they don't share blind spots. When independent models reasoning from the same information converge, that's a stronger signal than any one of them sounding confident. When they don't converge, you find out before you act on it, not after.",
   ],
   [
     "Can I read each model's original answer?",
-    "Yes. Every verdict includes each model's full response, expandable in place — Consense's summary never replaces the source material.",
+    "Yes. Every verdict includes each model's full response, expandable in place; Consense's summary never replaces the source material.",
   ],
   [
     "What does the confidence score mean?",
-    "How strongly the panel's reasoning supports the recommendation — not a probability that it's objectively correct. It factors in model alignment, consistency, and how verifiable the question is.",
+    "How strongly the panel's reasoning supports the recommendation, not a probability that it's objectively correct. It factors in model alignment, consistency, and how verifiable the question is.",
   ],
   [
     "Do the models influence each other?",
-    "Not in Consensus mode — each model answers independently, with no visibility into what the others said. Debate mode is the exception: it deliberately shows models each other's reasoning so they can challenge it.",
+    "Not in Consensus mode: each model answers independently, with no visibility into what the others said. Debate mode is the exception: it deliberately shows models each other's reasoning so they can challenge it.",
   ],
   [
     "What's the difference between Consensus, Debate, Judge, and Advisory Board?",
@@ -466,11 +466,11 @@ const FAQS: [string, string][] = [
   ],
   [
     "Is Consense appropriate for medical, legal, or financial decisions?",
-    "Consense can help you reason through the trade-offs, but it isn't a substitute for a licensed professional — treat every verdict as a second opinion, not a final one, especially where the stakes are that high.",
+    "Consense can help you reason through the trade-offs, but it isn't a substitute for a licensed professional; treat every verdict as a second opinion, not a final one, especially where the stakes are that high.",
   ],
   [
     "What happens to my questions and data?",
-    "Your question is sent to whichever models are on the panel to generate their answers, and stored so your history and shared links work. We don't sell your data or share it with advertisers — see the full Privacy Policy for exactly what's collected and why.",
+    "Your question is sent to whichever models are on the panel to generate their answers, and stored so your history and shared links work. We don't sell your data or share it with advertisers; see the full Privacy Policy for exactly what's collected and why.",
   ],
 ];
 

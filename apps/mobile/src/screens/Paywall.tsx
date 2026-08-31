@@ -53,7 +53,7 @@ export default function Paywall({
 
       <Text style={s.title}>Unlock every mode</Text>
       <Text style={s.subtitle}>
-        Debate, Judge, and Advisory Board — plus unlimited verdicts and a custom model panel.
+        Debate, Judge, and Advisory Board, plus unlimited verdicts and a custom model panel.
       </Text>
 
       {!revenueCatConfigured() ? (

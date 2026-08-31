@@ -109,7 +109,7 @@ export default function MainApp({
               <Text style={{ color: "#8b7dff" }}>more than one opinion.</Text>
             </Text>
             <Text style={s.subtagline}>
-              Multiple frontier AI models reason independently. Consense compares their
+              Multiple LLMs reason independently. Consense compares their
               reasoning and gives you one clear recommendation.
             </Text>
           </>

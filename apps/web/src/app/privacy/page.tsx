@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Consense",
+  title: "Privacy Policy · Consense",
   description: "What Consense collects, why, and who it's shared with.",
 };
 
@@ -24,36 +24,36 @@ export default function PrivacyPage() {
       <p className="mt-4 max-w-prose text-sm leading-relaxed text-slate-400">
         This describes what Consense (&ldquo;we,&rdquo; &ldquo;us&rdquo;) collects when you use the
         web app or mobile app, why, and who it&apos;s shared with. It&apos;s written to describe
-        exactly what the product does — no boilerplate about data we don&apos;t actually collect.
+        exactly what the product does: no boilerplate about data we don&apos;t actually collect.
       </p>
 
       <Section title="What we collect">
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            <strong className="text-slate-300">Account info</strong> — if you sign in, your email
+            <strong className="text-slate-300">Account info</strong>: if you sign in, your email
             address, via our authentication provider (Clerk). If you don&apos;t sign in, we assign
             an anonymous session identifier instead; no email or identity is attached to it.
           </li>
           <li>
-            <strong className="text-slate-300">Your questions and the resulting answers</strong> —
+            <strong className="text-slate-300">Your questions and the resulting answers</strong>:
             what you ask, which mode and models you used, and the verdict generated, so your
             history and shared links work.
           </li>
           <li>
-            <strong className="text-slate-300">Outcome feedback</strong> — if you tell us how a
+            <strong className="text-slate-300">Outcome feedback</strong>: if you tell us how a
             decision turned out (&ldquo;worked out / mixed / didn&apos;t&rdquo;), we store that
             against the run. This is optional and only used to improve confidence calibration.
           </li>
           <li>
-            <strong className="text-slate-300">Basic usage events</strong> — things like when a
+            <strong className="text-slate-300">Basic usage events</strong>: things like when a
             session starts, which mode gets used, or whether a verdict was shared. Tied to your
-            account or anonymous session id, used only to understand product usage — never sold,
+            account or anonymous session id, used only to understand product usage, never sold,
             never shared with advertisers.
           </li>
           <li>
-            <strong className="text-slate-300">Subscription status</strong> — which tier
+            <strong className="text-slate-300">Subscription status</strong>: which tier
             you&apos;re on and whether it&apos;s active. We do not receive or store your card
-            number or payment details — those go directly to Stripe, or to Apple/Google via
+            number or payment details; those go directly to Stripe, or to Apple/Google via
             RevenueCat on mobile.
           </li>
         </ul>
@@ -62,16 +62,16 @@ export default function PrivacyPage() {
       <Section title="Who your data is shared with, and why">
         <p>
           Consense&apos;s entire product is built on sending your question to multiple AI models
-          and synthesizing their answers — that necessarily means your question text is sent to
+          and synthesizing their answers, which necessarily means your question text is sent to
           whichever providers are on the panel for that request:
         </p>
         <ul className="list-disc space-y-1.5 pl-5">
-          <li>OpenAI, Anthropic, Google, and/or DeepSeek — to generate each model&apos;s answer.</li>
-          <li>Clerk — authentication, if you sign in.</li>
-          <li>Stripe — payment processing for web subscriptions.</li>
-          <li>RevenueCat, Apple, and Google — payment processing for mobile subscriptions.</li>
-          <li>Neon — our database host, where the data described above is stored.</li>
-          <li>Vercel — hosts the application itself.</li>
+          <li>OpenAI, Anthropic, Google, and/or DeepSeek: to generate each model&apos;s answer.</li>
+          <li>Clerk: authentication, if you sign in.</li>
+          <li>Stripe: payment processing for web subscriptions.</li>
+          <li>RevenueCat, Apple, and Google: payment processing for mobile subscriptions.</li>
+          <li>Neon: our database host, where the data described above is stored.</li>
+          <li>Vercel: hosts the application itself.</li>
         </ul>
         <p>
           None of these providers receive more than what they need to do their specific job.
@@ -82,7 +82,7 @@ export default function PrivacyPage() {
 
       <Section title="Cookies">
         <p>
-          We use one strictly-necessary session cookie — either your anonymous session id or
+          We use one strictly-necessary session cookie: either your anonymous session id or
           Clerk&apos;s own sign-in session cookie. There are no third-party advertising or
           tracking cookies.
         </p>
@@ -92,7 +92,7 @@ export default function PrivacyPage() {
         <p>
           We keep your data for as long as your account is active. Deleting your account (from
           the app, or by contacting us) removes your data from our database. If you never signed
-          in, clearing your cookies ends that anonymous session — nothing further to delete, since
+          in, clearing your cookies ends that anonymous session; nothing further to delete, since
           nothing was tied to an identity.
         </p>
       </Section>

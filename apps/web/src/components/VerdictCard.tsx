@@ -16,10 +16,10 @@ import { CalibrationNote } from "./CalibrationNote";
  */
 function moment(verdict: Verdict): string | null {
   if (verdict.disagreements.length === 0 && verdict.agreementScore >= 90) {
-    return "● The full panel agrees — confidence here reflects consistency, not just a vote.";
+    return "● The full panel agrees: confidence here reflects consistency, not just a vote.";
   }
   if (!verdict.disagreementSummary && verdict.missingInfo.length > 0 && verdict.confidence < 70) {
-    return "◐ This recommendation is sensitive to information not in your question — see below.";
+    return "◐ This recommendation is sensitive to information not in your question; see below.";
   }
   return null;
 }

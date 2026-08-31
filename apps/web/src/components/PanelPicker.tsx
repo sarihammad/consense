@@ -36,7 +36,7 @@ export function PanelPicker({
           ? isDefault
             ? "Customize the panel →"
             : `Custom panel · ${value.length} models →`
-          : "Custom panel — a Pro feature →"}
+          : "Custom panel · a Pro feature →"}
       </button>
     );
   }

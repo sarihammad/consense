@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { crashed:
         <View style={s.root}>
           <Text style={s.title}>Something went wrong.</Text>
           <Text style={s.body}>
-            Close and reopen Consense — your questions and account are unaffected.
+            Close and reopen Consense; your questions and account are unaffected.
           </Text>
         </View>
       );

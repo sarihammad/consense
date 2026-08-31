@@ -40,7 +40,7 @@ export function OutcomePrompt({ runId }: { runId: string }) {
   return (
     <div className="card flex flex-wrap items-center gap-3 p-4">
       <span className="text-sm text-slate-400">
-        {saved ? "Thanks — this improves our calibration." : "How did this turn out?"}
+        {saved ? "Thanks! This improves our calibration." : "How did this turn out?"}
       </span>
       <div className="ml-auto flex gap-2">
         {OPTIONS.map((o) => {

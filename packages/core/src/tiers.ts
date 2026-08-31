@@ -24,10 +24,10 @@ export const TIERS: Record<Tier, TierDef> = {
     id: "free",
     label: "Free",
     price: 0,
-    monthlyCredits: 10,
+    monthlyCredits: 3,
     modes: ["consensus"],
     features: [
-      "10 Consensus verdicts / month",
+      "3 Consensus verdicts / month",
       "The 4-model standard panel",
       "Shareable verdicts",
       "7-day history",
