@@ -134,6 +134,22 @@ export async function setStripeCustomerId(userId: string, customerId: string): P
   await db.update(schema.users).set({ stripeCustomerId: customerId }).where(eq(schema.users.id, userId));
 }
 
+/* ---------------------------- feedback ------------------------------ */
+
+export async function submitFeedback(input: {
+  id: string;
+  userId: string | null;
+  email?: string;
+  message: string;
+}): Promise<void> {
+  await db.insert(schema.feedback).values({
+    id: input.id,
+    userId: input.userId,
+    email: input.email ?? null,
+    message: input.message,
+  });
+}
+
 /* ----------------------------- events ------------------------------- */
 
 /** Fire-and-forget product event. Never throws — analytics must not break the app. */

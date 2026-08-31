@@ -90,7 +90,25 @@ export const events = pgTable("events", {
     .default(sql`extract(epoch from now())::integer`),
 });
 
+/**
+ * Free-text feedback/testimonials submitted from the footer box. No admin UI
+ * yet — query directly (e.g. `select * from feedback order by created_at
+ * desc`) until there's enough volume to justify one.
+ */
+export const feedback = pgTable("feedback", {
+  id: text("id").primaryKey(),
+  /** Null for anonymous submissions — feedback doesn't require an account. */
+  userId: text("user_id"),
+  /** Optional — only if they want a reply or to be credited for a quote. */
+  email: text("email"),
+  message: text("message").notNull(),
+  createdAt: integer("created_at")
+    .notNull()
+    .default(sql`extract(epoch from now())::integer`),
+});
+
 export type UserRow = typeof users.$inferSelect;
 export type RunRow = typeof runs.$inferSelect;
 export type OutcomeRow = typeof outcomes.$inferSelect;
 export type EventRow = typeof events.$inferSelect;
+export type FeedbackRow = typeof feedback.$inferSelect;

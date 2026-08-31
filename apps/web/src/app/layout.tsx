@@ -7,6 +7,7 @@ import "@fontsource/lato/400.css";
 import "@fontsource/lato/700.css";
 import "@fontsource/lato/900.css";
 import { ComingSoonChips } from "@/components/ComingSoonChips";
+import { FeedbackBox } from "@/components/FeedbackBox";
 import { Header } from "@/components/Header";
 import { clerkConfigured } from "@/lib/auth";
 import { clerkAppearance } from "@/lib/clerkAppearance";
@@ -67,6 +68,9 @@ function Shell({ children }: { children: React.ReactNode }) {
                     <Link href="/history" className="hover:text-slate-300 hover:underline">
                       History
                     </Link>
+                  </li>
+                  <li>
+                    <FeedbackBox />
                   </li>
                 </ul>
               </div>
