@@ -41,8 +41,8 @@ export const TIERS: Record<Tier, TierDef> = {
     modes: MODES,
     features: [
       "Unlimited verdicts (fair use)",
-      "All modes — Debate, Judge, Advisory Board",
-      "Custom panel — choose which models deliberate",
+      "All modes: Debate, Judge, Advisory Board",
+      "Custom panel: choose which models deliberate",
       "Export any verdict as Markdown",
       "Unlimited history",
     ],
@@ -62,7 +62,7 @@ export const TIERS: Record<Tier, TierDef> = {
     features: [
       "Everything in Pro",
       "Unlimited verdicts (fair use)",
-      "Custom panel — choose which models deliberate",
+      "Custom panel: choose which models deliberate",
       "Export any verdict as Markdown",
     ],
   },

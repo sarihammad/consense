@@ -52,7 +52,7 @@ const REASONING_FRAGMENTS: Record<MockShape["lean"], string[]> = {
     "The stated benefits are real but they are priced in; the marginal case is weak.",
   ],
   conditional: [
-    "This is a good move only if a specific precondition holds — verify it before committing.",
+    "This is a good move only if a specific precondition holds: verify it before committing.",
     "The answer hinges on one variable that dominates the rest; resolve that first.",
     "It depends materially on your runway/time horizon; the decision flips past a threshold.",
   ],
@@ -71,12 +71,12 @@ export function mockAnswer(model: ModelDescriptor, question: string) {
     shape.lean === "yes"
       ? kind === "choice"
         ? "Go with the first option"
-        : "Yes — proceed"
+        : "Yes, proceed"
       : shape.lean === "no"
         ? kind === "choice"
           ? "Prefer the second option"
-          : "No — hold off"
-        : "It depends — proceed only if the key condition holds";
+          : "No, hold off"
+        : "It depends: proceed only if the key condition holds";
 
   const recommendation = `${verb}. ${pick(REASONING_FRAGMENTS[shape.lean], seed)}`;
 
@@ -103,7 +103,7 @@ export function mockAnswer(model: ModelDescriptor, question: string) {
   )} ${pick(
     REASONING_FRAGMENTS[shape.lean],
     seed >> 5
-  )} That said, reasonable people could weigh the tradeoffs differently, and the recommendation is sensitive to your specific constraints. (This is a mock response — set provider API keys to get real model reasoning.)`;
+  )} That said, reasonable people could weigh the tradeoffs differently, and the recommendation is sensitive to your specific constraints. (This is a mock response: set provider API keys to get real model reasoning.)`;
 
   return {
     recommendation,

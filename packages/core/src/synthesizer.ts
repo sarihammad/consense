@@ -153,10 +153,10 @@ function buildVerdict(
 
   const recommendation =
     winner === "yes"
-      ? "The panel leans toward proceeding — the upside is real and the downside looks bounded."
+      ? "The panel leans toward proceeding; the upside is real and the downside looks bounded."
       : winner === "no"
-        ? "The panel leans against it — the risk profile outweighs the stated upside."
-        : "The panel says it depends — proceed only after you resolve the one condition that dominates this decision.";
+        ? "The panel leans against it; the risk profile outweighs the stated upside."
+        : "The panel says it depends: proceed only after you resolve the one condition that dominates this decision.";
 
   // Agreements: cluster the majority lean's holders around their shared points.
   const majorityHolders = answers.filter((a) => leanOf(a) === winner);
@@ -181,21 +181,21 @@ function buildVerdict(
   const disagreements = dissenters.map((a) => ({ modelId: a.modelId, position: a.recommendation }));
   const disagreementSummary =
     dissenters.length > 0
-      ? "The split comes down to how much weight to put on the downside versus the stated upside — not a factual disagreement, a difference in risk tolerance."
+      ? "The split comes down to how much weight to put on the downside versus the stated upside, not a factual disagreement, a difference in risk tolerance."
       : undefined;
 
   const risks = [
     "Verify the load-bearing assumption before you act.",
     winner === "conditional"
       ? "The recommendation flips if your time horizon or runway changes."
-      : "Reasonable advisors weight the tradeoffs differently — pressure-test the downside.",
+      : "Reasonable advisors weight the tradeoffs differently: pressure-test the downside.",
   ];
 
   const missingInfo = [
-    "The specific numbers behind this decision (cost, timeline, or amount) weren't in the question — they'd narrow this more than anything else.",
+    "The specific numbers behind this decision (cost, timeline, or amount) weren't in the question; they'd narrow this more than anything else.",
     winner === "conditional"
       ? "Which condition you're actually closer to meeting isn't clear from the question."
-      : "How reversible this decision is for you specifically — that changes how much the risk here should weigh.",
+      : "How reversible this decision is for you specifically; that changes how much the risk here should weigh.",
   ];
 
   const yesNo = counts.yes + counts.no + counts.conditional;
