@@ -24,11 +24,11 @@ export const TIERS: Record<Tier, TierDef> = {
     id: "free",
     label: "Free",
     price: 0,
-    monthlyCredits: 3,
+    monthlyCredits: 5,
     modes: ["consensus"],
     features: [
-      "3 Consensus verdicts / month",
-      "The 4-model standard panel",
+      "5 Consensus verdicts / month",
+      "A fast 4-model panel",
       "Shareable verdicts",
       "7-day history",
     ],
@@ -41,6 +41,7 @@ export const TIERS: Record<Tier, TierDef> = {
     modes: MODES,
     features: [
       "Unlimited verdicts (fair use)",
+      "The full frontier panel: GPT-5.1, Claude Opus 4.8, Gemini 3 Pro, DeepSeek V4 Pro",
       "All modes: Debate, Judge, Advisory Board",
       "Custom panel: choose which models deliberate",
       "Export any verdict as Markdown",
@@ -84,6 +85,11 @@ export function tierAllowsExport(tier: Tier): boolean {
 
 export function monthlyCreditsFor(tier: Tier): number {
   return TIERS[tier].monthlyCredits;
+}
+
+/** Which model panel (models.ts) a subscription tier gets by default. */
+export function modelTierFor(tier: Tier): "lite" | "standard" {
+  return tier === "free" ? "lite" : "standard";
 }
 
 /**

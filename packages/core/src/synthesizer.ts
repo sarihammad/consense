@@ -1,4 +1,4 @@
-import type { Mode, PanelAnswer, Verdict } from "./types";
+import type { Mode, ModelId, PanelAnswer, Verdict } from "./types";
 import { requireModel, SYNTHESIZER_MODEL_ID } from "./models";
 import { complete, isLive } from "./providers/index";
 import { synthesizerPrompt } from "./prompts";
@@ -7,16 +7,17 @@ import { applyCalibration, type CalibrationCurve } from "./calibration";
 
 /**
  * Turn N independent panel answers into one Verdict. In live mode a strong
- * reasoning model (SYNTHESIZER_MODEL_ID) does the merge; in mock mode we build
- * a deterministic verdict from the answers so the whole product is runnable and
- * the calibration logic (VISION.md §4) is demonstrated concretely.
+ * reasoning model does the merge; in mock mode we build a deterministic
+ * verdict from the answers so the whole product is runnable and the
+ * calibration logic (VISION.md §4) is demonstrated concretely.
  */
 export async function synthesize(
   question: string,
   answers: PanelAnswer[],
   agreementScore: number,
   mode: Mode,
-  curve?: CalibrationCurve
+  curve?: CalibrationCurve,
+  synthesizerModelId: ModelId = SYNTHESIZER_MODEL_ID
 ): Promise<Verdict> {
   const usable = answers.filter((a) => !a.failed);
   if (usable.length === 0) {
@@ -31,7 +32,7 @@ export async function synthesize(
     };
   }
 
-  const synthModel = requireModel(SYNTHESIZER_MODEL_ID);
+  const synthModel = requireModel(synthesizerModelId);
   if (isLive(synthModel)) {
     try {
       const raw = await complete(synthModel, synthesizerPrompt(question, answers, agreementScore, mode));

@@ -42,13 +42,14 @@ function Section({
 
 /** Right under the fold: who's on the panel, and why running four models isn't decoration. */
 export function ModelStrip() {
+  const frontier = MODELS.filter((m) => m.tier === "standard");
   return (
     <div className="mt-14 text-center">
       <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
         Independent perspectives from
       </p>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-        {MODELS.map((m) => (
+        {frontier.map((m) => (
           <span key={m.id} className="flex items-center gap-2 text-sm font-medium text-slate-300">
             <span className="h-2 w-2 rounded-full" style={{ background: m.color }} />
             {m.label}
@@ -58,6 +59,9 @@ export function ModelStrip() {
       <p className="mx-auto mt-3 max-w-md text-[13px] leading-relaxed text-slate-500">
         Each model reasons independently: no model sees another&apos;s answer before submitting
         its own. Consense compares what they came up with after the fact.
+      </p>
+      <p className="mx-auto mt-2 max-w-md text-[12px] leading-relaxed text-slate-600">
+        This is Pro&apos;s panel. Free uses a faster, lighter lineup from the same four labs.
       </p>
     </div>
   );
@@ -442,7 +446,7 @@ export function MobileAppsTeaser() {
 const FAQS: [string, string][] = [
   [
     "Which AI models does Consense use?",
-    "GPT-5.1, Claude Opus 4.8, Gemini 3 Pro, and DeepSeek V4 Pro today. The panel evolves as better models ship; you're never locked into one vendor's blind spots.",
+    "Pro runs the full frontier panel: GPT-5.1, Claude Opus 4.8, Gemini 3 Pro, and DeepSeek V4 Pro. Free uses a faster, lighter model from each of the same four labs, so the mechanism (independent reasoning, compared) is identical either way. The panel evolves as better models ship; you're never locked into one vendor's blind spots.",
   ],
   [
     "Why should I trust multiple AIs more than one?",

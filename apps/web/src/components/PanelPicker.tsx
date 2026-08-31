@@ -22,7 +22,8 @@ export function PanelPicker({
 }) {
   const [open, setOpen] = useState(false);
   const allowed = tierAllowsCustomPanel(tier);
-  const isDefault = value.length === 0 || value.length === defaultPanel().length;
+  const standardModels = MODELS.filter((m) => m.tier === "standard");
+  const isDefault = value.length === 0 || value.length === defaultPanel("standard").length;
 
   if (!open) {
     return (
@@ -48,7 +49,8 @@ export function PanelPicker({
         <Link href="/pricing" className="text-brand-soft hover:underline">
           Pro feature
         </Link>
-        . Everyone gets the full 4-model panel.
+        . Free uses a fast 4-model panel; Pro unlocks the full frontier lineup and lets you
+        pick exactly who's on it.
         <button
           type="button"
           onClick={() => setOpen(false)}
@@ -60,7 +62,7 @@ export function PanelPicker({
     );
   }
 
-  const selected = value.length ? value : defaultPanel();
+  const selected = value.length ? value : defaultPanel("standard");
   const toggle = (id: ModelId) => {
     const next = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
     if (next.length >= 2) onChange(next); // a panel needs at least two voices
@@ -81,7 +83,7 @@ export function PanelPicker({
         </button>
       </div>
       <div className="flex flex-wrap gap-2">
-        {MODELS.map((m) => {
+        {standardModels.map((m) => {
           const on = selected.includes(m.id);
           return (
             <button

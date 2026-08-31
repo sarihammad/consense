@@ -2,9 +2,11 @@ import { db, schema } from "@/db/client";
 import { and, desc, eq } from "drizzle-orm";
 import {
   AGREEMENT_VERSION,
+  getModel,
   PIPELINE_VERSION,
   PROMPT_VERSION,
   SYNTHESIZER_MODEL_ID,
+  SYNTHESIZER_MODEL_ID_LITE,
   type Mode,
   type ModelId,
   type PanelAnswer,
@@ -44,6 +46,13 @@ export async function createRun(input: {
   mode: Mode;
   modelIds: ModelId[];
 }): Promise<void> {
+  // Matches orchestrator.ts's own choice of synthesizer, computed the same
+  // way (from the panel actually being run) so this provenance field is
+  // accurate rather than always claiming the flagship synthesizer.
+  const synthesizerModel = input.modelIds.every((id) => getModel(id)?.tier === "lite")
+    ? SYNTHESIZER_MODEL_ID_LITE
+    : SYNTHESIZER_MODEL_ID;
+
   await db.insert(schema.runs).values({
     id: input.id,
     userId: input.userId,
@@ -55,7 +64,7 @@ export async function createRun(input: {
     pipelineVersion: PIPELINE_VERSION,
     promptVersion: PROMPT_VERSION,
     agreementVersion: AGREEMENT_VERSION,
-    synthesizerModel: SYNTHESIZER_MODEL_ID,
+    synthesizerModel,
   });
 }
 

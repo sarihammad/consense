@@ -4,6 +4,7 @@ import {
   defaultPanel,
   getModel,
   id as makeId,
+  modelTierFor,
   runAsk,
   tierAllowsCustomPanel,
   tierAllowsMode,
@@ -75,11 +76,15 @@ export async function POST(req: Request): Promise<Response> {
 
   // Panel selection: a custom (non-default) panel is a Pro feature. Validate
   // any provided ids against the registry so only real models get through, and
-  // fall back to the default panel for anyone not on Pro.
+  // fall back to the tier's default panel otherwise — the full frontier panel
+  // for Pro, a faster/cheaper lite panel for Free (same 4-independent-models
+  // mechanism, lower cost per verdict; see models.ts).
   const requested = (body.modelIds ?? []).filter((id): id is ModelId => Boolean(getModel(id)));
   const isCustom = requested.length >= 2;
   const modelIds =
-    isCustom && tierAllowsCustomPanel(user.tier as Tier) ? requested : defaultPanel();
+    isCustom && tierAllowsCustomPanel(user.tier as Tier)
+      ? requested
+      : defaultPanel(modelTierFor(user.tier as Tier));
 
   const cost = MODE_CREDITS[mode as Mode];
   if (!(await consumeCredits(userId, cost))) {

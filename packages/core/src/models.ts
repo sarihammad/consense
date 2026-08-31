@@ -4,6 +4,11 @@ import type { ModelDescriptor, ModelId } from "./types";
  * The model registry. Adding a model to the panel is a matter of registering
  * one descriptor here — orchestration reads from this list and never hardcodes
  * model names. Swap ids/labels as new models ship without touching the pipeline.
+ *
+ * Two panels: "standard" is the full frontier lineup (Pro, and any custom
+ * panel a Pro user builds). "lite" is a faster/cheaper lineup from the same
+ * four labs, used by default on Free — same independent-panel mechanism,
+ * lower cost per verdict. See tiers.ts's modelTierFor().
  */
 export const MODELS: ModelDescriptor[] = [
   {
@@ -46,6 +51,46 @@ export const MODELS: ModelDescriptor[] = [
     enabled: true,
     color: "#7c6cf6",
   },
+  {
+    id: "gpt-5.1-mini",
+    provider: "openai",
+    label: "GPT-5.1 mini",
+    short: "GPT",
+    costWeight: 0.2,
+    tier: "lite",
+    enabled: true,
+    color: "#10a37f",
+  },
+  {
+    id: "claude-haiku-4-5-20251001",
+    provider: "anthropic",
+    label: "Claude Haiku 4.5",
+    short: "Claude",
+    costWeight: 0.2,
+    tier: "lite",
+    enabled: true,
+    color: "#d97757",
+  },
+  {
+    id: "gemini-3.1-flash-lite",
+    provider: "google",
+    label: "Gemini 3.1 Flash",
+    short: "Gemini",
+    costWeight: 0.2,
+    tier: "lite",
+    enabled: true,
+    color: "#4285f4",
+  },
+  {
+    id: "deepseek-v4-flash",
+    provider: "deepseek",
+    label: "DeepSeek V4 Flash",
+    short: "DeepSeek",
+    costWeight: 0.2,
+    tier: "lite",
+    enabled: true,
+    color: "#7c6cf6",
+  },
 ];
 
 const BY_ID = new Map(MODELS.map((m) => [m.id, m]));
@@ -60,10 +105,16 @@ export function requireModel(id: ModelId): ModelDescriptor {
   return m;
 }
 
-/** The default panel: every enabled standard model. */
-export function defaultPanel(): ModelId[] {
-  return MODELS.filter((m) => m.enabled && m.tier === "standard").map((m) => m.id);
+/** Every enabled model in the given panel tier — "standard" (frontier, Pro's
+ *  default and the only pool custom panels draw from) unless "lite" is asked
+ *  for explicitly (Free's default). */
+export function defaultPanel(panelTier: "lite" | "standard" = "standard"): ModelId[] {
+  return MODELS.filter((m) => m.enabled && m.tier === panelTier).map((m) => m.id);
 }
 
-/** The model that synthesizes the verdict. Kept separate on purpose. */
+/** The model that synthesizes the verdict — kept separate from the panel on
+ *  purpose. Matches the panel's tier: Free's lite panel gets a lite
+ *  synthesizer too, since synthesis (reading all N panelist answers as
+ *  context) is the single most expensive call in the pipeline. */
 export const SYNTHESIZER_MODEL_ID: ModelId = "claude-opus-4-8";
+export const SYNTHESIZER_MODEL_ID_LITE: ModelId = "claude-haiku-4-5-20251001";

@@ -1,5 +1,5 @@
 import type { AskEvent, AskRequest, ModelDescriptor, PanelAnswer, Role } from "./types";
-import { defaultPanel, requireModel } from "./models";
+import { defaultPanel, requireModel, SYNTHESIZER_MODEL_ID, SYNTHESIZER_MODEL_ID_LITE } from "./models";
 import { complete } from "./providers/index";
 import { critiquePrompt, panelistPrompt } from "./prompts";
 import { computeAgreement } from "./agreement";
@@ -134,7 +134,19 @@ export async function* runAsk(req: AskRequest, ctx: RunContext): AsyncGenerator<
   yield { type: "synthesizing" };
 
   const agreementScore = await computeAgreement(answers);
-  const verdict = await synthesize(req.question, answers, agreementScore, req.mode, ctx.calibration);
+  // A lite panel gets a lite synthesizer too — synthesis (reading every
+  // panelist's answer as context) is the single most expensive call here.
+  const synthesizerModelId = models.every((m) => m.tier === "lite")
+    ? SYNTHESIZER_MODEL_ID_LITE
+    : SYNTHESIZER_MODEL_ID;
+  const verdict = await synthesize(
+    req.question,
+    answers,
+    agreementScore,
+    req.mode,
+    ctx.calibration,
+    synthesizerModelId
+  );
 
   yield { type: "verdict", verdict };
 }

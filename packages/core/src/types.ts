@@ -40,8 +40,9 @@ export interface ModelDescriptor {
   short: string;
   /** Relative cost weight, used for credit accounting / display only. */
   costWeight: number;
-  /** Tier gating: "standard" models are on every panel; "pro" are opt-in. */
-  tier: "standard" | "pro";
+  /** Which subscription tier's default panel this model belongs to: "lite"
+   *  for Free, "standard" for the full frontier panel Pro gets. */
+  tier: "lite" | "standard";
   /** Whether this model participates by default. */
   enabled: boolean;
   /** A brand accent color (hex) for the UI. */
