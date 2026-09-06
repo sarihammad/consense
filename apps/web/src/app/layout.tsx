@@ -9,6 +9,7 @@ import "@fontsource/lato/900.css";
 import { ComingSoonChips } from "@/components/ComingSoonChips";
 import { FeedbackBox } from "@/components/FeedbackBox";
 import { Header } from "@/components/Header";
+import { SponsorBanner } from "@/components/SponsorBanner";
 import { clerkConfigured } from "@/lib/auth";
 import { clerkAppearance } from "@/lib/clerkAppearance";
 import { appUrl } from "@/lib/url";
@@ -105,6 +106,8 @@ function Shell({ children }: { children: React.ReactNode }) {
             </p>
           </footer>
         </div>
+
+        <SponsorBanner />
       </body>
     </html>
   );
