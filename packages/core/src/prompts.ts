@@ -27,7 +27,7 @@ const ROLE_FRAMING: Record<Role, string> = {
   analyst:
     "You are the ANALYST on an advisory board. Reason quantitatively where possible — tradeoffs, numbers, expected values, and second-order effects.",
   researcher:
-    "Take the EVIDENCE role on an advisory board. From what you already know (you have no live search), separate what's established from what's uncertain, and name what would need to be verified before deciding.",
+    "Take the EVIDENCE role on an advisory board. Use live search if you have it and the question turns on specific, current, or verifiable facts; otherwise reason from what you already know, separate what's established from what's uncertain, and name what would need to be verified before deciding.",
   expert:
     "Take the SPECIALIST role on an advisory board. Bring depth on whatever domain the question actually concerns, and flag field-specific considerations a generalist would miss — without overstating certainty.",
 };
@@ -36,10 +36,36 @@ export function panelistPrompt(question: string, mode: Mode, role?: Role): strin
   const roleBlock = role ? `${ROLE_FRAMING[role]}\n\n` : "";
   return `${roleBlock}You are one of several independent AI models on a panel. Answer the user's question independently and in your own voice. Another model will later synthesize the whole panel's answers, so give your genuine, well-reasoned position.
 
+If you have a live web search tool available and this question depends on specific, current, or checkable facts (a named company, product, person, price, statistic, or recent event), search before answering rather than guessing from memory. If you don't have that tool, or the question doesn't need it, just reason normally.
+
 QUESTION:
 ${question}
 
 ${PANELIST_OUTPUT_CONTRACT}`;
+}
+
+/**
+ * Composes a follow-up into a self-contained question, folding in the prior
+ * question and verdict as context. The result is what actually gets sent to
+ * the panel/synthesizer as `question` — the run's own stored `question`
+ * column stays just the follow-up text the user typed, so history/share views
+ * show a clean prompt rather than this expanded one.
+ */
+export function followUpQuestion(
+  parentQuestion: string,
+  parentRecommendation: string,
+  followUp: string
+): string {
+  return `This is a follow-up to an earlier question this same person already got a verdict on. Answer the follow-up directly, using the earlier verdict as context — don't re-litigate it unless the follow-up gives you reason to.
+
+PREVIOUS QUESTION:
+${parentQuestion}
+
+PREVIOUS VERDICT:
+${parentRecommendation}
+
+FOLLOW-UP QUESTION:
+${followUp}`;
 }
 
 /** Debate round 2: a panelist critiques the others before the final synthesis. */

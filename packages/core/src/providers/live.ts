@@ -47,10 +47,17 @@ async function anthropic(model: ModelDescriptor, prompt: string, key: string): P
       model: model.id,
       max_tokens: 1500,
       messages: [{ role: "user", content: prompt }],
+      // Server-executed search: Claude decides per-question whether it needs
+      // it (see prompts.ts), so this doesn't cost anything on most calls.
+      // max_uses caps the worst case for a single panelist call.
+      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }],
     }),
   });
   if (!res.ok) throw new Error(`anthropic ${res.status}: ${await res.text()}`);
   const json = (await res.json()) as any;
+  // content is a mix of block types when search runs (text, server_tool_use,
+  // web_search_tool_result) — only text blocks have .text, so this already
+  // skips the rest.
   return json.content?.map((b: any) => b.text ?? "").join("") ?? "";
 }
 
