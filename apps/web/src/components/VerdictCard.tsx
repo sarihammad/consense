@@ -5,6 +5,7 @@ import { getModel, type Mode, type PanelAnswer, type Verdict } from "@consense/c
 import { track } from "@/lib/track";
 import { downloadMarkdown, verdictToMarkdown } from "@/lib/exportVerdict";
 import { ConfidenceMeter } from "./ConfidenceMeter";
+import { MODE_META } from "./ModeSelector";
 import { ModelAnswer } from "./ModelAnswer";
 import { OutcomePrompt } from "./OutcomePrompt";
 import { CalibrationNote } from "./CalibrationNote";
@@ -260,8 +261,12 @@ export function VerdictCard({
           </button>
         )}
         {onRerun && mode !== "debate" && (
-          <button className="btn-ghost" onClick={() => onRerun("debate")}>
-            Stress-test this verdict →
+          <button
+            className="btn-ghost"
+            onClick={() => onRerun("debate")}
+            title={`Re-runs this question in Debate mode: ${MODE_META.debate.blurb.toLowerCase()}. Costs a credit like any other ask.`}
+          >
+            Re-run in Debate mode →
           </button>
         )}
         {canExport && question && mode && (
