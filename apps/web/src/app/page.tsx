@@ -31,6 +31,14 @@ const EXAMPLES = [
   "Should we rewrite our backend in Rust or stay on Node?",
 ];
 
+/** One earlier step in the current follow-up thread — enough to link back to
+ *  its full permalink without re-rendering a whole VerdictCard inline. */
+interface ThreadEntry {
+  runId?: string;
+  question: string;
+  recommendation: string;
+}
+
 export default function Home() {
   const { state, ask, reset } = useConsense();
   const [question, setQuestion] = useState("");
@@ -38,6 +46,7 @@ export default function Home() {
   const [tier, setTier] = useState<Tier>("free");
   const [signedIn, setSignedIn] = useState(false);
   const [panel, setPanel] = useState<ModelId[]>([]);
+  const [thread, setThread] = useState<ThreadEntry[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -181,6 +190,31 @@ export default function Home() {
         </>
       )}
 
+      {!idle && thread.length > 0 && (
+        <details className="mt-6 rounded-xl border border-ink-line bg-ink-raised/30">
+          <summary className="cursor-pointer select-none px-4 py-2.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-300">
+            {thread.length} earlier in this thread
+          </summary>
+          <ul className="space-y-1 px-2 pb-2">
+            {thread.map((t, i) => (
+              <li key={t.runId ?? i}>
+                {t.runId ? (
+                  <Link
+                    href={`/r/${t.runId}`}
+                    className="flex items-baseline gap-2 rounded-lg px-2.5 py-2 text-xs transition-colors hover:bg-ink-raised"
+                  >
+                    <span className="max-w-[45%] shrink-0 truncate text-slate-300">{t.question}</span>
+                    <span className="min-w-0 truncate text-slate-600">→ {t.recommendation}</span>
+                  </Link>
+                ) : (
+                  <span className="block px-2.5 py-2 text-xs text-slate-500">{t.question}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
       {!idle && (
         <div className="mb-4 mt-6 flex items-start gap-3">
           <div className="flex-1">
@@ -195,6 +229,7 @@ export default function Home() {
               onClick={() => {
                 reset();
                 setQuestion("");
+                setThread([]);
               }}
             >
               New question
@@ -226,6 +261,12 @@ export default function Home() {
           onRerun={(m) => submit(question, m)}
           onFollowUp={(q) => {
             const parentRunId = state.runId;
+            if (state.verdict) {
+              setThread((t) => [
+                ...t,
+                { runId: parentRunId, question, recommendation: state.verdict!.recommendation },
+              ]);
+            }
             setQuestion(q);
             ask(q, mode, panel.length ? panel : undefined, parentRunId);
           }}
