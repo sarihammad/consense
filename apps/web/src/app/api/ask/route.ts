@@ -16,10 +16,11 @@ import {
   type Tier,
   type Verdict,
 } from "@consense/core";
-import { COOKIE, consumeCredits, ensureUser, getUserId } from "@/lib/session";
+import { COOKIE, consumeCredits, ensureUser, getUserId, isSignedIn } from "@/lib/session";
 import { createRun, getRun, logEvent, saveResult } from "@/lib/repo";
 import { calibrationCurve } from "@/lib/calibration";
 import { checkRateLimit, clientIp } from "@/lib/ratelimit";
+import { consumeAnonIpCredits } from "@/lib/anonQuota";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -103,6 +104,25 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const cost = MODE_CREDITS[mode as Mode];
+
+  // The per-cookie grant above resets for free by opening an incognito window
+  // (fresh cookie, fresh row) — this is the actual backstop, capping free-tier
+  // usage per IP regardless of how many anonymous sessions someone burns
+  // through. Only applies to anonymous, free-tier traffic: a real signed-in
+  // account can't be reset this way, and a paying user has already proven a
+  // distinct identity through Stripe/RevenueCat.
+  if (user.tier === "free" && !(await isSignedIn())) {
+    if (!(await consumeAnonIpCredits(clientIp(req), cost))) {
+      return Response.json(
+        {
+          error: "This network has hit its free-tier limit for the month. Sign in or upgrade to keep going.",
+          code: "ip_limited",
+        },
+        { status: 429 }
+      );
+    }
+  }
+
   if (!(await consumeCredits(userId, cost))) {
     return Response.json(
       { error: "Out of credits for today. Upgrade to Pro for more.", code: "no_credits" },

@@ -89,7 +89,10 @@ export default function Home() {
     .map((id) => state.answers[id])
     .filter((a): a is NonNullable<typeof a> => Boolean(a));
 
-  const upgradeError = state.errorCode === "tier_locked" || state.errorCode === "no_credits";
+  const upgradeError =
+    state.errorCode === "tier_locked" ||
+    state.errorCode === "no_credits" ||
+    state.errorCode === "ip_limited";
 
   return (
     <div className="pt-6">
