@@ -35,6 +35,7 @@ function toRun(row: schema.RunRow): Run {
     verdict: row.verdict ? (JSON.parse(row.verdict) as Verdict) : undefined,
     isPublic: row.isPublic,
     shareSlug: row.shareSlug ?? undefined,
+    parentRunId: row.parentRunId ?? undefined,
     createdAt: new Date(row.createdAt * 1000).toISOString(),
   };
 }
@@ -45,6 +46,7 @@ export async function createRun(input: {
   question: string;
   mode: Mode;
   modelIds: ModelId[];
+  parentRunId?: string;
 }): Promise<void> {
   // Matches orchestrator.ts's own choice of synthesizer, computed the same
   // way (from the panel actually being run) so this provenance field is
@@ -65,6 +67,7 @@ export async function createRun(input: {
     promptVersion: PROMPT_VERSION,
     agreementVersion: AGREEMENT_VERSION,
     synthesizerModel,
+    parentRunId: input.parentRunId,
   });
 }
 

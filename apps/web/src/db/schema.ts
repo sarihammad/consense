@@ -69,6 +69,8 @@ export const runs = pgTable("runs", {
   synthesizerModel: text("synthesizer_model"),
   isPublic: boolean("is_public").notNull().default(false),
   shareSlug: text("share_slug").unique(),
+  /** The run this one followed up on, if it was asked as a follow-up. */
+  parentRunId: text("parent_run_id"),
   createdAt: integer("created_at")
     .notNull()
     .default(sql`extract(epoch from now())::integer`),

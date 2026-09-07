@@ -34,58 +34,61 @@ export function useConsense() {
     setState(initial);
   }, []);
 
-  const ask = useCallback((question: string, mode: Mode, modelIds?: ModelId[]) => {
-    cancelRef.current?.();
-    setState({ ...initial, status: "running" });
+  const ask = useCallback(
+    (question: string, mode: Mode, modelIds?: ModelId[], parentRunId?: string) => {
+      cancelRef.current?.();
+      setState({ ...initial, status: "running" });
 
-    cancelRef.current = streamAsk(
-      "",
-      { question, mode, modelIds },
-      {
-        onEvent: (e: AskEvent) =>
-          setState((s) => {
-            switch (e.type) {
-              case "run_started":
-                return {
-                  ...s,
-                  runId: e.runId,
-                  order: e.modelIds,
-                  panel: Object.fromEntries(e.modelIds.map((m) => [m, "waiting"])),
-                };
-              case "model_started":
-                return { ...s, panel: { ...s.panel, [e.modelId]: "thinking" } };
-              case "model_done":
-                return {
-                  ...s,
-                  panel: {
-                    ...s.panel,
-                    [e.answer.modelId]: e.answer.failed ? "failed" : "done",
-                  },
-                  answers: { ...s.answers, [e.answer.modelId]: e.answer },
-                };
-              case "synthesizing":
-                return { ...s, status: "synthesizing" };
-              case "verdict":
-                // Credits changed server-side — nudge the header to refresh.
-                if (typeof window !== "undefined")
-                  window.dispatchEvent(new Event("consense:refresh"));
-                return { ...s, status: "complete", verdict: e.verdict };
-              case "error":
-                return { ...s, status: "error", error: e.message };
-              default:
-                return s;
-            }
-          }),
-        onError: (err) =>
-          setState((s) => ({
-            ...s,
-            status: "error",
-            error: err.message,
-            errorCode: (err as Error & { code?: string }).code,
-          })),
-      }
-    );
-  }, []);
+      cancelRef.current = streamAsk(
+        "",
+        { question, mode, modelIds, parentRunId },
+        {
+          onEvent: (e: AskEvent) =>
+            setState((s) => {
+              switch (e.type) {
+                case "run_started":
+                  return {
+                    ...s,
+                    runId: e.runId,
+                    order: e.modelIds,
+                    panel: Object.fromEntries(e.modelIds.map((m) => [m, "waiting"])),
+                  };
+                case "model_started":
+                  return { ...s, panel: { ...s.panel, [e.modelId]: "thinking" } };
+                case "model_done":
+                  return {
+                    ...s,
+                    panel: {
+                      ...s.panel,
+                      [e.answer.modelId]: e.answer.failed ? "failed" : "done",
+                    },
+                    answers: { ...s.answers, [e.answer.modelId]: e.answer },
+                  };
+                case "synthesizing":
+                  return { ...s, status: "synthesizing" };
+                case "verdict":
+                  // Credits changed server-side — nudge the header to refresh.
+                  if (typeof window !== "undefined")
+                    window.dispatchEvent(new Event("consense:refresh"));
+                  return { ...s, status: "complete", verdict: e.verdict };
+                case "error":
+                  return { ...s, status: "error", error: e.message };
+                default:
+                  return s;
+              }
+            }),
+          onError: (err) =>
+            setState((s) => ({
+              ...s,
+              status: "error",
+              error: err.message,
+              errorCode: (err as Error & { code?: string }).code,
+            })),
+        }
+      );
+    },
+    []
+  );
 
   return { state, ask, reset };
 }

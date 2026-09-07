@@ -46,6 +46,7 @@ export function VerdictCard({
   runId,
   owned = false,
   onRerun,
+  onFollowUp,
   question,
   mode,
   canExport = false,
@@ -56,12 +57,14 @@ export function VerdictCard({
   runId?: string;
   owned?: boolean;
   onRerun?: (mode: Mode) => void;
+  onFollowUp?: (question: string) => void;
   question?: string;
   mode?: Mode;
   canExport?: boolean;
 }) {
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
+  const [followUp, setFollowUp] = useState("");
   const ordered = order
     .map((id) => answers.find((a) => a.modelId === id))
     .filter((a): a is PanelAnswer => Boolean(a));
@@ -214,6 +217,37 @@ export function VerdictCard({
           ))}
         </div>
       </div>
+
+      {/* Follow-up (only on runs this session owns — needs a real run to thread from) */}
+      {owned && runId && onFollowUp && (
+        <div className="card p-5">
+          <h3 className="mb-3 text-sm font-semibold text-slate-300">Ask a follow-up</h3>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const trimmed = followUp.trim();
+              if (!trimmed) return;
+              onFollowUp(trimmed);
+              setFollowUp("");
+            }}
+            className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
+          >
+            <input
+              value={followUp}
+              onChange={(e) => setFollowUp(e.target.value)}
+              placeholder="e.g. What if the budget is half that?"
+              className="min-w-0 flex-1 rounded-lg border border-ink-line bg-ink-raised/40 px-3 py-2 text-sm outline-none placeholder:text-slate-600 focus:border-slate-600"
+            />
+            <button type="submit" className="btn-ghost shrink-0" disabled={!followUp.trim()}>
+              Ask →
+            </button>
+          </form>
+          <p className="mt-2 text-[11px] text-slate-600">
+            The panel sees this verdict as context, so you can push back or narrow the question
+            without repeating yourself.
+          </p>
+        </div>
+      )}
 
       {/* Trust signal */}
       <CalibrationNote />

@@ -224,6 +224,11 @@ export default function Home() {
           runId={state.runId}
           owned
           onRerun={(m) => submit(question, m)}
+          onFollowUp={(q) => {
+            const parentRunId = state.runId;
+            setQuestion(q);
+            ask(q, mode, panel.length ? panel : undefined, parentRunId);
+          }}
           question={question}
           mode={mode}
           canExport={tierAllowsExport(tier)}

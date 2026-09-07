@@ -2,6 +2,7 @@ import {
   MODE_CREDITS,
   MODES,
   defaultPanel,
+  followUpQuestion,
   getModel,
   id as makeId,
   modelTierFor,
@@ -16,7 +17,7 @@ import {
   type Verdict,
 } from "@consense/core";
 import { COOKIE, consumeCredits, ensureUser, getUserId } from "@/lib/session";
-import { createRun, logEvent, saveResult } from "@/lib/repo";
+import { createRun, getRun, logEvent, saveResult } from "@/lib/repo";
 import { calibrationCurve } from "@/lib/calibration";
 import { checkRateLimit, clientIp } from "@/lib/ratelimit";
 
@@ -86,6 +87,21 @@ export async function POST(req: Request): Promise<Response> {
       ? requested
       : defaultPanel(modelTierFor(user.tier as Tier));
 
+  // A follow-up: fold the parent's question + verdict into the prompt sent to
+  // the panel, but keep the stored `question` as just the follow-up text so
+  // history/share views stay readable. Only thread through a parent that's
+  // actually this user's and actually finished — anything else, ask fresh
+  // rather than failing the request over a stale or spoofed id.
+  let askQuestion = question;
+  let parentRunId: string | undefined;
+  if (body.parentRunId) {
+    const parent = await getRun(body.parentRunId);
+    if (parent && parent.userId === userId && parent.verdict) {
+      askQuestion = followUpQuestion(parent.question, parent.verdict.recommendation, question);
+      parentRunId = parent.id;
+    }
+  }
+
   const cost = MODE_CREDITS[mode as Mode];
   if (!(await consumeCredits(userId, cost))) {
     return Response.json(
@@ -95,8 +111,13 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const runId = makeId();
-  await createRun({ id: runId, userId, question, mode, modelIds });
-  logEvent({ id: makeId("ev"), userId, name: "ask_submitted", meta: { mode, tier: user.tier } });
+  await createRun({ id: runId, userId, question, mode, modelIds, parentRunId });
+  logEvent({
+    id: makeId("ev"),
+    userId,
+    name: "ask_submitted",
+    meta: { mode, tier: user.tier, followUp: Boolean(parentRunId) },
+  });
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
@@ -109,7 +130,7 @@ export async function POST(req: Request): Promise<Response> {
         let verdict: Verdict | undefined;
         try {
           const calibration = await calibrationCurve();
-          for await (const ev of runAsk({ question, mode, modelIds }, { runId, calibration })) {
+          for await (const ev of runAsk({ question: askQuestion, mode, modelIds }, { runId, calibration })) {
             if (ev.type === "model_done") answers.set(ev.answer.modelId, ev.answer);
             if (ev.type === "verdict") verdict = ev.verdict;
             send(ev);

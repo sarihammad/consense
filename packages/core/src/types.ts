@@ -123,6 +123,8 @@ export interface Run {
   isPublic: boolean;
   shareSlug?: string;
   userId?: string;
+  /** The run this one followed up on, if any (see prompts.ts's followUpQuestion). */
+  parentRunId?: string;
 }
 
 /* ------------------------------------------------------------------ *
@@ -143,4 +145,6 @@ export interface AskRequest {
   mode: Mode;
   /** Optional explicit panel; falls back to the default standard panel. */
   modelIds?: ModelId[];
+  /** Ask this as a follow-up to a previous run owned by the same user. */
+  parentRunId?: string;
 }
