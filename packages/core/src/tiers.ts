@@ -36,7 +36,7 @@ export const TIERS: Record<Tier, TierDef> = {
   pro: {
     id: "pro",
     label: "Pro",
-    price: 29,
+    price: 19,
     monthlyCredits: POWER_MONTHLY_CEILING,
     modes: MODES,
     features: [
