@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackLink } from "@/components/BackLink";
 
 export const metadata: Metadata = {
   title: "Privacy Policy · Consense",
@@ -19,6 +20,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function PrivacyPage() {
   return (
     <div className="pt-8 pb-16">
+      <BackLink href="/" label="Consense" />
       <h1 className="text-2xl font-semibold tracking-tight">Privacy Policy</h1>
       <p className="mt-1 text-xs text-slate-600">Last updated {UPDATED}</p>
       <p className="mt-4 max-w-prose text-sm leading-relaxed text-slate-400">

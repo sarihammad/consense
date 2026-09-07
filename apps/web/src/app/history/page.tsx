@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Run } from "@consense/core";
+import { BackLink } from "@/components/BackLink";
 import { MODE_META } from "@/components/ModeSelector";
 
 export default function HistoryPage() {
@@ -17,6 +18,7 @@ export default function HistoryPage() {
 
   return (
     <div className="pt-6">
+      <BackLink href="/" label="Consense" />
       <h1 className="mb-5 text-2xl font-semibold tracking-tight">History</h1>
 
       {runs === null && <p className="text-sm text-slate-500">Loading…</p>}

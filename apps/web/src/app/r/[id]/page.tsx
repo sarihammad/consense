@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { tierAllowsExport, type Tier } from "@consense/core";
 import { getRun } from "@/lib/repo";
 import { ensureUser, getUserId } from "@/lib/session";
+import { BackLink } from "@/components/BackLink";
 import { VerdictCard } from "@/components/VerdictCard";
 import { MODE_META } from "@/components/ModeSelector";
 
@@ -26,6 +27,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
 
   return (
     <div className="pt-6">
+      <BackLink href="/history" label="History" />
       <div className="mb-4">
         <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
           {MODE_META[run.mode].label} · {new Date(run.createdAt).toLocaleString()}

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getRunBySlug } from "@/lib/repo";
+import { BackLink } from "@/components/BackLink";
 import { VerdictCard } from "@/components/VerdictCard";
 
 export const runtime = "nodejs";
@@ -29,6 +30,7 @@ export default async function SharePage({ params }: { params: Promise<{ slug: st
 
   return (
     <div className="pt-6">
+      <BackLink href="/" label="Consense" />
       <div className="mb-4">
         <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
           Consense verdict · {run.mode}

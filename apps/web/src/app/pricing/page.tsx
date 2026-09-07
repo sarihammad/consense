@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { MODES, TIERS, tierAllowsCustomPanel, tierAllowsExport, type Tier } from "@consense/core";
+import { BackLink } from "@/components/BackLink";
 import { MODE_META } from "@/components/ModeSelector";
 
 const ORDER: Tier[] = ["free", "pro"];
@@ -140,6 +141,7 @@ export default function PricingPage() {
 
   return (
     <div className="pt-8">
+      <BackLink href="/" label="Consense" />
       <div className="mb-10 text-center">
         <h1 className="text-3xl font-semibold tracking-tight">Simple, honest pricing</h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
