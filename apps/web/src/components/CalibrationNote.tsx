@@ -28,8 +28,15 @@ export function CalibrationNote() {
       .catch(() => {});
   }, []);
 
-  if (!data || data.sampleSize === 0) return null;
-  const active = data.buckets.filter((b) => b.n > 0);
+  // Below this, a couple of scattered reports would show as one or two bars
+  // both reading "100%" — technically accurate, but reads as noise rather
+  // than a trend. Worth being honest about calibration only once there's
+  // enough of it to actually show one.
+  const MIN_SAMPLE_SIZE = 10;
+  const MIN_BUCKET_N = 3;
+  if (!data || data.sampleSize < MIN_SAMPLE_SIZE) return null;
+  const active = data.buckets.filter((b) => b.n >= MIN_BUCKET_N);
+  if (active.length === 0) return null;
 
   return (
     <div id="why-trust-the-number" className="card scroll-mt-6 p-5">
@@ -40,10 +47,10 @@ export function CalibrationNote() {
         </span>
       </div>
       <p className="mb-4 text-xs text-slate-500">
-        Share of past verdicts users reported as positive, grouped by the confidence we
-        showed. New confidence scores are tuned toward these reported outcomes. (A
-        positive outcome is the user&apos;s judgment, not proof the call was objectively
-        right; see how we define confidence above.)
+        Confidence bands with enough reported outcomes to mean something, and how often
+        those verdicts actually worked out. New confidence scores get tuned toward this —
+        though "worked out" is the user's own judgment, not proof the call was objectively
+        right.
       </p>
       <div className="space-y-2">
         {active.map((b) => (
