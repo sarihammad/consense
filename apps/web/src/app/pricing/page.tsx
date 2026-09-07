@@ -1,9 +1,77 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TIERS, type Tier } from "@consense/core";
+import { MODES, TIERS, tierAllowsCustomPanel, tierAllowsExport, type Tier } from "@consense/core";
+import { MODE_META } from "@/components/ModeSelector";
 
 const ORDER: Tier[] = ["free", "pro"];
+
+type Row = { label: string; free: React.ReactNode; pro: React.ReactNode };
+
+const CHECK = <span className="text-brand-soft">✓</span>;
+const DASH = <span className="text-slate-700">—</span>;
+
+const ROWS: Row[] = [
+  {
+    label: "Verdicts / month",
+    free: `${TIERS.free.monthlyCredits} / month`,
+    pro: "Unlimited (fair use)",
+  },
+  {
+    label: "Model panel",
+    free: "Fast 4-model lite panel",
+    pro: "Full frontier panel: GPT-5.1, Claude Opus 4.8, Gemini 3 Pro, DeepSeek V4 Pro",
+  },
+  {
+    label: "Modes",
+    free: MODES.filter((m) => TIERS.free.modes.includes(m))
+      .map((m) => MODE_META[m].label)
+      .join(", "),
+    pro: MODES.map((m) => MODE_META[m].label).join(", "),
+  },
+  {
+    label: "Custom panel picker",
+    free: tierAllowsCustomPanel("free") ? CHECK : DASH,
+    pro: tierAllowsCustomPanel("pro") ? CHECK : DASH,
+  },
+  {
+    label: "Export as Markdown",
+    free: tierAllowsExport("free") ? CHECK : DASH,
+    pro: tierAllowsExport("pro") ? CHECK : DASH,
+  },
+  { label: "History", free: "7-day", pro: "Unlimited" },
+  { label: "Shareable verdicts", free: CHECK, pro: CHECK },
+];
+
+function ComparisonTable() {
+  return (
+    <div className="mx-auto mt-14 max-w-2xl">
+      <h2 className="mb-4 text-center text-sm font-medium uppercase tracking-wider text-slate-500">
+        Compare plans
+      </h2>
+      <div className="overflow-x-auto rounded-xl border border-ink-line">
+        <table className="w-full min-w-[420px] border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-ink-line text-left text-slate-400">
+              <th className="p-3 font-medium">Feature</th>
+              <th className="p-3 text-center font-medium">Free</th>
+              <th className="p-3 text-center font-medium">Pro</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map((row) => (
+              <tr key={row.label} className="border-b border-ink-line/60 last:border-0">
+                <td className="p-3 text-slate-300">{row.label}</td>
+                <td className="p-3 text-center text-slate-400">{row.free}</td>
+                <td className="p-3 text-center text-slate-200">{row.pro}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 export default function PricingPage() {
   const [tier, setTier] = useState<Tier>("free");
@@ -146,6 +214,8 @@ export default function PricingPage() {
           );
         })}
       </div>
+
+      <ComparisonTable />
 
       <p className="mt-8 text-center text-xs text-slate-600">
         Subscribing means you agree to our{" "}
