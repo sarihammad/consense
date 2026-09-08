@@ -1,13 +1,7 @@
 "use client";
 
 import { tierAllowsMode, type Mode, type Tier } from "@consense/core";
-
-export const MODE_META: Record<Mode, { label: string; blurb: string }> = {
-  consensus: { label: "Consensus", blurb: "Merge every model into one verdict" },
-  debate: { label: "Debate", blurb: "Models critique each other, then synthesize" },
-  judge: { label: "Judge", blurb: "Score each answer, crown the best" },
-  board: { label: "Advisory Board", blurb: "Assigned expert roles, each weighs in" },
-};
+import { MODE_META } from "@/lib/modeMeta";
 
 const ORDER: Mode[] = ["consensus", "debate", "judge", "board"];
 

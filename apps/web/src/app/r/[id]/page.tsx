@@ -5,7 +5,7 @@ import { getRun } from "@/lib/repo";
 import { ensureUser, getUserId } from "@/lib/session";
 import { BackLink } from "@/components/BackLink";
 import { VerdictCard } from "@/components/VerdictCard";
-import { MODE_META } from "@/components/ModeSelector";
+import { MODE_META } from "@/lib/modeMeta";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

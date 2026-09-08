@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Run } from "@consense/core";
 import { BackLink } from "@/components/BackLink";
-import { MODE_META } from "@/components/ModeSelector";
+import { MODE_META } from "@/lib/modeMeta";
 
 export default function HistoryPage() {
   const [runs, setRuns] = useState<Run[] | null>(null);

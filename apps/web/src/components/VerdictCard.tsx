@@ -5,7 +5,7 @@ import { getModel, type Mode, type PanelAnswer, type Verdict } from "@consense/c
 import { track } from "@/lib/track";
 import { downloadMarkdown, verdictToMarkdown } from "@/lib/exportVerdict";
 import { ConfidenceMeter } from "./ConfidenceMeter";
-import { MODE_META } from "./ModeSelector";
+import { MODE_META } from "@/lib/modeMeta";
 import { ModelAnswer } from "./ModelAnswer";
 import { OutcomePrompt } from "./OutcomePrompt";
 import { CalibrationNote } from "./CalibrationNote";
