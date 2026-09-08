@@ -1,25 +1,16 @@
 import { useEffect, useState } from "react";
-import {
-  Linking,
-  ScrollView,
-  Share,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import {
   getModel,
+  tierAllowsExport,
   tierAllowsMode,
   type Mode,
   type PanelAnswer,
   type Tier,
-  type Verdict,
 } from "@consense/core";
 import { useConsense, type PanelState } from "../useConsense";
-import { API_BASE_URL } from "../config";
+import { VerdictView } from "../components/VerdictView";
 import { FONT } from "../theme";
 
 const MODES: { id: Mode; label: string }[] = [
@@ -82,6 +73,12 @@ export default function MainApp({
     const q = question.trim();
     if (!q || busy) return;
     ask(q, mode);
+  };
+
+  const followUp = (q: string) => {
+    const parentRunId = state.runId;
+    setQuestion(q);
+    ask(q, mode, parentRunId);
   };
 
   return (
@@ -189,7 +186,19 @@ export default function MainApp({
           </View>
         )}
         {showResult && state.verdict && (
-          <VerdictView verdict={state.verdict} state={state} getToken={getToken} />
+          <VerdictView
+            verdict={state.verdict}
+            answers={state.order
+              .map((id) => state.answers[id])
+              .filter((a): a is PanelAnswer => Boolean(a))}
+            question={question}
+            mode={mode}
+            runId={state.runId}
+            owned
+            canExport={tierAllowsExport(tier)}
+            onFollowUp={followUp}
+            getToken={getToken}
+          />
         )}
 
         {state.status === "idle" && !signedIn && (
@@ -226,132 +235,6 @@ function Panel({ state }: { state: ReturnType<typeof useConsense>["state"] }) {
       <Text style={[s.synth, { color: state.status === "synthesizing" ? "#8b7dff" : "#475569" }]}>
         {state.status === "synthesizing" ? "Synthesizing the verdict…" : "Synthesis"}
       </Text>
-    </View>
-  );
-}
-
-function VerdictView({
-  verdict,
-  state,
-  getToken,
-}: {
-  verdict: Verdict;
-  state: ReturnType<typeof useConsense>["state"];
-  getToken?: () => Promise<string | null>;
-}) {
-  const [sharing, setSharing] = useState(false);
-  const answers: PanelAnswer[] = state.order
-    .map((id) => state.answers[id])
-    .filter((a): a is PanelAnswer => Boolean(a));
-
-  const share = async () => {
-    if (!state.runId) return;
-    setSharing(true);
-    try {
-      const token = await getToken?.();
-      const res = await fetch(`${API_BASE_URL}/api/runs/${state.runId}/share`, {
-        method: "POST",
-        headers: token ? { authorization: `Bearer ${token}` } : {},
-      });
-      const data = await res.json();
-      await Share.share({ message: `https://www.consense.pro${data.url}` });
-    } catch {
-      /* the share sheet itself reports cancellation; a network failure just
-         means nothing opens, no need for a dedicated error state here */
-    } finally {
-      setSharing(false);
-    }
-  };
-
-  return (
-    <View>
-      <View style={s.card}>
-        <Text style={s.recLabel}>RECOMMENDATION</Text>
-        <Text style={s.rec}>{verdict.recommendation}</Text>
-        <View style={s.meterHeader}>
-          <Text style={s.meterLabel}>VERDICT CONFIDENCE</Text>
-          <Text style={s.meterValue}>{verdict.confidence}%</Text>
-        </View>
-        <View style={s.meterTrack}>
-          <View style={[s.meterFill, { width: `${verdict.confidence}%` }]} />
-        </View>
-        <Text style={s.aligned}>Models aligned · {verdict.agreementScore}%</Text>
-        {verdict.majority && <Text style={s.majority}>{verdict.majority}</Text>}
-      </View>
-
-      {verdict.missingInfo.length > 0 && (
-        <View style={s.card}>
-          <Text style={[s.sectionLabel, { color: "#38bdf8" }]}>◐ What would change this answer</Text>
-          {verdict.missingInfo.map((m, i) => (
-            <Text key={i} style={s.bullet}>
-              • {m}
-            </Text>
-          ))}
-        </View>
-      )}
-
-      {verdict.disagreements.length > 0 && (
-        <View style={s.card}>
-          <Text style={[s.sectionLabel, { color: "#fbbf24" }]}>⚠ Where they split</Text>
-          {verdict.disagreementSummary && (
-            <Text style={s.summaryText}>{verdict.disagreementSummary}</Text>
-          )}
-          {verdict.disagreements.map((d, i) => (
-            <Text key={i} style={s.bullet}>
-              <Text style={{ color: getModel(d.modelId)?.color ?? "#cbd5e1" }}>
-                {getModel(d.modelId)?.short ?? d.modelId}:{" "}
-              </Text>
-              {d.position}
-            </Text>
-          ))}
-        </View>
-      )}
-
-      {verdict.agreements.length > 0 && (
-        <View style={s.card}>
-          <Text style={[s.sectionLabel, { color: "#34d399" }]}>✓ Where they agreed</Text>
-          {verdict.agreements.map((a, i) => (
-            <Text key={i} style={s.bullet}>
-              • {a.statement}
-            </Text>
-          ))}
-        </View>
-      )}
-
-      {verdict.risks.length > 0 && (
-        <View style={s.card}>
-          <Text style={[s.sectionLabel, { color: "#f43f5e" }]}>⚑ Risks to watch</Text>
-          {verdict.risks.map((r, i) => (
-            <Text key={i} style={s.bullet}>
-              • {r}
-            </Text>
-          ))}
-        </View>
-      )}
-
-      <View style={s.card}>
-        <Text style={s.sectionLabel}>Read every model</Text>
-        {answers.map((a) => (
-          <View key={a.modelId} style={s.answerRow}>
-            <View style={[s.dot, { backgroundColor: getModel(a.modelId)?.color ?? "#94a3b8" }]} />
-            <View style={{ flex: 1 }}>
-              <Text style={[s.modelName, { color: getModel(a.modelId)?.color }]}>
-                {getModel(a.modelId)?.label ?? a.modelId}
-                {a.role ? ` · ${a.role}` : ""}
-              </Text>
-              <Text style={s.answerText}>
-                {a.failed ? "No response." : a.recommendation}
-              </Text>
-            </View>
-          </View>
-        ))}
-      </View>
-
-      {state.runId && (
-        <TouchableOpacity style={s.shareBtn} onPress={share} disabled={sharing}>
-          <Text style={s.shareBtnText}>{sharing ? "Sharing…" : "Share verdict"}</Text>
-        </TouchableOpacity>
-      )}
     </View>
   );
 }
@@ -411,31 +294,8 @@ const s = StyleSheet.create({
   modelName: { fontSize: 14, fontFamily: FONT.bold },
   panelState: { color: "#64748b", fontSize: 12, marginLeft: "auto" },
   synth: { marginTop: 12, fontSize: 13, borderTopWidth: 1, borderTopColor: "#1e222c", paddingTop: 12 },
-  recLabel: { color: "#8b7dff", fontSize: 11, fontFamily: FONT.bold, letterSpacing: 2, marginBottom: 8 },
-  rec: { color: "#f8fafc", fontSize: 19, fontFamily: FONT.bold, lineHeight: 26 },
-  meterHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginTop: 18 },
-  meterLabel: { color: "#64748b", fontSize: 11, fontFamily: FONT.bold, letterSpacing: 1 },
-  meterValue: { color: "#e7e9ee", fontSize: 24, fontFamily: FONT.bold },
-  meterTrack: { height: 10, backgroundColor: "rgba(0,0,0,0.4)", borderRadius: 999, marginTop: 6, overflow: "hidden" },
-  meterFill: { height: 10, backgroundColor: "#34d399", borderRadius: 999 },
-  aligned: { color: "#94a3b8", fontSize: 12, marginTop: 10 },
-  majority: { color: "#64748b", fontSize: 12, marginTop: 2 },
-  bullet: { color: "#cbd5e1", fontSize: 14, lineHeight: 21, marginBottom: 6 },
-  answerRow: { flexDirection: "row", gap: 10, paddingVertical: 8, alignItems: "flex-start" },
-  answerText: { color: "#94a3b8", fontSize: 13, marginTop: 3, lineHeight: 19 },
   advancedLink: { color: "#64748b", fontSize: 12, marginTop: 4, marginBottom: 14 },
-  summaryText: { color: "#94a3b8", fontSize: 13, lineHeight: 19, marginBottom: 8 },
   legalRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 28 },
   legalLink: { color: "#475569", fontSize: 12 },
   legalDot: { color: "#334155", fontSize: 12 },
-  shareBtn: {
-    borderWidth: 1,
-    borderColor: "#1e222c",
-    backgroundColor: "rgba(18,21,29,0.7)",
-    borderRadius: 12,
-    paddingVertical: 13,
-    alignItems: "center",
-    marginTop: 4,
-  },
-  shareBtnText: { color: "#c7bfff", fontFamily: FONT.bold, fontSize: 14 },
 });

@@ -50,7 +50,7 @@ export default function MainAppWithAuth() {
             onRunSettled={refresh}
           />
         )}
-        {tab === "history" && <HistoryScreen getToken={getTok} />}
+        {tab === "history" && <HistoryScreen getToken={getTok} tier={tier} />}
         {tab === "account" && (
           <AccountScreen
             tier={tier}
