@@ -2,14 +2,14 @@ import type { Mode } from "./types";
 import { MODES } from "./types";
 
 /** Subscription tiers (VISION.md §7). Stripe price IDs are layered on in the app. */
-export type Tier = "free" | "pro" | "power";
+export type Tier = "free" | "pro";
 
 export interface TierDef {
   id: Tier;
   label: string;
   /** Monthly price in USD; 0 for free. */
   price: number;
-  /** Monthly credit grant. Power is a very high fair-use ceiling. */
+  /** Monthly credit grant; a very high fair-use ceiling for paid tiers. */
   monthlyCredits: number;
   /** Which deliberation modes this tier can use. */
   modes: Mode[];
@@ -17,7 +17,7 @@ export interface TierDef {
   features: string[];
 }
 
-export const POWER_MONTHLY_CEILING = 100000;
+export const FAIR_USE_CEILING = 100000;
 
 export const TIERS: Record<Tier, TierDef> = {
   free: {
@@ -37,7 +37,7 @@ export const TIERS: Record<Tier, TierDef> = {
     id: "pro",
     label: "Pro",
     price: 19,
-    monthlyCredits: POWER_MONTHLY_CEILING,
+    monthlyCredits: FAIR_USE_CEILING,
     modes: MODES,
     features: [
       "Unlimited verdicts (fair use)",
@@ -46,25 +46,6 @@ export const TIERS: Record<Tier, TierDef> = {
       "Custom panel: choose which models deliberate",
       "Export any verdict as Markdown",
       "Unlimited history",
-    ],
-  },
-  // No longer sold as a separate tier (single $29 Pro now carries everything
-  // this used to gate) — kept defined, not deleted, so Tier stays a stable
-  // 3-value type for anything still keyed on it (RevenueCat entitlement
-  // constants, tier ranking, historical DB rows). Not offered on /pricing,
-  // and /api/billing/checkout rejects it. See tierAllowsCustomPanel/Export
-  // below, both now keyed on "not free" rather than "power" specifically.
-  power: {
-    id: "power",
-    label: "Power",
-    price: 29,
-    monthlyCredits: POWER_MONTHLY_CEILING,
-    modes: MODES,
-    features: [
-      "Everything in Pro",
-      "Unlimited verdicts (fair use)",
-      "Custom panel: choose which models deliberate",
-      "Export any verdict as Markdown",
     ],
   },
 };
@@ -100,16 +81,14 @@ export function modelTierFor(tier: Tier): "lite" | "standard" {
  * see apps/web/src/lib/subscriptions.ts for the reconciliation logic.
  */
 export const RC_ENTITLEMENT_PRO = "pro";
-export const RC_ENTITLEMENT_POWER = "power";
 
-const TIER_RANK: Record<Tier, number> = { free: 0, pro: 1, power: 2 };
+const TIER_RANK: Record<Tier, number> = { free: 0, pro: 1 };
 
 /** Highest tier granted by a set of active RevenueCat entitlement identifiers. */
 export function tierFromEntitlements(entitlementIds: string[]): Tier {
   let best: Tier = "free";
   for (const id of entitlementIds) {
-    const t: Tier | undefined =
-      id === RC_ENTITLEMENT_POWER ? "power" : id === RC_ENTITLEMENT_PRO ? "pro" : undefined;
+    const t: Tier | undefined = id === RC_ENTITLEMENT_PRO ? "pro" : undefined;
     if (t && TIER_RANK[t] > TIER_RANK[best]) best = t;
   }
   return best;

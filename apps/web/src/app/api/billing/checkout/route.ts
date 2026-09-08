@@ -32,8 +32,6 @@ export async function POST(req: Request): Promise<Response> {
   if (!userId) return Response.json({ error: "no session" }, { status: 401 });
 
   const { plan } = (await req.json().catch(() => ({}))) as { plan?: Tier };
-  // "power" is a retired tier (see tiers.ts) — Pro now carries everything it
-  // used to gate at one price, so it's no longer purchasable.
   if (plan !== "pro") {
     return Response.json({ error: "invalid plan" }, { status: 400 });
   }

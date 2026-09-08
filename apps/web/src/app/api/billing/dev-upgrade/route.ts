@@ -21,7 +21,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!userId) return Response.json({ error: "no session" }, { status: 401 });
 
   const { tier } = (await req.json().catch(() => ({}))) as { tier?: Tier };
-  if (tier !== "free" && tier !== "pro" && tier !== "power") {
+  if (tier !== "free" && tier !== "pro") {
     return Response.json({ error: "invalid tier" }, { status: 400 });
   }
 

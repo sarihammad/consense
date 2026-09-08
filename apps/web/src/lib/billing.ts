@@ -24,13 +24,12 @@ export function stripe(): Stripe {
 
 /** Map a paid tier to its configured Stripe price id. */
 export function priceIdFor(tier: Exclude<Tier, "free">): string | undefined {
-  return tier === "pro" ? process.env.STRIPE_PRICE_PRO : process.env.STRIPE_PRICE_POWER;
+  return tier === "pro" ? process.env.STRIPE_PRICE_PRO : undefined;
 }
 
 /** Reverse-map a Stripe price id back to a tier (used in the webhook). */
 export function tierForPriceId(priceId: string | undefined): Tier {
   if (priceId && priceId === process.env.STRIPE_PRICE_PRO) return "pro";
-  if (priceId && priceId === process.env.STRIPE_PRICE_POWER) return "power";
   return "free";
 }
 
