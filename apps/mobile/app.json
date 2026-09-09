@@ -25,8 +25,9 @@
       }
     },
     "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
+      "image": "./assets/splash-mobile.png",
+      "tabletImage": "./assets/splash-tablet.png",
+      "resizeMode": "cover",
       "backgroundColor": "#0b0d12"
     },
     "plugins": ["expo-fmt-consteval-fix"],
