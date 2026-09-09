@@ -9,6 +9,7 @@
     "newArchEnabled": true,
     "icon": "./assets/icon.png",
     "ios": {
+      "icon": "./assets/icon.png",
       "supportsTablet": true,
       "bundleIdentifier": "com.sarihammad.consense",
       "buildNumber": "1",
@@ -30,7 +31,12 @@
       "resizeMode": "cover",
       "backgroundColor": "#0b0d12"
     },
-    "plugins": ["expo-fmt-consteval-fix"],
+    "plugins": [
+      "expo-fmt-consteval-fix",
+      "expo-font",
+      "expo-secure-store",
+      "expo-web-browser"
+    ],
     "extra": {
       "eas": {
         "projectId": "ee16d7f6-0821-4b88-93a7-ed5969b72789"

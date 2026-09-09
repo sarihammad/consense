@@ -18,8 +18,9 @@
   "pnpm": {
     "onlyBuiltDependencies": ["esbuild"],
     "overrides": {
-      "react": "18.3.1",
-      "react-dom": "18.3.1"
-    }
+      "react": "19.1.4",
+      "react-dom": "19.1.4"
+    },
+    "_comment_overrides": "Web (Next 15.2) and mobile (Expo SDK 54 / RN 0.81, which hard-requires react ^19.1.0) are pinned to the exact same React version on purpose. The workspace's node-linker=hoisted (.npmrc, required for Metro's flat node_modules) can only cleanly hoist ONE version of a given package — two different majors here previously produced a genuinely broken, version-mismatched dependency graph (traced to a null React import inside Clerk's bundled code) that broke web's production build. One shared version removes the conflict at its root instead of fighting the hoisting behavior."
   }
 }
