@@ -80,7 +80,9 @@ export default function MainApp({
   const followUp = (q: string) => {
     const parentRunId = state.runId;
     setQuestion(q);
-    ask(q, mode, parentRunId);
+    // Follow-ups can't attach new images, so carry forward whatever was on
+    // the run being followed up on rather than silently dropping it.
+    ask(q, mode, parentRunId, imageUrls);
   };
 
   return (

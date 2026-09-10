@@ -77,6 +77,17 @@ export const MAX_IMAGES_PER_QUESTION = 3;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const ALLOWED_IMAGE_MIME_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
+/**
+ * How long an uploaded image is kept before a scheduled job deletes it (see
+ * apps/web's /api/cron/cleanup-images). Nothing in the product re-displays an
+ * attached image after the ask that used it — no history/verdict viewer — so
+ * there's no reason to keep it any longer than covers a realistic same-week
+ * follow-up or re-run. Short on purpose: images can carry sensitive personal
+ * content, and minimizing retention of that is the right default, not just a
+ * cost optimization.
+ */
+export const IMAGE_RETENTION_DAYS = 3;
+
 export function monthlyCreditsFor(tier: Tier): number {
   return TIERS[tier].monthlyCredits;
 }

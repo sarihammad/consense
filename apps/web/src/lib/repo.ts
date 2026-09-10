@@ -1,5 +1,5 @@
 import { db, schema } from "@/db/client";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNotNull, lt } from "drizzle-orm";
 import {
   AGREEMENT_VERSION,
   getModel,
@@ -163,6 +163,29 @@ export async function submitFeedback(input: {
     email: input.email ?? null,
     message: input.message,
   });
+}
+
+/* ------------------------------ images ------------------------------- */
+
+/** Runs with attached images older than the given cutoff — see
+ *  /api/cron/cleanup-images. Only ever reads/clears the imageUrls column,
+ *  never touches the rest of the run. */
+export async function findRunsWithImagesOlderThan(
+  cutoffEpochSeconds: number
+): Promise<{ id: string; imageUrls: string[] }[]> {
+  const rows = await db
+    .select({ id: schema.runs.id, imageUrls: schema.runs.imageUrls })
+    .from(schema.runs)
+    .where(and(isNotNull(schema.runs.imageUrls), lt(schema.runs.createdAt, cutoffEpochSeconds)));
+  return rows
+    .filter((r): r is { id: string; imageUrls: string } => Boolean(r.imageUrls))
+    .map((r) => ({ id: r.id, imageUrls: JSON.parse(r.imageUrls) as string[] }));
+}
+
+/** Clears a run's image URLs once the underlying blobs are deleted, so a
+ *  later cleanup pass doesn't try to delete them again. */
+export async function clearRunImages(id: string): Promise<void> {
+  await db.update(schema.runs).set({ imageUrls: null }).where(eq(schema.runs.id, id));
 }
 
 /* ----------------------------- events ------------------------------- */

@@ -42,6 +42,12 @@ export default function PrivacyPage() {
             history and shared links work.
           </li>
           <li>
+            <strong className="text-slate-300">Images you attach to a question</strong> (Pro
+            only): stored privately to generate that verdict, then automatically deleted a few
+            days later — see &ldquo;How long we keep it&rdquo; below. We don&apos;t build any
+            history or gallery of images you&apos;ve uploaded.
+          </li>
+          <li>
             <strong className="text-slate-300">Outcome feedback</strong>: if you tell us how a
             decision turned out (&ldquo;worked out / mixed / didn&apos;t&rdquo;), we store that
             against the run. This is optional and only used to improve confidence calibration.
@@ -64,8 +70,9 @@ export default function PrivacyPage() {
       <Section title="Who your data is shared with, and why">
         <p>
           Consense&apos;s entire product is built on sending your question to multiple AI models
-          and synthesizing their answers, which necessarily means your question text is sent to
-          whichever providers are on the panel for that request:
+          and synthesizing their answers, which necessarily means your question text — and any
+          image you attach to it — is sent to whichever providers are on the panel for that
+          request:
         </p>
         <ul className="list-disc space-y-1.5 pl-5">
           <li>OpenAI, Anthropic, Google, and/or DeepSeek: to generate each model&apos;s answer.</li>
@@ -73,7 +80,7 @@ export default function PrivacyPage() {
           <li>Stripe: payment processing for web subscriptions.</li>
           <li>RevenueCat, Apple, and Google: payment processing for mobile subscriptions.</li>
           <li>Neon: our database host, where the data described above is stored.</li>
-          <li>Vercel: hosts the application itself.</li>
+          <li>Vercel: hosts the application itself, and stores any images you attach (Vercel Blob).</li>
         </ul>
         <p>
           None of these providers receive more than what they need to do their specific job.
@@ -96,6 +103,11 @@ export default function PrivacyPage() {
           the app, or by contacting us) removes your data from our database. If you never signed
           in, clearing your cookies ends that anonymous session; nothing further to delete, since
           nothing was tied to an identity.
+        </p>
+        <p className="mt-3">
+          Images you attach to a question are the one exception: they&apos;re deleted
+          automatically within 3 days regardless of account status, since we don&apos;t use them
+          for anything past generating that one verdict.
         </p>
       </Section>
 

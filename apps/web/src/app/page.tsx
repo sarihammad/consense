@@ -279,7 +279,11 @@ export default function Home() {
               ]);
             }
             setQuestion(q);
-            ask(q, mode, panel.length ? panel : undefined, parentRunId);
+            // Follow-ups can't attach new images (no ImageAttach in the
+            // follow-up box), so carry forward whatever was on the run being
+            // followed up on — otherwise the panel silently loses the thing
+            // the follow-up is actually about.
+            ask(q, mode, panel.length ? panel : undefined, parentRunId, imageUrls);
           }}
           question={question}
           mode={mode}
