@@ -35,7 +35,7 @@ export function useConsense(getToken?: () => Promise<string | null>) {
   }, []);
 
   const ask = useCallback(
-    async (question: string, mode: Mode, parentRunId?: string) => {
+    async (question: string, mode: Mode, parentRunId?: string, imageUrls?: string[]) => {
       cancelRef.current?.();
       setState({ ...initial, status: "running" });
 
@@ -43,7 +43,7 @@ export function useConsense(getToken?: () => Promise<string | null>) {
 
       cancelRef.current = streamAsk(
         API_BASE_URL,
-        { question, mode, parentRunId },
+        { question, mode, parentRunId, imageUrls },
         {
           token,
           onEvent: (e: AskEvent) =>

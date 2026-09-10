@@ -35,7 +35,15 @@
       "expo-fmt-consteval-fix",
       "expo-font",
       "expo-secure-store",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Consense uses your photos to let you attach an image to a question.",
+          "cameraPermission": "Consense uses your camera to let you attach a photo to a question.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "extra": {
       "eas": {

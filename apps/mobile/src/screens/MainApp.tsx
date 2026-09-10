@@ -11,6 +11,7 @@ import {
 } from "@consense/core";
 import { useConsense, type PanelState } from "../useConsense";
 import { VerdictView } from "../components/VerdictView";
+import { ImageAttach } from "../components/ImageAttach";
 import { FONT } from "../theme";
 
 const MODES: { id: Mode; label: string }[] = [
@@ -60,6 +61,7 @@ export default function MainApp({
   const [question, setQuestion] = useState("");
   const [mode, setMode] = useState<Mode>("consensus");
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
 
   useEffect(() => {
     if (state.status === "complete" || state.status === "error") onRunSettled?.();
@@ -72,7 +74,7 @@ export default function MainApp({
   const submit = () => {
     const q = question.trim();
     if (!q || busy) return;
-    ask(q, mode);
+    ask(q, mode, undefined, imageUrls);
   };
 
   const followUp = (q: string) => {
@@ -149,6 +151,9 @@ export default function MainApp({
                 <Text style={s.advancedLink}>Need deeper analysis? Debate, Judge, Advisory Board →</Text>
               </TouchableOpacity>
             )}
+            <View style={s.attachRow}>
+              <ImageAttach onChange={setImageUrls} tier={tier} disabled={busy} getToken={getToken} />
+            </View>
             <TouchableOpacity
               style={[s.btn, (busy || !question.trim()) && s.btnDisabled]}
               onPress={submit}
@@ -161,12 +166,16 @@ export default function MainApp({
 
         {!busy && state.status !== "idle" && (
           <View style={s.qEcho}>
-            <Text style={s.qLabel}>QUESTION · {MODE_LABEL[mode].toUpperCase()}</Text>
+            <Text style={s.qLabel}>
+              QUESTION · {MODE_LABEL[mode].toUpperCase()}
+              {imageUrls.length > 0 ? ` · ${imageUrls.length} IMAGE${imageUrls.length === 1 ? "" : "S"}` : ""}
+            </Text>
             <Text style={s.qText}>{question}</Text>
             <TouchableOpacity
               onPress={() => {
                 reset();
                 setQuestion("");
+                setImageUrls([]);
               }}
             >
               <Text style={s.link}>New question</Text>
@@ -295,6 +304,7 @@ const s = StyleSheet.create({
   panelState: { color: "#64748b", fontSize: 12, marginLeft: "auto" },
   synth: { marginTop: 12, fontSize: 13, borderTopWidth: 1, borderTopColor: "#1e222c", paddingTop: 12 },
   advancedLink: { color: "#64748b", fontSize: 12, marginTop: 4, marginBottom: 14 },
+  attachRow: { marginBottom: 14 },
   legalRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 28 },
   legalLink: { color: "#475569", fontSize: 12 },
   legalDot: { color: "#334155", fontSize: 12 },
