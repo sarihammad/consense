@@ -7,6 +7,12 @@ import type { ModelDescriptor } from "../types";
  * JSON contract out of it. Only reached when the relevant key env var is set.
  */
 
+/** The literal model string to send over the wire — `apiModelId` when a
+ *  provider has renamed/retired `id` out from under a stable internal id. */
+function wireModel(model: ModelDescriptor): string {
+  return model.apiModelId ?? model.id;
+}
+
 export function keyFor(provider: ModelDescriptor["provider"]): string | undefined {
   switch (provider) {
     case "openai":
@@ -25,7 +31,7 @@ async function openai(model: ModelDescriptor, prompt: string, key: string): Prom
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: model.id,
+      model: wireModel(model),
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
     }),
@@ -44,7 +50,7 @@ async function anthropic(model: ModelDescriptor, prompt: string, key: string): P
       "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify({
-      model: model.id,
+      model: wireModel(model),
       max_tokens: 1500,
       messages: [{ role: "user", content: prompt }],
       // Server-executed search: Claude decides per-question whether it needs
@@ -62,7 +68,7 @@ async function anthropic(model: ModelDescriptor, prompt: string, key: string): P
 }
 
 async function google(model: ModelDescriptor, prompt: string, key: string): Promise<string> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model.id}:generateContent?key=${key}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${wireModel(model)}:generateContent?key=${key}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -81,7 +87,7 @@ async function deepseek(model: ModelDescriptor, prompt: string, key: string): Pr
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: model.id,
+      model: wireModel(model),
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
     }),

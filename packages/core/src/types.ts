@@ -33,6 +33,11 @@ export type Role =
 
 export interface ModelDescriptor {
   id: ModelId;
+  /** The literal model string sent to the provider's API, when it differs
+   *  from `id` — e.g. a provider renames/retires a model id but Consense
+   *  keeps its own stable internal id so historical runs still resolve a
+   *  label/color for it. Defaults to `id` when omitted. */
+  apiModelId?: string;
   provider: ProviderId;
   /** Human label shown in the UI, e.g. "Claude Opus 4.8". */
   label: string;

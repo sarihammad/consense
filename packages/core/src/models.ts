@@ -42,9 +42,17 @@ export const MODELS: ModelDescriptor[] = [
     color: "#4285f4",
   },
   {
+    // DeepSeek retired the separate V4 Pro model (Sept 14, 2026) — requests
+    // get silently rerouted to Flash and billed at Flash price regardless,
+    // so there's no longer a distinct frontier DeepSeek model to point at.
+    // Kept as "deepseek-v4-pro" internally (not renamed to match) so historical
+    // runs still resolve a label/color for it; apiModelId carries the real,
+    // current, vision-capable model over the wire. See deepseek-v4-flash below —
+    // both entries now genuinely point at the same underlying model.
     id: "deepseek-v4-pro",
+    apiModelId: "deepseek-flash",
     provider: "deepseek",
-    label: "DeepSeek V4 Pro",
+    label: "DeepSeek Flash",
     short: "DeepSeek",
     costWeight: 1,
     tier: "standard",
@@ -85,9 +93,13 @@ export const MODELS: ModelDescriptor[] = [
     color: "#4285f4",
   },
   {
+    // "deepseek-v4-flash" is itself now a legacy alias DeepSeek routes to
+    // deepseek-flash under the hood — pointing apiModelId at the canonical
+    // name directly rather than relying on the alias staying accepted.
     id: "deepseek-v4-flash",
+    apiModelId: "deepseek-flash",
     provider: "deepseek",
-    label: "DeepSeek V4 Flash",
+    label: "DeepSeek Flash",
     short: "DeepSeek",
     costWeight: 0.2,
     tier: "lite",
