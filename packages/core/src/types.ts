@@ -20,6 +20,14 @@ export const MODE_CREDITS: Record<Mode, number> = {
 
 export type ProviderId = "openai" | "anthropic" | "google" | "deepseek";
 
+/** One image attached to a question, pre-fetched and base64-encoded once by
+ *  the caller (see apps/web's /api/ask) so every panelist call reuses the
+ *  same bytes rather than each provider adapter re-fetching independently. */
+export interface ImageInput {
+  mimeType: string;
+  base64: string;
+}
+
 /** A stable identifier for a model in the registry (see models.ts). */
 export type ModelId = string;
 
@@ -130,6 +138,10 @@ export interface Run {
   userId?: string;
   /** The run this one followed up on, if any (see prompts.ts's followUpQuestion). */
   parentRunId?: string;
+  /** Blob URLs of images attached to the question, if any. Pro-only (see
+   *  tierAllowsImages) — images are re-fetched and base64-encoded per call,
+   *  so keeping the panel small matters more for cost than for text. */
+  imageUrls?: string[];
 }
 
 /* ------------------------------------------------------------------ *
@@ -152,4 +164,7 @@ export interface AskRequest {
   modelIds?: ModelId[];
   /** Ask this as a follow-up to a previous run owned by the same user. */
   parentRunId?: string;
+  /** Blob URLs of images attached to the question. Pro-only; the server
+   *  fetches and base64-encodes these once before fanning out to the panel. */
+  imageUrls?: string[];
 }

@@ -41,9 +41,10 @@ export const TIERS: Record<Tier, TierDef> = {
     modes: MODES,
     features: [
       "Unlimited verdicts (fair use)",
-      "The full frontier panel: GPT-5.1, Claude Opus 4.8, Gemini 3 Pro, DeepSeek V4 Pro",
+      "The full frontier panel: GPT-5.1, Claude Opus 4.8, Gemini 3 Pro, DeepSeek Flash",
       "All modes: Debate, Judge, Advisory Board",
       "Custom panel: choose which models deliberate",
+      "Attach images to your question",
       "Export any verdict as Markdown",
       "Unlimited history",
     ],
@@ -63,6 +64,18 @@ export function tierAllowsCustomPanel(tier: Tier): boolean {
 export function tierAllowsExport(tier: Tier): boolean {
   return tier !== "free";
 }
+
+/** Attaching images to a question is a paid feature — vision calls cost more
+ *  per request than text-only ones across every provider. */
+export function tierAllowsImages(tier: Tier): boolean {
+  return tier !== "free";
+}
+
+/** Hard caps enforced server-side regardless of tier, to bound cost and
+ *  request size. See apps/web's upload route and /api/ask. */
+export const MAX_IMAGES_PER_QUESTION = 3;
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export const ALLOWED_IMAGE_MIME_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
 export function monthlyCreditsFor(tier: Tier): number {
   return TIERS[tier].monthlyCredits;

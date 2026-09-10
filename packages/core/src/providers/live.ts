@@ -1,4 +1,5 @@
-import type { ModelDescriptor } from "../types";
+import type { ImageInput, ModelDescriptor } from "../types";
+import { anthropicUserContent, googleParts, openaiUserContent } from "./multimodal";
 
 /**
  * Live provider adapters. Direct REST calls (no SDK dependency) so the package
@@ -26,13 +27,18 @@ export function keyFor(provider: ModelDescriptor["provider"]): string | undefine
   }
 }
 
-async function openai(model: ModelDescriptor, prompt: string, key: string): Promise<string> {
+async function openai(
+  model: ModelDescriptor,
+  prompt: string,
+  key: string,
+  images: ImageInput[]
+): Promise<string> {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
     body: JSON.stringify({
       model: wireModel(model),
-      messages: [{ role: "user", content: prompt }],
+      messages: [{ role: "user", content: openaiUserContent(prompt, images) }],
       response_format: { type: "json_object" },
     }),
   });
@@ -41,7 +47,12 @@ async function openai(model: ModelDescriptor, prompt: string, key: string): Prom
   return json.choices?.[0]?.message?.content ?? "";
 }
 
-async function anthropic(model: ModelDescriptor, prompt: string, key: string): Promise<string> {
+async function anthropic(
+  model: ModelDescriptor,
+  prompt: string,
+  key: string,
+  images: ImageInput[]
+): Promise<string> {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -52,7 +63,7 @@ async function anthropic(model: ModelDescriptor, prompt: string, key: string): P
     body: JSON.stringify({
       model: wireModel(model),
       max_tokens: 1500,
-      messages: [{ role: "user", content: prompt }],
+      messages: [{ role: "user", content: anthropicUserContent(prompt, images) }],
       // Server-executed search: Claude decides per-question whether it needs
       // it (see prompts.ts), so this doesn't cost anything on most calls.
       // max_uses caps the worst case for a single panelist call.
@@ -67,13 +78,18 @@ async function anthropic(model: ModelDescriptor, prompt: string, key: string): P
   return json.content?.map((b: any) => b.text ?? "").join("") ?? "";
 }
 
-async function google(model: ModelDescriptor, prompt: string, key: string): Promise<string> {
+async function google(
+  model: ModelDescriptor,
+  prompt: string,
+  key: string,
+  images: ImageInput[]
+): Promise<string> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${wireModel(model)}:generateContent?key=${key}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
+      contents: [{ parts: googleParts(prompt, images) }],
       generationConfig: { responseMimeType: "application/json" },
     }),
   });
@@ -82,13 +98,19 @@ async function google(model: ModelDescriptor, prompt: string, key: string): Prom
   return json.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("") ?? "";
 }
 
-async function deepseek(model: ModelDescriptor, prompt: string, key: string): Promise<string> {
+async function deepseek(
+  model: ModelDescriptor,
+  prompt: string,
+  key: string,
+  images: ImageInput[]
+): Promise<string> {
   const res = await fetch("https://api.deepseek.com/chat/completions", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
     body: JSON.stringify({
       model: wireModel(model),
-      messages: [{ role: "user", content: prompt }],
+      // DeepSeek's Chat Completions API is OpenAI-compatible, images included.
+      messages: [{ role: "user", content: openaiUserContent(prompt, images) }],
       response_format: { type: "json_object" },
     }),
   });
@@ -97,16 +119,21 @@ async function deepseek(model: ModelDescriptor, prompt: string, key: string): Pr
   return json.choices?.[0]?.message?.content ?? "";
 }
 
-export async function liveComplete(model: ModelDescriptor, prompt: string, key: string): Promise<string> {
+export async function liveComplete(
+  model: ModelDescriptor,
+  prompt: string,
+  key: string,
+  images: ImageInput[] = []
+): Promise<string> {
   switch (model.provider) {
     case "openai":
-      return openai(model, prompt, key);
+      return openai(model, prompt, key, images);
     case "anthropic":
-      return anthropic(model, prompt, key);
+      return anthropic(model, prompt, key, images);
     case "google":
-      return google(model, prompt, key);
+      return google(model, prompt, key, images);
     case "deepseek":
-      return deepseek(model, prompt, key);
+      return deepseek(model, prompt, key, images);
   }
 }
 

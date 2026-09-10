@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   monthlyCreditsFor,
   higherTier,
+  tierAllowsImages,
   tierAllowsMode,
   tierFromEntitlements,
   TIERS,
@@ -38,6 +39,13 @@ describe("tierFromEntitlements", () => {
   });
   it("ignores unknown entitlement identifiers", () => {
     expect(tierFromEntitlements(["some_other_product"])).toBe("free");
+  });
+});
+
+describe("tierAllowsImages", () => {
+  it("gates image attachments to Pro", () => {
+    expect(tierAllowsImages("free")).toBe(false);
+    expect(tierAllowsImages("pro")).toBe(true);
   });
 });
 

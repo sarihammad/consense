@@ -71,6 +71,8 @@ export const runs = pgTable("runs", {
   shareSlug: text("share_slug").unique(),
   /** The run this one followed up on, if it was asked as a follow-up. */
   parentRunId: text("parent_run_id"),
+  /** Blob URLs of images attached to the question, if any (Pro-only). */
+  imageUrls: text("image_urls"), // JSON string[] | null
   createdAt: integer("created_at")
     .notNull()
     .default(sql`extract(epoch from now())::integer`),

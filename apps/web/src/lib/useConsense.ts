@@ -35,13 +35,19 @@ export function useConsense() {
   }, []);
 
   const ask = useCallback(
-    (question: string, mode: Mode, modelIds?: ModelId[], parentRunId?: string) => {
+    (
+      question: string,
+      mode: Mode,
+      modelIds?: ModelId[],
+      parentRunId?: string,
+      imageUrls?: string[]
+    ) => {
       cancelRef.current?.();
       setState({ ...initial, status: "running" });
 
       cancelRef.current = streamAsk(
         "",
-        { question, mode, modelIds, parentRunId },
+        { question, mode, modelIds, parentRunId, imageUrls },
         {
           onEvent: (e: AskEvent) =>
             setState((s) => {

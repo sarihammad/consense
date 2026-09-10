@@ -1,4 +1,4 @@
-import type { ModelDescriptor } from "../types";
+import type { ImageInput, ModelDescriptor } from "../types";
 import { mockAnswer, mockEmbed } from "./mock";
 import { keyFor, liveComplete, liveEmbed } from "./live";
 
@@ -22,10 +22,14 @@ export function isLive(model: ModelDescriptor): boolean {
  * synthesizes the JSON contract directly so the parser downstream is exercised
  * identically to the live path.
  */
-export async function complete(model: ModelDescriptor, prompt: string): Promise<string> {
+export async function complete(
+  model: ModelDescriptor,
+  prompt: string,
+  images: ImageInput[] = []
+): Promise<string> {
   if (isLive(model)) {
     const key = keyFor(model.provider)!;
-    return liveComplete(model, prompt, key);
+    return liveComplete(model, prompt, key, images);
   }
   // Mock: derive a structured answer from the question embedded in the prompt.
   const question = extractQuestion(prompt);

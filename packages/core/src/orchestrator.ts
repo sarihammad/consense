@@ -1,4 +1,4 @@
-import type { AskEvent, AskRequest, ModelDescriptor, PanelAnswer, Role } from "./types";
+import type { AskEvent, AskRequest, ImageInput, ModelDescriptor, PanelAnswer, Role } from "./types";
 import { defaultPanel, requireModel, SYNTHESIZER_MODEL_ID, SYNTHESIZER_MODEL_ID_LITE } from "./models";
 import { complete } from "./providers/index";
 import { critiquePrompt, panelistPrompt } from "./prompts";
@@ -44,11 +44,12 @@ async function runPanelist(
   model: ModelDescriptor,
   question: string,
   mode: AskRequest["mode"],
-  role?: Role
+  role: Role | undefined,
+  images: ImageInput[]
 ): Promise<PanelAnswer> {
   const start = Date.now();
   try {
-    const raw = await complete(model, panelistPrompt(question, mode, role));
+    const raw = await complete(model, panelistPrompt(question, mode, role), images);
     const p = parseAnswer(raw);
     return { modelId: model.id, ...p, role, latencyMs: Date.now() - start };
   } catch (e) {
@@ -90,6 +91,10 @@ export interface RunContext {
   runId: string;
   /** Learned confidence-calibration curve, computed by the app from outcomes. */
   calibration?: import("./calibration").CalibrationCurve;
+  /** Pre-fetched, base64-encoded images attached to the question (see
+   *  AskRequest.imageUrls) — fetched once by the caller so every panelist
+   *  reuses the same bytes instead of each provider re-fetching the URL. */
+  images?: ImageInput[];
 }
 
 /** The full ask pipeline as a stream of events. */
@@ -102,7 +107,8 @@ export async function* runAsk(req: AskRequest, ctx: RunContext): AsyncGenerator<
   const roles = req.mode === "board" ? assignRoles(models) : new Map<string, Role>();
   for (const m of models) yield { type: "model_started", modelId: m.id };
 
-  const tasks = models.map((m) => runPanelist(m, req.question, req.mode, roles.get(m.id)));
+  const images = ctx.images ?? [];
+  const tasks = models.map((m) => runPanelist(m, req.question, req.mode, roles.get(m.id), images));
   let answers: PanelAnswer[] = [];
   for await (const ans of asCompleted(tasks)) {
     answers.push(ans);

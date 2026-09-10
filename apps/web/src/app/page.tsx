@@ -7,6 +7,7 @@ import { useConsense } from "@/lib/useConsense";
 import { track } from "@/lib/track";
 import { ModeSelector } from "@/components/ModeSelector";
 import { MODE_META } from "@/lib/modeMeta";
+import { ImageAttach } from "@/components/ImageAttach";
 import { PanelPicker } from "@/components/PanelPicker";
 import { PanelStatus } from "@/components/PanelStatus";
 import { VerdictCard } from "@/components/VerdictCard";
@@ -47,6 +48,7 @@ export default function Home() {
   const [tier, setTier] = useState<Tier>("free");
   const [signedIn, setSignedIn] = useState(false);
   const [panel, setPanel] = useState<ModelId[]>([]);
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [thread, setThread] = useState<ThreadEntry[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -75,7 +77,7 @@ export default function Home() {
     setQuestion(trimmed);
     // Only send a custom panel when one is actually chosen; the server ignores
     // it anyway for the free tier and falls back to the default panel.
-    ask(trimmed, m, panel.length ? panel : undefined);
+    ask(trimmed, m, panel.length ? panel : undefined, undefined, imageUrls);
   };
 
   // Populate the prompt from a landing-page example without asking on the
@@ -157,6 +159,9 @@ export default function Home() {
               </button>
             </div>
           </div>
+          <div className="mt-3 border-t border-ink-line pt-3">
+            <ImageAttach onChange={setImageUrls} tier={tier} disabled={busy} />
+          </div>
         </div>
       )}
 
@@ -224,6 +229,7 @@ export default function Home() {
           <div className="flex-1">
             <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
               Question · {MODE_META[mode].label}
+              {imageUrls.length > 0 && ` · ${imageUrls.length} image${imageUrls.length === 1 ? "" : "s"} attached`}
             </div>
             <p className="mt-1 text-lg font-medium text-slate-200">{question}</p>
           </div>
@@ -233,6 +239,7 @@ export default function Home() {
               onClick={() => {
                 reset();
                 setQuestion("");
+                setImageUrls([]);
                 setThread([]);
               }}
             >

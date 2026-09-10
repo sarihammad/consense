@@ -1,4 +1,5 @@
 import {
+  MAX_IMAGES_PER_QUESTION,
   MODE_CREDITS,
   MODES,
   defaultPanel,
@@ -8,6 +9,7 @@ import {
   modelTierFor,
   runAsk,
   tierAllowsCustomPanel,
+  tierAllowsImages,
   tierAllowsMode,
   type AskRequest,
   type Mode,
@@ -21,6 +23,7 @@ import { createRun, getRun, logEvent, saveResult } from "@/lib/repo";
 import { calibrationCurve } from "@/lib/calibration";
 import { checkRateLimit, clientIp } from "@/lib/ratelimit";
 import { consumeAnonIpCredits } from "@/lib/anonQuota";
+import { fetchImages } from "@/lib/images";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -75,6 +78,14 @@ export async function POST(req: Request): Promise<Response> {
       { status: 402 }
     );
   }
+
+  // Attaching images is a Pro feature. Silently drop rather than reject when
+  // a Free user's request somehow carries them (e.g. a stale client) — the
+  // upload route itself is the real gate (it won't issue Free users a token
+  // to begin with), this is just defense-in-depth against a crafted request.
+  const imageUrls = tierAllowsImages(user.tier as Tier)
+    ? (body.imageUrls ?? []).slice(0, MAX_IMAGES_PER_QUESTION)
+    : [];
 
   // Panel selection: a custom (non-default) panel is a Pro feature. Validate
   // any provided ids against the registry so only real models get through, and
@@ -131,12 +142,12 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const runId = makeId();
-  await createRun({ id: runId, userId, question, mode, modelIds, parentRunId });
+  await createRun({ id: runId, userId, question, mode, modelIds, parentRunId, imageUrls });
   logEvent({
     id: makeId("ev"),
     userId,
     name: "ask_submitted",
-    meta: { mode, tier: user.tier, followUp: Boolean(parentRunId) },
+    meta: { mode, tier: user.tier, followUp: Boolean(parentRunId), images: imageUrls.length },
   });
 
   const encoder = new TextEncoder();
@@ -149,8 +160,14 @@ export async function POST(req: Request): Promise<Response> {
         const answers = new Map<string, PanelAnswer>();
         let verdict: Verdict | undefined;
         try {
-          const calibration = await calibrationCurve();
-          for await (const ev of runAsk({ question: askQuestion, mode, modelIds }, { runId, calibration })) {
+          const [calibration, images] = await Promise.all([
+            calibrationCurve(),
+            imageUrls.length ? fetchImages(imageUrls) : Promise.resolve([]),
+          ]);
+          for await (const ev of runAsk(
+            { question: askQuestion, mode, modelIds },
+            { runId, calibration, images }
+          )) {
             if (ev.type === "model_done") answers.set(ev.answer.modelId, ev.answer);
             if (ev.type === "verdict") verdict = ev.verdict;
             send(ev);
