@@ -79,14 +79,23 @@ export const ALLOWED_IMAGE_MIME_TYPES = ["image/png", "image/jpeg", "image/webp"
 
 /**
  * How long an uploaded image is kept before a scheduled job deletes it (see
- * apps/web's /api/cron/cleanup-images). Nothing in the product re-displays an
- * attached image after the ask that used it — no history/verdict viewer — so
- * there's no reason to keep it any longer than covers a realistic same-week
- * follow-up or re-run. Short on purpose: images can carry sensitive personal
- * content, and minimizing retention of that is the right default, not just a
- * cost optimization.
+ * apps/web's /api/cron/cleanup-images). Every ask — including a follow-up or
+ * a Debate re-run — re-fetches the image from Blob storage fresh each time
+ * rather than reusing cached bytes from an earlier call, so this window
+ * exists purely to keep that working for a follow-up asked shortly after the
+ * original, not to let anyone browse past uploads (there's no viewer for
+ * that). Most follow-ups happen the same day, so a day of headroom covers
+ * the realistic case; images can carry sensitive personal content, so
+ * minimizing retention beyond that is the right default, not just a cost
+ * optimization.
+ *
+ * The cleanup cron runs once daily (Vercel Hobby's cron frequency ceiling),
+ * so actual worst-case retention is closer to ~48h than a strict 24h — an
+ * image created just after a given day's run won't be swept until the run a
+ * full day later. Tighten the schedule in vercel.json if this project moves
+ * to a paid plan and that gap matters.
  */
-export const IMAGE_RETENTION_DAYS = 3;
+export const IMAGE_RETENTION_DAYS = 1;
 
 export function monthlyCreditsFor(tier: Tier): number {
   return TIERS[tier].monthlyCredits;

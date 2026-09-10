@@ -106,7 +106,7 @@ export default function PrivacyPage() {
         </p>
         <p className="mt-3">
           Images you attach to a question are the one exception: they&apos;re deleted
-          automatically within 3 days regardless of account status, since we don&apos;t use them
+          automatically within 2 days regardless of account status, since we don&apos;t use them
           for anything past generating that one verdict.
         </p>
       </Section>
