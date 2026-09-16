@@ -36,13 +36,13 @@ export function AuthControls() {
       <SignedOut>
         <Link
           href="/sign-in"
-          className="chip border-ink-line text-slate-400 transition-colors hover:border-slate-600 hover:text-slate-200"
+          className="chip border-ink-line text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-800"
         >
           Sign in
         </Link>
         <Link
           href="/sign-up"
-          className="chip border-brand/40 bg-brand/10 text-brand-soft transition-colors hover:bg-brand/20"
+          className="chip border-brand/40 bg-brand/10 text-brand-text transition-colors hover:bg-brand/20"
         >
           Sign up
         </Link>

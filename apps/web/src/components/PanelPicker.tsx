@@ -31,7 +31,7 @@ export function PanelPicker({
         type="button"
         onClick={() => setOpen(true)}
         disabled={disabled}
-        className="block text-xs text-slate-500 transition-colors hover:text-slate-300 disabled:opacity-50"
+        className="block text-xs text-slate-500 transition-colors hover:text-slate-700 disabled:opacity-50"
       >
         {allowed
           ? isDefault
@@ -44,9 +44,9 @@ export function PanelPicker({
 
   if (!allowed) {
     return (
-      <div className="rounded-xl border border-ink-line bg-ink-raised/40 p-3 text-[12px] text-slate-400">
+      <div className="rounded-xl border border-ink-line bg-ink-raised/40 p-3 text-[12px] text-slate-600">
         Choosing exactly which models deliberate is a{" "}
-        <Link href="/pricing" className="text-brand-soft hover:underline">
+        <Link href="/pricing" className="text-brand-text hover:underline">
           Pro feature
         </Link>
         . Free uses a fast 4-model panel; Pro unlocks the full frontier lineup and lets you
@@ -54,7 +54,7 @@ export function PanelPicker({
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="ml-2 text-slate-500 hover:text-slate-300"
+          className="ml-2 text-slate-500 hover:text-slate-700"
         >
           close
         </button>
@@ -77,7 +77,7 @@ export function PanelPicker({
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="text-[11px] text-slate-500 hover:text-slate-300"
+          className="text-[11px] text-slate-500 hover:text-slate-700"
         >
           done
         </button>
@@ -93,8 +93,8 @@ export function PanelPicker({
               onClick={() => toggle(m.id)}
               className={`chip transition-colors disabled:opacity-50 ${
                 on
-                  ? "border-brand/50 bg-brand/15 text-slate-100"
-                  : "border-ink-line text-slate-500 hover:text-slate-300"
+                  ? "border-brand/50 bg-brand/15 text-slate-900"
+                  : "border-ink-line text-slate-500 hover:text-slate-700"
               }`}
             >
               <span className="h-2 w-2 rounded-full" style={{ background: m.color }} />

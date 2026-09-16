@@ -15,11 +15,11 @@ export default function GlobalError({
 
   return (
     <div className="flex flex-col items-center justify-center pt-24 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/15 text-2xl text-rose-400">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/15 text-2xl text-rose-600">
         ⚠
       </div>
       <h1 className="mt-6 text-2xl font-semibold tracking-tight">Something broke</h1>
-      <p className="mt-2 max-w-sm text-sm text-slate-400">
+      <p className="mt-2 max-w-sm text-sm text-slate-600">
         An unexpected error occurred. Try again, or head back and start fresh.
       </p>
       <div className="mt-6 flex gap-2">

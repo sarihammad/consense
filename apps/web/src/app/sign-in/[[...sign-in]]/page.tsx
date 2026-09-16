@@ -16,7 +16,7 @@ export default function SignInPage() {
   if (!clerkConfigured()) redirect("/");
   return (
     <div className="flex flex-col items-center pb-16 pt-[8vh]">
-      <Link href="/" className="mb-8 text-[15px] font-semibold tracking-tight text-slate-200">
+      <Link href="/" className="mb-8 text-[15px] font-semibold tracking-tight text-slate-800">
         Consense
       </Link>
       <div className="w-full max-w-[400px]">

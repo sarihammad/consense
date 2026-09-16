@@ -29,10 +29,10 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
     <div className="pt-6">
       <BackLink href="/history" label="History" />
       <div className="mb-4">
-        <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
+        <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
           {MODE_META[run.mode].label} · {new Date(run.createdAt).toLocaleString()}
         </div>
-        <h1 className="mt-1 text-lg font-medium text-slate-200">{run.question}</h1>
+        <h1 className="mt-1 text-lg font-medium text-slate-800">{run.question}</h1>
       </div>
 
       <VerdictCard

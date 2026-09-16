@@ -11,8 +11,8 @@ const UPDATED = "August 2026";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-8">
-      <h2 className="text-lg font-semibold text-slate-100">{title}</h2>
-      <div className="mt-2 space-y-3 text-sm leading-relaxed text-slate-400">{children}</div>
+      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      <div className="mt-2 space-y-3 text-sm leading-relaxed text-slate-600">{children}</div>
     </section>
   );
 }
@@ -22,8 +22,8 @@ export default function TermsPage() {
     <div className="pt-8 pb-16">
       <BackLink href="/" label="Consense" />
       <h1 className="text-2xl font-semibold tracking-tight">Terms of Service</h1>
-      <p className="mt-1 text-xs text-slate-600">Last updated {UPDATED}</p>
-      <p className="mt-4 max-w-prose text-sm leading-relaxed text-slate-400">
+      <p className="mt-1 text-xs text-slate-400">Last updated {UPDATED}</p>
+      <p className="mt-4 max-w-prose text-sm leading-relaxed text-slate-600">
         These are the terms for using Consense, on the web or the mobile app. By using it, you
         agree to them.
       </p>
@@ -116,7 +116,7 @@ export default function TermsPage() {
       <Section title="Contact">
         <p>
           Questions about these terms:{" "}
-          <a href="mailto:support@consense.pro" className="text-brand-soft hover:underline">
+          <a href="mailto:support@consense.pro" className="text-brand-text hover:underline">
             support@consense.pro
           </a>
         </p>

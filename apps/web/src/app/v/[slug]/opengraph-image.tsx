@@ -29,9 +29,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#08090d",
+          background: "#f6f6fb",
           backgroundImage:
-            "radial-gradient(900px 500px at 50% -15%, rgba(109,94,252,0.35), transparent 55%)",
+            "radial-gradient(900px 500px at 50% -15%, rgba(109,94,252,0.16), transparent 55%)",
           fontFamily: "sans-serif",
         }}
       >
@@ -52,16 +52,16 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           >
             C
           </div>
-          <div style={{ fontSize: 30, fontWeight: 700, color: "#e7e9ee" }}>Consense</div>
+          <div style={{ fontSize: 30, fontWeight: 700, color: "#14141f" }}>Consense</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           {question && (
-            <div style={{ fontSize: 26, color: "#8b93a8", display: "flex" }}>
+            <div style={{ fontSize: 26, color: "#6b6b7c", display: "flex" }}>
               {question.length > 90 ? question.slice(0, 90) + "…" : question}
             </div>
           )}
-          <div style={{ fontSize: 44, fontWeight: 600, color: "#f8fafc", lineHeight: 1.25, display: "flex" }}>
+          <div style={{ fontSize: 44, fontWeight: 600, color: "#0b0b12", lineHeight: 1.25, display: "flex" }}>
             {recommendation.length > 140 ? recommendation.slice(0, 140) + "…" : recommendation}
           </div>
         </div>
@@ -75,15 +75,15 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                 gap: 10,
                 padding: "12px 24px",
                 borderRadius: 16,
-                background: "rgba(109,94,252,0.15)",
-                border: "1px solid rgba(109,94,252,0.35)",
+                background: "rgba(109,94,252,0.1)",
+                border: "1px solid rgba(109,94,252,0.3)",
               }}
             >
-              <span style={{ fontSize: 40, fontWeight: 700, color: "#c7bfff" }}>{confidence}%</span>
-              <span style={{ fontSize: 20, color: "#a99ce8" }}>confidence</span>
+              <span style={{ fontSize: 40, fontWeight: 700, color: "#5a4aef" }}>{confidence}%</span>
+              <span style={{ fontSize: 20, color: "#6d5efc" }}>confidence</span>
             </div>
           )}
-          <div style={{ fontSize: 20, color: "#5b6472" }}>Big decisions deserve more than one opinion.</div>
+          <div style={{ fontSize: 20, color: "#9b9baa" }}>Big decisions deserve more than one opinion.</div>
         </div>
       </div>
     ),

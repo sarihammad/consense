@@ -7,7 +7,7 @@ export default function NotFound() {
         ?
       </div>
       <h1 className="mt-6 text-2xl font-semibold tracking-tight">Nothing here</h1>
-      <p className="mt-2 max-w-sm text-sm text-slate-400">
+      <p className="mt-2 max-w-sm text-sm text-slate-600">
         This verdict doesn&apos;t exist, isn&apos;t public, or the link is off. It happens.
       </p>
       <Link href="/" className="btn-primary mt-6">

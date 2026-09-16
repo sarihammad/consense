@@ -64,11 +64,11 @@ export function Header() {
               fragile and low-value to advertise to a cold visitor —
               surfaced once there's an actual account behind it. */}
           {me?.signedIn && (
-            <Link href="/history" className="text-slate-400 transition-colors hover:text-slate-200">
+            <Link href="/history" className="text-slate-600 transition-colors hover:text-slate-800">
               History
             </Link>
           )}
-          <Link href="/pricing" className="text-slate-400 transition-colors hover:text-slate-200">
+          <Link href="/pricing" className="text-slate-600 transition-colors hover:text-slate-800">
             Pricing
           </Link>
         </div>
@@ -77,8 +77,8 @@ export function Header() {
             <span
               className={`chip ${
                 isPro
-                  ? "border-brand/40 bg-brand/15 text-brand-soft"
-                  : "border-ink-line text-slate-400"
+                  ? "border-brand/40 bg-brand/15 text-brand-text"
+                  : "border-ink-line text-slate-600"
               }`}
               title="Verdicts remaining this month"
             >

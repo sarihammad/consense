@@ -6,16 +6,20 @@ export default {
     extend: {
       colors: {
         ink: {
-          DEFAULT: "#08090d",
-          soft: "#0f1219",
-          raised: "#141824",
-          line: "#20242f",
-          hover: "#1a1e2a",
+          DEFAULT: "#f6f6fb",
+          soft: "#ffffff",
+          raised: "#f2f1f9",
+          line: "#eceaf5",
+          hover: "#ece9f9",
         },
         brand: {
           DEFAULT: "#6d5efc",
           soft: "#8b7dff",
           deep: "#4c3fd8",
+          /** High-contrast brand accent for text/links on the light surfaces
+           *  above — `soft` is tuned to pop against a near-black background
+           *  and fails contrast on white. */
+          text: "#5a4aef",
         },
       },
       fontFamily: {
@@ -24,7 +28,7 @@ export default {
       },
       boxShadow: {
         glow: "0 0 0 1px rgba(109,94,252,0.15), 0 20px 60px -20px rgba(109,94,252,0.35)",
-        card: "0 1px 0 rgba(255,255,255,0.03) inset, 0 24px 48px -24px rgba(0,0,0,0.7)",
+        card: "0 1px 2px rgba(32,32,74,0.04), 0 24px 48px -24px rgba(32,32,74,0.22)",
       },
       keyframes: {
         "fade-up": {

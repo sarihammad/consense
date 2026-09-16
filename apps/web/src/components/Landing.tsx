@@ -5,7 +5,7 @@ import { ConfidenceMeter } from "./ConfidenceMeter";
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-soft">
+    <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-text">
       {children}
     </div>
   );
@@ -28,9 +28,9 @@ function Section({
     <section id={id} className="mt-20 scroll-mt-20">
       <div className="mb-6 text-center">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-100">{title}</h2>
+        <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">{title}</h2>
         {subtitle && (
-          <p className="mx-auto mt-2 max-w-lg text-[14px] leading-relaxed text-slate-400">
+          <p className="mx-auto mt-2 max-w-lg text-[14px] leading-relaxed text-slate-600">
             {subtitle}
           </p>
         )}
@@ -50,7 +50,7 @@ export function ModelStrip() {
       </p>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
         {frontier.map((m) => (
-          <span key={m.id} className="flex items-center gap-2 text-sm font-medium text-slate-300">
+          <span key={m.id} className="flex items-center gap-2 text-sm font-medium text-slate-700">
             <span className="h-2 w-2 rounded-full" style={{ background: m.color }} />
             {m.label}
           </span>
@@ -60,7 +60,7 @@ export function ModelStrip() {
         Each model reasons independently: no model sees another&apos;s answer before submitting
         its own. Consense compares what they came up with after the fact.
       </p>
-      <p className="mx-auto mt-2 max-w-md text-[12px] leading-relaxed text-slate-600">
+      <p className="mx-auto mt-2 max-w-md text-[12px] leading-relaxed text-slate-400">
         This is Pro&apos;s panel. Free uses a faster, lighter lineup from the same four labs.
       </p>
     </div>
@@ -69,9 +69,9 @@ export function ModelStrip() {
 
 function Tag({ children, tone = "slate" }: { children: React.ReactNode; tone?: "slate" | "sky" | "amber" }) {
   const tones = {
-    slate: "border-ink-line text-slate-400",
-    sky: "border-sky-500/30 text-sky-400",
-    amber: "border-amber-500/30 text-amber-400",
+    slate: "border-ink-line text-slate-600",
+    sky: "border-sky-500/30 text-sky-600",
+    amber: "border-amber-500/30 text-amber-600",
   };
   return <span className={`chip ${tones[tone]}`}>{children}</span>;
 }
@@ -91,12 +91,12 @@ export function VerdictShowcase() {
           aria-hidden
         />
         <div className="mb-4 flex items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-soft">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-text">
             Recommendation
           </span>
-          <span className="chip ml-auto border-ink-line text-slate-400">Should I take the startup offer?</span>
+          <span className="chip ml-auto border-ink-line text-slate-600">Should I take the startup offer?</span>
         </div>
-        <p className="font-serif text-2xl leading-snug text-slate-50 sm:text-[1.7rem]">
+        <p className="font-serif text-2xl leading-snug text-slate-950 sm:text-[1.7rem]">
           Take the startup role, with conditions.
         </p>
 
@@ -107,7 +107,7 @@ export function VerdictShowcase() {
               Models aligned
             </div>
             <div className="text-3xl font-semibold tabular-nums">75%</div>
-            <p className="mt-1 text-[11px] leading-tight text-slate-600">
+            <p className="mt-1 text-[11px] leading-tight text-slate-400">
               3 of 4 models recommend accepting
             </p>
           </div>
@@ -115,15 +115,15 @@ export function VerdictShowcase() {
 
         <div className="mt-6 space-y-4 border-t border-ink-line pt-5">
           <div>
-            <p className="text-[13px] font-medium text-amber-400">⚠ Where they split</p>
-            <p className="mt-1 text-[13px] leading-relaxed text-slate-400">
+            <p className="text-[13px] font-medium text-amber-600">⚠ Where they split</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
               Claude weighs runway risk more heavily; GPT and Gemini place greater weight on
               career upside.
             </p>
           </div>
           <div>
-            <p className="text-[13px] font-medium text-sky-400">◐ What would change this answer</p>
-            <p className="mt-1 text-[13px] leading-relaxed text-slate-400">
+            <p className="text-[13px] font-medium text-sky-600">◐ What would change this answer</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
               Less than 12 months of runway, or materially worse equity terms.
             </p>
           </div>
@@ -136,16 +136,16 @@ export function VerdictShowcase() {
 
         <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-ink-line pt-5 text-[13px]">
           <span className="text-slate-500">Not sure a Consensus answer is enough?</span>
-          <span className="chip border-ink-line text-slate-400">Stress-test this verdict →</span>
+          <span className="chip border-ink-line text-slate-600">Stress-test this verdict →</span>
           <span className="text-slate-500">
-            confidence moved to <span className="font-semibold text-slate-300">82</span> after
+            confidence moved to <span className="font-semibold text-slate-700">82</span> after
             Debate, once models responded to each other&apos;s reasoning.
           </span>
         </div>
       </div>
       <p className="mt-4 text-center text-[13px] text-slate-500">
         This is the real verdict format.{" "}
-        <a href="#ask" className="text-brand-soft hover:underline">
+        <a href="#ask" className="text-brand-text hover:underline">
           Ask your own question ↑
         </a>
       </p>
@@ -177,9 +177,9 @@ export function HowItWorks() {
       <div className="grid gap-6 sm:grid-cols-3">
         {STEPS.map((s) => (
           <div key={s.n} className="text-center sm:text-left">
-            <div className="font-serif text-3xl text-brand-soft/70">{s.n}</div>
-            <h3 className="mt-1 text-sm font-semibold text-slate-200">{s.title}</h3>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-slate-400">{s.body}</p>
+            <div className="font-serif text-3xl text-brand-text/70">{s.n}</div>
+            <h3 className="mt-1 text-sm font-semibold text-slate-800">{s.title}</h3>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">{s.body}</p>
           </div>
         ))}
       </div>
@@ -201,7 +201,7 @@ export function WhyNotOneAI() {
       <div className="card overflow-hidden">
         <div className="grid grid-cols-2 border-b border-ink-line text-[11px] font-medium uppercase tracking-wider text-slate-500">
           <div className="px-4 py-2.5">One AI</div>
-          <div className="border-l border-ink-line px-4 py-2.5 text-brand-soft">Consense</div>
+          <div className="border-l border-ink-line px-4 py-2.5 text-brand-text">Consense</div>
         </div>
         {COMPARISON.map(([one, consense], i) => (
           <div
@@ -209,11 +209,11 @@ export function WhyNotOneAI() {
             className={`grid grid-cols-2 text-[13px] ${i > 0 ? "border-t border-ink-line" : ""}`}
           >
             <div className="px-4 py-3 text-slate-500">{one}</div>
-            <div className="border-l border-ink-line px-4 py-3 text-slate-200">{consense}</div>
+            <div className="border-l border-ink-line px-4 py-3 text-slate-800">{consense}</div>
           </div>
         ))}
       </div>
-      <p className="mx-auto mt-4 max-w-md text-center text-[13px] leading-relaxed text-slate-400">
+      <p className="mx-auto mt-4 max-w-md text-center text-[13px] leading-relaxed text-slate-600">
         One model can sound certain and still be wrong. Consense makes disagreement visible
         before you act.
       </p>
@@ -282,7 +282,7 @@ export function UseCases({ onPick }: { onPick: (q: string) => void }) {
                 <button
                   key={ex}
                   onClick={() => onPick(ex)}
-                  className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] text-slate-300 transition-colors hover:bg-white/5 hover:text-slate-100"
+                  className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] text-slate-700 transition-colors hover:bg-black/[0.04] hover:text-slate-900"
                 >
                   {ex}
                 </button>
@@ -330,9 +330,9 @@ export function ModesExplainer() {
       <div className="grid gap-4 sm:grid-cols-2">
         {MODES_EXPLAINED.map((mode) => (
           <div key={mode.m} className="card p-4">
-            <h3 className="text-sm font-semibold text-slate-200">{mode.title}</h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{mode.blurb}</p>
-            {mode.note && <p className="mt-2 text-[12px] leading-relaxed text-slate-600">{mode.note}</p>}
+            <h3 className="text-sm font-semibold text-slate-800">{mode.title}</h3>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-600">{mode.blurb}</p>
+            {mode.note && <p className="mt-2 text-[12px] leading-relaxed text-slate-400">{mode.note}</p>}
           </div>
         ))}
       </div>
@@ -365,13 +365,13 @@ export function TrustSection() {
       <div className="grid gap-4 sm:grid-cols-2">
         {TRUST_POINTS.map((p) => (
           <div key={p.title} className="card p-4">
-            <h3 className="text-sm font-semibold text-slate-200">{p.title}</h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{p.body}</p>
+            <h3 className="text-sm font-semibold text-slate-800">{p.title}</h3>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-600">{p.body}</p>
           </div>
         ))}
       </div>
-      <p className="mx-auto mt-6 max-w-lg text-center text-[13px] leading-relaxed text-slate-400">
-        <span className="font-medium text-slate-300">Confidence that explains itself. </span>
+      <p className="mx-auto mt-6 max-w-lg text-center text-[13px] leading-relaxed text-slate-600">
+        <span className="font-medium text-slate-700">Confidence that explains itself. </span>
         Consense weighs how strongly the panel&apos;s reasoning supports the verdict (model
         alignment, consistency, and the type of decision), then checks that against how similar
         past verdicts actually turned out. It isn&apos;t a guarantee of correctness; it&apos;s a
@@ -384,7 +384,7 @@ export function TrustSection() {
 export function SharingSection() {
   return (
     <Section eyebrow="Built to discuss" title="Share the reasoning, not just the answer">
-      <p className="mx-auto max-w-lg text-center text-[14px] leading-relaxed text-slate-400">
+      <p className="mx-auto max-w-lg text-center text-[14px] leading-relaxed text-slate-600">
         Every verdict can become a link: the recommendation, the disagreement, the risks, all of
         it. Easier to send a partner, co-founder, or friend than a two-thousand-word chat
         transcript, and easier to actually discuss.
@@ -400,21 +400,21 @@ export function PricingPreview() {
     <Section eyebrow="Simple pricing" title="Try it free. Upgrade when the decision matters.">
       <div className="mx-auto grid max-w-xl gap-4 sm:grid-cols-2">
         <div className="card p-5">
-          <div className="text-sm font-semibold text-slate-200">{free.label}</div>
+          <div className="text-sm font-semibold text-slate-800">{free.label}</div>
           <div className="mt-1 text-2xl font-semibold tabular-nums">$0</div>
-          <ul className="mt-3 space-y-1.5 text-[13px] text-slate-400">
+          <ul className="mt-3 space-y-1.5 text-[13px] text-slate-600">
             {free.features.slice(0, 3).map((f) => (
               <li key={f}>{f}</li>
             ))}
           </ul>
         </div>
         <div className="card border-brand/30 bg-brand/[0.03] p-5">
-          <div className="text-sm font-semibold text-brand-soft">{pro.label}</div>
+          <div className="text-sm font-semibold text-brand-text">{pro.label}</div>
           <div className="mt-1 text-2xl font-semibold tabular-nums">
             ${pro.price}
             <span className="text-sm font-normal text-slate-500">/mo</span>
           </div>
-          <ul className="mt-3 space-y-1.5 text-[13px] text-slate-400">
+          <ul className="mt-3 space-y-1.5 text-[13px] text-slate-600">
             {pro.features.slice(0, 3).map((f) => (
               <li key={f}>{f}</li>
             ))}
@@ -422,7 +422,7 @@ export function PricingPreview() {
         </div>
       </div>
       <div className="mt-5 text-center">
-        <Link href="/pricing" className="text-[13px] text-brand-soft hover:underline">
+        <Link href="/pricing" className="text-[13px] text-brand-text hover:underline">
           See full pricing →
         </Link>
       </div>
@@ -433,7 +433,7 @@ export function PricingPreview() {
 export function MobileAppsTeaser() {
   return (
     <Section eyebrow="On the way" title="Consense for iPhone and Android">
-      <p className="mx-auto max-w-md text-center text-[14px] leading-relaxed text-slate-400">
+      <p className="mx-auto max-w-md text-center text-[14px] leading-relaxed text-slate-600">
         The same 4-model panel, verdicts, and history, natively. Currently in development.
       </p>
       <div className="mt-5">
@@ -484,15 +484,15 @@ export function FAQSection() {
       <div className="space-y-2">
         {FAQS.map(([q, a]) => (
           <details key={q} className="card group p-4 open:bg-ink-raised/30">
-            <summary className="cursor-pointer list-none text-sm font-medium text-slate-200 marker:content-none">
+            <summary className="cursor-pointer list-none text-sm font-medium text-slate-800 marker:content-none">
               <span className="flex items-center justify-between gap-3">
                 {q}
-                <span className="shrink-0 text-slate-600 transition-transform group-open:rotate-45">
+                <span className="shrink-0 text-slate-400 transition-transform group-open:rotate-45">
                   +
                 </span>
               </span>
             </summary>
-            <p className="mt-2.5 text-[13px] leading-relaxed text-slate-400">{a}</p>
+            <p className="mt-2.5 text-[13px] leading-relaxed text-slate-600">{a}</p>
           </details>
         ))}
       </div>
@@ -503,7 +503,7 @@ export function FAQSection() {
 export function FinalCTA({ onAsk }: { onAsk: () => void }) {
   return (
     <section className="mt-20 text-center">
-      <h2 className="text-2xl font-semibold tracking-tight text-slate-100">
+      <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
         What are you deciding?
       </h2>
       <button onClick={onAsk} className="btn-primary mt-4">

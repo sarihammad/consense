@@ -35,7 +35,7 @@ export function FeedbackBox() {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="hover:text-slate-300 hover:underline">
+      <button type="button" onClick={() => setOpen(true)} className="hover:text-slate-700 hover:underline">
         Feedback
       </button>
     );
@@ -52,20 +52,20 @@ export function FeedbackBox() {
         onChange={(e) => setMessage(e.target.value)}
         rows={3}
         placeholder="What's working, what's not, or just say hi."
-        className="w-full resize-none rounded-lg border border-ink-line bg-transparent p-2 text-xs text-slate-200 outline-none placeholder:text-slate-600"
+        className="w-full resize-none rounded-lg border border-ink-line bg-transparent p-2 text-xs text-slate-800 outline-none placeholder:text-slate-400"
       />
       <input
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         type="email"
         placeholder="Email (optional, if you want a reply)"
-        className="mt-2 w-full rounded-lg border border-ink-line bg-transparent p-2 text-xs text-slate-200 outline-none placeholder:text-slate-600"
+        className="mt-2 w-full rounded-lg border border-ink-line bg-transparent p-2 text-xs text-slate-800 outline-none placeholder:text-slate-400"
       />
       <div className="mt-2 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="text-[11px] text-slate-600 hover:text-slate-400"
+          className="text-[11px] text-slate-400 hover:text-slate-600"
         >
           Cancel
         </button>
@@ -79,7 +79,7 @@ export function FeedbackBox() {
         </button>
       </div>
       {status === "error" && (
-        <p className="mt-2 text-[11px] text-rose-400">Something went wrong, try again.</p>
+        <p className="mt-2 text-[11px] text-rose-600">Something went wrong, try again.</p>
       )}
     </div>
   );

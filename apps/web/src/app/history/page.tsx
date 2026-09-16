@@ -25,7 +25,7 @@ export default function HistoryPage() {
       {runs?.length === 0 && (
         <div className="card p-6 text-center text-sm text-slate-500">
           No questions yet.{" "}
-          <Link href="/" className="text-brand-soft hover:underline">
+          <Link href="/" className="text-brand-text hover:underline">
             Ask your first one →
           </Link>
         </div>
@@ -37,7 +37,7 @@ export default function HistoryPage() {
             <Link
               href={run.verdict ? `/r/${run.id}` : "#"}
               className={`card flex items-center gap-4 p-4 transition-colors ${
-                run.verdict ? "hover:border-slate-600" : "cursor-default opacity-60"
+                run.verdict ? "hover:border-slate-400" : "cursor-default opacity-60"
               }`}
               aria-disabled={!run.verdict}
               onClick={(e) => {
@@ -45,7 +45,7 @@ export default function HistoryPage() {
               }}
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-slate-200">{run.question}</p>
+                <p className="truncate text-sm font-medium text-slate-800">{run.question}</p>
                 <p className="mt-0.5 text-xs text-slate-500">
                   {MODE_META[run.mode].label} · {new Date(run.createdAt).toLocaleString()}
                   {!run.verdict && " · still running or failed"}
@@ -56,7 +56,7 @@ export default function HistoryPage() {
                   <div className="text-lg font-semibold tabular-nums">
                     {run.verdict.confidence}%
                   </div>
-                  <div className="text-[10px] uppercase tracking-wider text-slate-600">
+                  <div className="text-[10px] uppercase tracking-wider text-slate-400">
                     confidence
                   </div>
                 </div>

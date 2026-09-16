@@ -24,7 +24,7 @@ export function ConfidenceMeter({ value }: { value: number }) {
             onClick={() => setExplain((e) => !e)}
             aria-expanded={explain}
             aria-label="What does verdict confidence mean?"
-            className="rounded-full text-slate-600 normal-case tracking-normal hover:text-slate-400"
+            className="rounded-full text-slate-400 normal-case tracking-normal hover:text-slate-600"
           >
             ⓘ
           </button>
@@ -38,13 +38,13 @@ export function ConfidenceMeter({ value }: { value: number }) {
           agreed, how consistent and well-supported their reasoning was, and how
           verifiable the question is, discounted for known overconfidence, then checked
           against{" "}
-          <a href="#why-trust-the-number" className="text-brand-soft hover:underline">
+          <a href="#why-trust-the-number" className="text-brand-text hover:underline">
             how past verdicts at this level actually turned out
           </a>
           .
         </p>
       )}
-      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-black/40">
+      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-black/[0.06]">
         <div
           className="h-full rounded-full transition-[width] duration-1000 ease-out"
           style={{

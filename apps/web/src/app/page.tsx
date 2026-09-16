@@ -104,11 +104,11 @@ export default function Home() {
           <h1 className="text-4xl font-semibold tracking-tight sm:text-[2.75rem]">
             Big decisions deserve
             <br className="sm:hidden" />{" "}
-            <span className="bg-gradient-to-r from-brand-soft via-indigo-300 to-sky-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-brand-deep via-indigo-700 to-sky-700 bg-clip-text text-transparent">
               more than one opinion.
             </span>
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-slate-400">
+          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-slate-600">
             Multiple LLMs reason independently. Consense compares their reasoning and gives you
             one clear recommendation, showing where they agree, disagree, and what could change
             the answer.
@@ -120,7 +120,7 @@ export default function Home() {
           full pitch below is for visitors who still need convincing. */}
       {idle && signedIn && (
         <div className="mb-8 animate-fade-up pt-[12vh] text-center">
-          <h1 className="text-2xl font-medium tracking-tight text-slate-200">
+          <h1 className="text-2xl font-medium tracking-tight text-slate-800">
             What are you deciding?
           </h1>
         </div>
@@ -141,7 +141,7 @@ export default function Home() {
             disabled={busy}
             rows={3}
             placeholder="What would you like help deciding?"
-            className="w-full resize-none bg-transparent text-lg leading-relaxed outline-none placeholder:text-slate-600 disabled:opacity-60"
+            className="w-full resize-none bg-transparent text-lg leading-relaxed outline-none placeholder:text-slate-400 disabled:opacity-60"
           />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-y-2">
             <div className="flex flex-wrap items-center gap-3">
@@ -149,7 +149,7 @@ export default function Home() {
               <PanelPicker value={panel} onChange={setPanel} tier={tier} disabled={busy} />
             </div>
             <div className="flex items-center gap-3">
-              <span className="hidden text-xs text-slate-600 sm:block">⌘↵ to ask</span>
+              <span className="hidden text-xs text-slate-400 sm:block">⌘↵ to ask</span>
               <button
                 className={`btn-primary ${question.trim() ? "shadow-glow" : ""}`}
                 onClick={() => submit()}
@@ -174,7 +174,7 @@ export default function Home() {
                 track("example_clicked", { example: ex });
                 submit(ex, mode);
               }}
-              className="chip border-ink-line text-slate-400 transition-colors hover:border-slate-600 hover:text-slate-200"
+              className="chip border-ink-line text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-800"
             >
               {ex}
             </button>
@@ -201,7 +201,7 @@ export default function Home() {
 
       {!idle && thread.length > 0 && (
         <details className="mt-6 rounded-xl border border-ink-line bg-ink-raised/30">
-          <summary className="cursor-pointer select-none px-4 py-2.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-300">
+          <summary className="cursor-pointer select-none px-4 py-2.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-700">
             {thread.length} earlier in this thread
           </summary>
           <ul className="space-y-1 px-2 pb-2">
@@ -212,8 +212,8 @@ export default function Home() {
                     href={`/r/${t.runId}`}
                     className="flex items-baseline gap-2 rounded-lg px-2.5 py-2 text-xs transition-colors hover:bg-ink-raised"
                   >
-                    <span className="max-w-[45%] shrink-0 truncate text-slate-300">{t.question}</span>
-                    <span className="min-w-0 truncate text-slate-600">→ {t.recommendation}</span>
+                    <span className="max-w-[45%] shrink-0 truncate text-slate-700">{t.question}</span>
+                    <span className="min-w-0 truncate text-slate-400">→ {t.recommendation}</span>
                   </Link>
                 ) : (
                   <span className="block px-2.5 py-2 text-xs text-slate-500">{t.question}</span>
@@ -227,11 +227,11 @@ export default function Home() {
       {!idle && (
         <div className="mb-4 mt-6 flex items-start gap-3">
           <div className="flex-1">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
               Question · {MODE_META[mode].label}
               {imageUrls.length > 0 && ` · ${imageUrls.length} image${imageUrls.length === 1 ? "" : "s"} attached`}
             </div>
-            <p className="mt-1 text-lg font-medium text-slate-200">{question}</p>
+            <p className="mt-1 text-lg font-medium text-slate-800">{question}</p>
           </div>
           {(showResult || state.status === "error") && (
             <button
@@ -253,7 +253,7 @@ export default function Home() {
 
       {state.status === "error" && (
         <div className="card animate-fade-up border-rose-500/30 bg-rose-500/5 p-5">
-          <p className="text-sm text-rose-300">{state.error || "Something went wrong."}</p>
+          <p className="text-sm text-rose-700">{state.error || "Something went wrong."}</p>
           {upgradeError && (
             <Link href="/pricing" className="btn-primary mt-3">
               See plans →
