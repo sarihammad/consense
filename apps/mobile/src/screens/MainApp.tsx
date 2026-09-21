@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import {
@@ -12,7 +12,11 @@ import {
 import { useConsense, type PanelState } from "../useConsense";
 import { VerdictView } from "../components/VerdictView";
 import { ImageAttach } from "../components/ImageAttach";
-import { FONT } from "../theme";
+import { ModelAvatar } from "../components/ModelAvatar";
+import { Logo } from "../components/Logo";
+import { ThemeToggle } from "../components/ThemeToggle";
+import { useTheme } from "../ThemeContext";
+import { CARD_SHADOW, FONT, RADIUS, SPACING, type Colors } from "../theme";
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "consensus", label: "Consensus" },
@@ -24,13 +28,6 @@ const MODES: { id: Mode; label: string }[] = [
 const MODE_LABEL: Record<Mode, string> = Object.fromEntries(
   MODES.map((m) => [m.id, m.label])
 ) as Record<Mode, string>;
-
-const DOT: Record<PanelState, string> = {
-  waiting: "#475569",
-  thinking: "#fbbf24",
-  done: "#34d399",
-  failed: "#f43f5e",
-};
 
 export interface MainAppProps {
   getToken?: () => Promise<string | null>;
@@ -57,6 +54,8 @@ export default function MainApp({
   monthlyCredits,
   onRunSettled,
 }: MainAppProps) {
+  const { mode: themeMode, colors: c } = useTheme();
+  const s = useMemo(() => makeStyles(c), [c]);
   const { state, ask, reset } = useConsense(getToken);
   const [question, setQuestion] = useState("");
   const [mode, setMode] = useState<Mode>("consensus");
@@ -87,27 +86,31 @@ export default function MainApp({
 
   return (
     <View style={s.root}>
-      <StatusBar style="light" />
+      <StatusBar style={themeMode === "dark" ? "light" : "dark"} />
       <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
         <View style={s.header}>
+          <Logo size={22} />
           <Text style={s.brand}>Consense</Text>
-          {credits !== null && (
-            <Text style={s.creditsPill}>
-              {tierLabel ? `${tierLabel} · ` : ""}
-              {credits >= 100000
-                ? "∞ left"
-                : tier === "free" && monthlyCredits !== null && credits >= monthlyCredits
-                  ? `${credits} free`
-                  : `${credits} left`}
-            </Text>
-          )}
+          <View style={s.headerRight}>
+            {credits !== null && (
+              <Text style={s.creditsPill}>
+                {tierLabel ? `${tierLabel} · ` : ""}
+                {credits >= 100000
+                  ? "∞ left"
+                  : tier === "free" && monthlyCredits !== null && credits >= monthlyCredits
+                    ? `${credits} free`
+                    : `${credits} left`}
+              </Text>
+            )}
+            <ThemeToggle />
+          </View>
         </View>
 
         {state.status === "idle" && !signedIn && (
           <>
             <Text style={s.tagline}>
               Big decisions deserve{" "}
-              <Text style={{ color: "#8b7dff" }}>more than one opinion.</Text>
+              <Text style={{ color: c.brandText }}>more than one opinion.</Text>
             </Text>
             <Text style={s.subtagline}>
               Multiple LLMs reason independently. Consense compares their
@@ -121,7 +124,8 @@ export default function MainApp({
             <TextInput
               style={s.input}
               placeholder="What would you like help deciding?"
-              placeholderTextColor="#475569"
+              placeholderTextColor={c.textTertiary}
+              keyboardAppearance={themeMode}
               multiline
               value={question}
               editable={!busy}
@@ -187,8 +191,8 @@ export default function MainApp({
 
         {busy && <Panel state={state} />}
         {state.status === "error" && (
-          <View style={[s.card, { borderColor: "#7f1d1d" }]}>
-            <Text style={{ color: "#fca5a5" }}>{state.error || "Something went wrong."}</Text>
+          <View style={[s.card, { borderColor: c.danger, backgroundColor: c.dangerSoft }]}>
+            <Text style={{ color: c.danger }}>{state.error || "Something went wrong."}</Text>
             {upgradeError && onUpgradePress && (
               <TouchableOpacity style={[s.btn, { marginTop: 12 }]} onPress={onUpgradePress}>
                 <Text style={s.btnText}>See plans</Text>
@@ -229,6 +233,14 @@ export default function MainApp({
 }
 
 function Panel({ state }: { state: ReturnType<typeof useConsense>["state"] }) {
+  const { colors: c } = useTheme();
+  const s = useMemo(() => makeStyles(c), [c]);
+  const DOT: Record<PanelState, string> = {
+    waiting: c.textTertiary,
+    thinking: c.warning,
+    done: c.success,
+    failed: c.danger,
+  };
   return (
     <View style={s.card}>
       <Text style={s.sectionLabel}>Convening the panel</Text>
@@ -237,77 +249,83 @@ function Panel({ state }: { state: ReturnType<typeof useConsense>["state"] }) {
         const st = state.panel[id] ?? "waiting";
         return (
           <View key={id} style={s.panelRow}>
-            <View style={[s.dot, { backgroundColor: DOT[st] }]} />
-            <Text style={[s.modelName, { color: m?.color ?? "#cbd5e1" }]}>{m?.label ?? id}</Text>
+            <ModelAvatar label={m?.short ?? id} color={m?.color ?? c.textTertiary} size={30} />
+            <Text style={[s.modelName, { color: m?.color ?? c.textPrimary }]}>{m?.label ?? id}</Text>
+            <View style={[s.stateDot, { backgroundColor: DOT[st] }]} />
             <Text style={s.panelState}>{st === "thinking" ? "reasoning…" : st}</Text>
           </View>
         );
       })}
-      <Text style={[s.synth, { color: state.status === "synthesizing" ? "#8b7dff" : "#475569" }]}>
+      <Text style={[s.synth, { color: state.status === "synthesizing" ? c.brandText : c.textTertiary }]}>
         {state.status === "synthesizing" ? "Synthesizing the verdict…" : "Synthesis"}
       </Text>
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#0b0d12" },
-  scroll: { padding: 18, paddingTop: 64, paddingBottom: 48 },
-  header: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 20 },
-  brand: { color: "#e7e9ee", fontSize: 17, fontFamily: FONT.bold },
-  creditsPill: {
-    marginLeft: "auto",
-    color: "#c7bfff",
-    fontSize: 12,
-    borderWidth: 1,
-    borderColor: "#1e222c",
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-  },
-  tagline: { color: "#e7e9ee", fontSize: 26, fontFamily: FONT.bold, marginBottom: 8, lineHeight: 32 },
-  subtagline: { color: "#94a3b8", fontSize: 14, lineHeight: 20, marginBottom: 18 },
-  card: {
-    backgroundColor: "rgba(18,21,29,0.7)",
-    borderWidth: 1,
-    borderColor: "#1e222c",
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 12,
-  },
-  input: { color: "#e7e9ee", fontSize: 17, minHeight: 70, textAlignVertical: "top" },
-  modeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14, marginBottom: 14 },
-  modeChip: {
-    borderWidth: 1,
-    borderColor: "#1e222c",
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  modeChipActive: { borderColor: "rgba(109,94,252,0.6)", backgroundColor: "rgba(109,94,252,0.15)" },
-  modeText: { color: "#94a3b8", fontSize: 12 },
-  modeTextActive: { color: "#c7bfff" },
-  btn: {
-    backgroundColor: "#6d5efc",
-    borderRadius: 12,
-    paddingVertical: 13,
-    alignItems: "center",
-  },
-  btnDisabled: { opacity: 0.4 },
-  btnText: { color: "#fff", fontFamily: FONT.bold, fontSize: 15 },
-  qEcho: { marginBottom: 12 },
-  qLabel: { color: "#475569", fontSize: 11, fontFamily: FONT.bold, letterSpacing: 1 },
-  qText: { color: "#e2e8f0", fontSize: 18, fontFamily: FONT.bold, marginTop: 4, marginBottom: 6 },
-  link: { color: "#8b7dff", fontSize: 13 },
-  sectionLabel: { color: "#94a3b8", fontSize: 13, fontFamily: FONT.bold, marginBottom: 10 },
-  panelRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 5 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  modelName: { fontSize: 14, fontFamily: FONT.bold },
-  panelState: { color: "#64748b", fontSize: 12, marginLeft: "auto" },
-  synth: { marginTop: 12, fontSize: 13, borderTopWidth: 1, borderTopColor: "#1e222c", paddingTop: 12 },
-  advancedLink: { color: "#64748b", fontSize: 12, marginTop: 4, marginBottom: 14 },
-  attachRow: { marginBottom: 14 },
-  legalRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 28 },
-  legalLink: { color: "#475569", fontSize: 12 },
-  legalDot: { color: "#334155", fontSize: 12 },
-});
+function makeStyles(c: Colors) {
+  return StyleSheet.create({
+    root: { flex: 1, backgroundColor: c.bg },
+    scroll: { padding: SPACING.lg + 2, paddingTop: 64, paddingBottom: 48 },
+    header: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 20 },
+    brand: { color: c.textPrimary, fontSize: 18, fontFamily: FONT.black },
+    headerRight: { marginLeft: "auto", flexDirection: "row", alignItems: "center", gap: 12 },
+    creditsPill: {
+      color: c.brandText,
+      fontSize: 12,
+      fontFamily: FONT.bold,
+      backgroundColor: c.brandSoft,
+      borderRadius: 999,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      overflow: "hidden",
+    },
+    tagline: { color: c.textPrimary, fontSize: 27, fontFamily: FONT.black, marginBottom: 8, lineHeight: 33 },
+    subtagline: { color: c.textSecondary, fontSize: 14, lineHeight: 20, marginBottom: 18 },
+    card: {
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.border,
+      borderRadius: RADIUS.lg,
+      padding: SPACING.lg,
+      marginBottom: SPACING.md,
+      ...CARD_SHADOW,
+    },
+    input: { color: c.textPrimary, fontSize: 17, minHeight: 70, textAlignVertical: "top" },
+    modeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14, marginBottom: 14 },
+    modeChip: {
+      borderWidth: 1,
+      borderColor: c.border,
+      backgroundColor: c.surfaceAlt,
+      borderRadius: 999,
+      paddingHorizontal: 13,
+      paddingVertical: 8,
+    },
+    modeChipActive: { borderColor: c.brand, backgroundColor: c.brand },
+    modeText: { color: c.textSecondary, fontSize: 12, fontFamily: FONT.bold },
+    modeTextActive: { color: c.textOnBrand },
+    btn: {
+      backgroundColor: c.brand,
+      borderRadius: RADIUS.md,
+      paddingVertical: 14,
+      alignItems: "center",
+    },
+    btnDisabled: { opacity: 0.4 },
+    btnText: { color: c.textOnBrand, fontFamily: FONT.bold, fontSize: 15 },
+    qEcho: { marginBottom: 12 },
+    qLabel: { color: c.textTertiary, fontSize: 11, fontFamily: FONT.bold, letterSpacing: 1 },
+    qText: { color: c.textPrimary, fontSize: 18, fontFamily: FONT.bold, marginTop: 4, marginBottom: 6 },
+    link: { color: c.brandText, fontSize: 13, fontFamily: FONT.bold },
+    sectionLabel: { color: c.textSecondary, fontSize: 13, fontFamily: FONT.bold, marginBottom: 10 },
+    panelRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
+    stateDot: { width: 8, height: 8, borderRadius: 4 },
+    modelName: { fontSize: 14, fontFamily: FONT.bold, flex: 1 },
+    panelState: { color: c.textTertiary, fontSize: 12 },
+    synth: { marginTop: 12, fontSize: 13, borderTopWidth: 1, borderTopColor: c.border, paddingTop: 12, fontFamily: FONT.bold },
+    advancedLink: { color: c.textTertiary, fontSize: 12, marginTop: 4, marginBottom: 14 },
+    attachRow: { marginBottom: 14 },
+    legalRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 28 },
+    legalLink: { color: c.textTertiary, fontSize: 12 },
+    legalDot: { color: c.borderStrong, fontSize: 12 },
+  });
+}

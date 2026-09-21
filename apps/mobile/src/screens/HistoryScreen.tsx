@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { fetchHistory, fetchRun } from "@consense/core/client";
 import { tierAllowsExport, type PanelAnswer, type Run, type Tier } from "@consense/core";
 import { API_BASE_URL } from "../config";
 import { VerdictView } from "../components/VerdictView";
-import { FONT } from "../theme";
+import { CARD_SHADOW, FONT, RADIUS, type Colors } from "../theme";
+import { useTheme } from "../ThemeContext";
 
 const MODE_LABEL: Record<string, string> = {
   consensus: "Consensus",
@@ -24,6 +25,8 @@ export default function HistoryScreen({
   onClose?: () => void;
   tier?: Tier;
 }) {
+  const { colors: c } = useTheme();
+  const s = useMemo(() => makeStyles(c), [c]);
   const [runs, setRuns] = useState<Run[] | null>(null);
   const [selected, setSelected] = useState<Run | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
@@ -61,7 +64,7 @@ export default function HistoryScreen({
       {selected ? (
         <DetailView run={selected} tier={tier} getToken={getToken} />
       ) : runs === null ? (
-        <ActivityIndicator color="#8b7dff" style={{ marginTop: 40 }} />
+        <ActivityIndicator color={c.brand} style={{ marginTop: 40 }} />
       ) : runs.length === 0 ? (
         <Text style={s.empty}>No questions yet. Ask your first one.</Text>
       ) : (
@@ -102,6 +105,8 @@ function DetailView({
   tier?: Tier;
   getToken?: () => Promise<string | null>;
 }) {
+  const { colors: c } = useTheme();
+  const s = useMemo(() => makeStyles(c), [c]);
   if (!run.verdict) return null;
   const answers: PanelAnswer[] = run.modelIds
     .map((id) => run.answers.find((a) => a.modelId === id))
@@ -131,8 +136,9 @@ function DetailView({
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#0b0d12", paddingTop: 56 },
+function makeStyles(c: Colors) {
+  return StyleSheet.create({
+  root: { flex: 1, backgroundColor: c.bg, paddingTop: 56 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -140,23 +146,25 @@ const s = StyleSheet.create({
     paddingHorizontal: 18,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: "#1e222c",
+    borderBottomColor: c.border,
   },
-  title: { color: "#e7e9ee", fontSize: 18, fontFamily: FONT.bold },
-  closeText: { color: "#8b7dff", fontSize: 14 },
-  empty: { color: "#64748b", fontSize: 14, textAlign: "center", marginTop: 40 },
+  title: { color: c.textPrimary, fontSize: 19, fontFamily: FONT.black },
+  closeText: { color: c.brandText, fontSize: 14, fontFamily: FONT.bold },
+  empty: { color: c.textTertiary, fontSize: 14, textAlign: "center", marginTop: 40 },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "rgba(18,21,29,0.7)",
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: "#1e222c",
-    borderRadius: 14,
+    borderColor: c.border,
+    borderRadius: RADIUS.md,
     padding: 14,
     marginBottom: 10,
+    ...CARD_SHADOW,
   },
-  question: { color: "#e2e8f0", fontSize: 15, fontFamily: FONT.bold, lineHeight: 20, marginBottom: 14 },
-  meta: { color: "#64748b", fontSize: 12, marginTop: 4 },
-  confidence: { color: "#c7bfff", fontSize: 18, fontFamily: FONT.bold },
-});
+  question: { color: c.textPrimary, fontSize: 15, fontFamily: FONT.bold, lineHeight: 20, marginBottom: 14 },
+  meta: { color: c.textTertiary, fontSize: 12, marginTop: 4 },
+  confidence: { color: c.brandText, fontSize: 18, fontFamily: FONT.black },
+  });
+}

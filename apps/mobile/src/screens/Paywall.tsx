@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { PurchasesOffering, PurchasesPackage } from "react-native-purchases";
 import { TIERS } from "@consense/core";
 import { getOffering, purchasePackage } from "../revenuecat";
 import { revenueCatConfigured } from "../config";
 import { API_BASE_URL } from "../config";
-import { FONT } from "../theme";
+import { CARD_SHADOW, FONT, RADIUS, type Colors } from "../theme";
+import { useTheme } from "../ThemeContext";
 
 export default function Paywall({
   getToken,
@@ -14,6 +15,8 @@ export default function Paywall({
   getToken?: () => Promise<string | null>;
   onClose: () => void;
 }) {
+  const { colors: c } = useTheme();
+  const s = useMemo(() => makeStyles(c), [c]);
   const [offering, setOffering] = useState<PurchasesOffering | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +68,7 @@ export default function Paywall({
           </Text>
         </View>
       ) : loading ? (
-        <ActivityIndicator color="#8b7dff" style={{ marginTop: 24 }} />
+        <ActivityIndicator color={c.brand} style={{ marginTop: 24 }} />
       ) : !offering ? (
         <Text style={s.notice}>No offerings available right now.</Text>
       ) : (
@@ -90,7 +93,7 @@ export default function Paywall({
                 onPress={() => buy(pkg)}
               >
                 {busy === pkg.identifier ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color={c.textOnBrand} />
                 ) : (
                   <Text style={s.btnText}>Subscribe</Text>
                 )}
@@ -121,36 +124,39 @@ export default function Paywall({
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#0b0d12", padding: 24, paddingTop: 72 },
+function makeStyles(c: Colors) {
+  return StyleSheet.create({
+  root: { flex: 1, backgroundColor: c.bg, padding: 24, paddingTop: 72 },
   closeBtn: { position: "absolute", top: 48, right: 20, padding: 8, zIndex: 1 },
-  closeText: { color: "#64748b", fontSize: 18 },
-  title: { color: "#e7e9ee", fontSize: 24, fontFamily: FONT.bold, textAlign: "center" },
-  subtitle: { color: "#94a3b8", fontSize: 13, textAlign: "center", marginTop: 6, marginBottom: 28 },
+  closeText: { color: c.textTertiary, fontSize: 18 },
+  title: { color: c.textPrimary, fontSize: 25, fontFamily: FONT.black, textAlign: "center" },
+  subtitle: { color: c.textSecondary, fontSize: 13, textAlign: "center", marginTop: 6, marginBottom: 28 },
   card: {
-    backgroundColor: "rgba(18,21,29,0.7)",
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: "#1e222c",
-    borderRadius: 16,
+    borderColor: c.border,
+    borderRadius: RADIUS.lg,
     padding: 18,
     marginBottom: 14,
+    ...CARD_SHADOW,
   },
-  planLabel: { color: "#e7e9ee", fontSize: 16, fontFamily: FONT.bold },
-  planPrice: { color: "#c7bfff", fontSize: 22, fontFamily: FONT.bold, marginTop: 4, marginBottom: 12 },
-  feature: { color: "#94a3b8", fontSize: 13, marginBottom: 4 },
-  btn: { backgroundColor: "#6d5efc", borderRadius: 12, paddingVertical: 13, alignItems: "center", marginTop: 12 },
+  planLabel: { color: c.textPrimary, fontSize: 16, fontFamily: FONT.bold },
+  planPrice: { color: c.brandText, fontSize: 22, fontFamily: FONT.black, marginTop: 4, marginBottom: 12 },
+  feature: { color: c.textSecondary, fontSize: 13, marginBottom: 4 },
+  btn: { backgroundColor: c.brand, borderRadius: RADIUS.md, paddingVertical: 13, alignItems: "center", marginTop: 12 },
   btnDisabled: { opacity: 0.5 },
-  btnText: { color: "#fff", fontFamily: FONT.bold, fontSize: 14 },
-  notice: { color: "#94a3b8", fontSize: 13, lineHeight: 19 },
-  error: { color: "#fca5a5", fontSize: 13, textAlign: "center", marginTop: 12 },
+  btnText: { color: c.textOnBrand, fontFamily: FONT.bold, fontSize: 14 },
+  notice: { color: c.textSecondary, fontSize: 13, lineHeight: 19 },
+  error: { color: c.danger, fontSize: 13, textAlign: "center", marginTop: 12 },
   renewalNotice: {
-    color: "#475569",
+    color: c.textTertiary,
     fontSize: 11,
     textAlign: "center",
     lineHeight: 16,
     marginTop: 20,
   },
   legalRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 10 },
-  legalLink: { color: "#64748b", fontSize: 12, textDecorationLine: "underline" },
-  legalDot: { color: "#334155", fontSize: 12 },
-});
+  legalLink: { color: c.textTertiary, fontSize: 12, textDecorationLine: "underline" },
+  legalDot: { color: c.borderStrong, fontSize: 12 },
+  });
+}

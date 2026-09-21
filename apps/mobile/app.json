@@ -11,6 +11,7 @@
     "ios": {
       "icon": "./assets/icon.png",
       "supportsTablet": true,
+      "usesAppleSignIn": true,
       "bundleIdentifier": "com.sarihammad.consense",
       "buildNumber": "1",
       "config": {
@@ -36,6 +37,8 @@
       "expo-font",
       "expo-secure-store",
       "expo-web-browser",
+      "expo-apple-authentication",
+      "@clerk/expo",
       [
         "expo-image-picker",
         {

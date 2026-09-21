@@ -1,6 +1,11 @@
 import { Component, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { FONT } from "./theme";
+import { DARK_COLORS, FONT } from "./theme";
+
+// Deliberately uses the fixed dark palette rather than useTheme() — a class
+// component can't use hooks, and an error boundary should have as few
+// dependencies on the rest of the app's state as possible (if ThemeContext
+// itself were what crashed, a theme-aware fallback would break too).
 
 /**
  * Without this, an uncaught render error in a release build shows the OS's
@@ -8,11 +13,11 @@ import { FONT } from "./theme";
  * this never fires (Expo's own red-screen overlay intercepts first); it only
  * matters for what a real user sees in production.
  */
-export class ErrorBoundary extends Component<{ children: ReactNode }, { crashed: boolean }> {
-  state = { crashed: false };
+export class ErrorBoundary extends Component<{ children: ReactNode }, { crashed: boolean; message: string }> {
+  state = { crashed: false, message: "" };
 
-  static getDerivedStateFromError() {
-    return { crashed: true };
+  static getDerivedStateFromError(error: unknown) {
+    return { crashed: true, message: String((error as Error)?.message ?? error).slice(0, 300) };
   }
 
   componentDidCatch(error: unknown) {
@@ -27,6 +32,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { crashed:
           <Text style={s.body}>
             Close and reopen Consense; your questions and account are unaffected.
           </Text>
+          <Text style={s.detail}>{this.state.message}</Text>
         </View>
       );
     }
@@ -37,14 +43,15 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { crashed:
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#0b0d12",
+    backgroundColor: DARK_COLORS.bg,
     alignItems: "center",
     justifyContent: "center",
     padding: 32,
   },
-  title: { color: "#e7e9ee", fontSize: 18, fontFamily: FONT.bold, textAlign: "center" },
+  title: { color: DARK_COLORS.textPrimary, fontSize: 18, fontFamily: FONT.bold, textAlign: "center" },
+  detail: { color: DARK_COLORS.textTertiary, fontSize: 11, textAlign: "center", marginTop: 16 },
   body: {
-    color: "#94a3b8",
+    color: DARK_COLORS.textSecondary,
     fontSize: 14,
     textAlign: "center",
     marginTop: 8,

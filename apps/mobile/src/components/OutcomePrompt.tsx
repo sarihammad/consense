@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { API_BASE_URL } from "../config";
-import { FONT } from "../theme";
+import { CARD_SHADOW, FONT, RADIUS, SPACING, type Colors } from "../theme";
+import { useTheme } from "../ThemeContext";
 
 type Result = "worked" | "partial" | "didnt";
 
@@ -23,6 +24,8 @@ export function OutcomePrompt({
   runId: string;
   getToken?: () => Promise<string | null>;
 }) {
+  const { colors: c } = useTheme();
+  const s = useMemo(() => makeStyles(c), [c]);
   const [saved, setSaved] = useState<Result | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -74,25 +77,29 @@ export function OutcomePrompt({
   );
 }
 
-const s = StyleSheet.create({
+function makeStyles(c: Colors) {
+  return StyleSheet.create({
   card: {
-    backgroundColor: "rgba(18,21,29,0.7)",
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: "#1e222c",
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 12,
+    borderColor: c.border,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.lg,
+    marginBottom: SPACING.md,
+    ...CARD_SHADOW,
   },
-  label: { color: "#94a3b8", fontSize: 13, marginBottom: 10 },
+  label: { color: c.textSecondary, fontSize: 13, marginBottom: 10 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
     borderWidth: 1,
-    borderColor: "#1e222c",
+    borderColor: c.border,
+    backgroundColor: c.surfaceAlt,
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
-  chipActive: { borderColor: "rgba(109,94,252,0.6)", backgroundColor: "rgba(109,94,252,0.15)" },
-  chipText: { color: "#94a3b8", fontSize: 12, fontFamily: FONT.bold },
-  chipTextActive: { color: "#c7bfff" },
-});
+  chipActive: { borderColor: c.brand, backgroundColor: c.brandSoft },
+  chipText: { color: c.textSecondary, fontSize: 12, fontFamily: FONT.bold },
+  chipTextActive: { color: c.brandText },
+  });
+}

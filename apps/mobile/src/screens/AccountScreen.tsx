@@ -1,6 +1,8 @@
+import { useMemo } from "react";
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { Tier } from "@consense/core";
-import { FONT } from "../theme";
+import { CARD_SHADOW, FONT, RADIUS, SPACING, type Colors } from "../theme";
+import { useTheme } from "../ThemeContext";
 
 export default function AccountScreen({
   tier,
@@ -17,6 +19,8 @@ export default function AccountScreen({
   onUpgradePress?: () => void;
   onSignOutPress?: () => void;
 }) {
+  const { mode, colors: c, toggle } = useTheme();
+  const s = useMemo(() => makeStyles(c), [c]);
   return (
     <View style={s.root}>
       <Text style={s.title}>Account</Text>
@@ -35,6 +39,18 @@ export default function AccountScreen({
             <Text style={s.btnText}>Upgrade to Pro</Text>
           </TouchableOpacity>
         )}
+      </View>
+
+      <View style={s.card}>
+        <View style={s.rowBetween}>
+          <View>
+            <Text style={s.planLabel}>Appearance</Text>
+            <Text style={s.creditsText}>{mode === "dark" ? "Dark" : "Light"}</Text>
+          </View>
+          <TouchableOpacity style={s.themeBtn} onPress={toggle}>
+            <Text style={s.themeBtnText}>{mode === "dark" ? "Switch to light" : "Switch to dark"}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {onSignOutPress && (
@@ -56,36 +72,49 @@ export default function AccountScreen({
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#0b0d12", padding: 18, paddingTop: 64 },
-  title: { color: "#e7e9ee", fontSize: 22, fontFamily: FONT.bold, marginBottom: 20 },
-  card: {
-    backgroundColor: "rgba(18,21,29,0.7)",
+function makeStyles(c: Colors) {
+  return StyleSheet.create({
+  root: { flex: 1, backgroundColor: c.bg, padding: SPACING.lg + 2, paddingTop: 64 },
+  rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  themeBtn: {
     borderWidth: 1,
-    borderColor: "#1e222c",
-    borderRadius: 16,
+    borderColor: c.border,
+    backgroundColor: c.surfaceAlt,
+    borderRadius: RADIUS.md,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  themeBtnText: { color: c.textSecondary, fontFamily: FONT.bold, fontSize: 12 },
+  title: { color: c.textPrimary, fontSize: 23, fontFamily: FONT.black, marginBottom: 20 },
+  card: {
+    backgroundColor: c.surface,
+    borderWidth: 1,
+    borderColor: c.border,
+    borderRadius: RADIUS.lg,
     padding: 18,
     marginBottom: 14,
+    ...CARD_SHADOW,
   },
-  planLabel: { color: "#e7e9ee", fontSize: 17, fontFamily: FONT.bold },
-  creditsText: { color: "#94a3b8", fontSize: 13, marginTop: 6 },
+  planLabel: { color: c.textPrimary, fontSize: 17, fontFamily: FONT.bold },
+  creditsText: { color: c.textSecondary, fontSize: 13, marginTop: 6 },
   btn: {
-    backgroundColor: "#6d5efc",
-    borderRadius: 12,
+    backgroundColor: c.brand,
+    borderRadius: RADIUS.md,
     paddingVertical: 13,
     alignItems: "center",
     marginTop: 16,
   },
-  btnText: { color: "#fff", fontFamily: FONT.bold, fontSize: 14 },
+  btnText: { color: c.textOnBrand, fontFamily: FONT.bold, fontSize: 14 },
   signOutBtn: {
     borderWidth: 1,
-    borderColor: "#1e222c",
-    borderRadius: 12,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+    borderRadius: RADIUS.md,
     paddingVertical: 13,
     alignItems: "center",
     marginTop: 4,
   },
-  signOutText: { color: "#94a3b8", fontFamily: FONT.bold, fontSize: 14 },
+  signOutText: { color: c.textSecondary, fontFamily: FONT.bold, fontSize: 14 },
   legalRow: {
     flexDirection: "row",
     justifyContent: "center",
@@ -93,6 +122,7 @@ const s = StyleSheet.create({
     marginTop: "auto",
     paddingBottom: 12,
   },
-  legalLink: { color: "#64748b", fontSize: 12, textDecorationLine: "underline" },
-  legalDot: { color: "#334155", fontSize: 12 },
-});
+  legalLink: { color: c.textTertiary, fontSize: 12, textDecorationLine: "underline" },
+  legalDot: { color: c.borderStrong, fontSize: 12 },
+  });
+}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
@@ -9,7 +9,8 @@ import {
   type Tier,
 } from "@consense/core";
 import { API_BASE_URL } from "../config";
-import { FONT } from "../theme";
+import { FONT, type Colors } from "../theme";
+import { useTheme } from "../ThemeContext";
 
 interface Attachment {
   id: string;
@@ -45,6 +46,8 @@ export function ImageAttach({
   disabled?: boolean;
   getToken?: () => Promise<string | null>;
 }) {
+  const { colors: c } = useTheme();
+  const s = useMemo(() => makeStyles(c), [c]);
   const [items, setItems] = useState<Attachment[]>([]);
   const allowed = tierAllowsImages(tier);
 
@@ -148,11 +151,12 @@ export function ImageAttach({
   );
 }
 
-const s = StyleSheet.create({
-  upsell: { color: "#64748b", fontSize: 12 },
+function makeStyles(c: Colors) {
+  return StyleSheet.create({
+  upsell: { color: c.textTertiary, fontSize: 12 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   thumbWrap: { width: 48, height: 48 },
-  thumb: { width: 48, height: 48, borderRadius: 8, borderWidth: 1, borderColor: "#1e222c" },
+  thumb: { width: 48, height: 48, borderRadius: 8, borderWidth: 1, borderColor: c.border },
   thumbUploading: { opacity: 0.5 },
   uploadingLabel: {
     position: "absolute",
@@ -162,7 +166,7 @@ const s = StyleSheet.create({
     bottom: 0,
     textAlign: "center",
     textAlignVertical: "center",
-    color: "#94a3b8",
+    color: c.textSecondary,
     fontSize: 12,
   },
   removeBtn: {
@@ -172,22 +176,24 @@ const s = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: "#12151d",
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: "#1e222c",
+    borderColor: c.border,
     alignItems: "center",
     justifyContent: "center",
   },
-  removeText: { color: "#94a3b8", fontSize: 9 },
+  removeText: { color: c.textSecondary, fontSize: 9 },
   addBtn: {
     width: 48,
     height: 48,
     borderRadius: 8,
     borderWidth: 1,
     borderStyle: "dashed",
-    borderColor: "#1e222c",
+    borderColor: c.borderStrong,
+    backgroundColor: c.surfaceAlt,
     alignItems: "center",
     justifyContent: "center",
   },
-  addText: { color: "#64748b", fontSize: 18, fontFamily: FONT.bold },
-});
+  addText: { color: c.textSecondary, fontSize: 18, fontFamily: FONT.bold },
+  });
+}

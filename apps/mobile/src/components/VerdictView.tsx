@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { getModel, verdictToMarkdown, type Mode, type PanelAnswer, type Verdict } from "@consense/core";
 import { API_BASE_URL } from "../config";
-import { FONT } from "../theme";
+import { CARD_SHADOW, FONT, RADIUS, SPACING, type Colors } from "../theme";
+import { useTheme } from "../ThemeContext";
 import { OutcomePrompt } from "./OutcomePrompt";
+import { ModelAvatar } from "./ModelAvatar";
+import { ConfidenceRing } from "./ConfidenceRing";
 
 /**
  * The single verdict renderer, used everywhere a verdict shows up (a fresh
@@ -31,6 +34,8 @@ export function VerdictView({
   onFollowUp?: (question: string) => void;
   getToken?: () => Promise<string | null>;
 }) {
+  const { colors: c } = useTheme();
+  const s = useMemo(() => makeStyles(c), [c]);
   const [sharing, setSharing] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [followUp, setFollowUp] = useState("");
@@ -72,25 +77,30 @@ export function VerdictView({
       <View style={s.card}>
         <Text style={s.recLabel}>RECOMMENDATION</Text>
         <Text style={s.rec}>{verdict.recommendation}</Text>
-        <View style={s.meterHeader}>
-          <Text style={s.meterLabel}>VERDICT CONFIDENCE</Text>
-          <Text style={s.meterValue}>{verdict.confidence}%</Text>
+
+        <View style={s.confidenceRow}>
+          <ConfidenceRing value={verdict.confidence} />
+          <View style={s.confidenceMeta}>
+            <Text style={s.meterLabel}>PANEL AGREEMENT</Text>
+            <Text style={s.aligned}>{verdict.agreementScore}% of models aligned</Text>
+            {verdict.majority && <Text style={s.majority}>{verdict.majority}</Text>}
+          </View>
         </View>
-        <View style={s.meterTrack}>
-          <View style={[s.meterFill, { width: `${verdict.confidence}%` }]} />
-        </View>
-        <Text style={s.aligned}>Models aligned · {verdict.agreementScore}%</Text>
-        {verdict.majority && <Text style={s.majority}>{verdict.majority}</Text>}
       </View>
 
       {owned && runId && <OutcomePrompt runId={runId} getToken={getToken} />}
 
       {verdict.missingInfo.length > 0 && (
         <View style={s.card}>
-          <Text style={[s.sectionLabel, { color: "#38bdf8" }]}>◐ What would change this answer</Text>
+          <View style={s.sectionHeader}>
+            <View style={[s.sectionIcon, { backgroundColor: c.infoSoft }]}>
+              <Text style={[s.sectionIconText, { color: c.info }]}>?</Text>
+            </View>
+            <Text style={s.sectionTitle}>What would change this answer</Text>
+          </View>
           {verdict.missingInfo.map((m, i) => (
             <Text key={i} style={s.bullet}>
-              • {m}
+              •  {m}
             </Text>
           ))}
         </View>
@@ -98,13 +108,18 @@ export function VerdictView({
 
       {verdict.disagreements.length > 0 && (
         <View style={s.card}>
-          <Text style={[s.sectionLabel, { color: "#fbbf24" }]}>⚠ Where they split</Text>
+          <View style={s.sectionHeader}>
+            <View style={[s.sectionIcon, { backgroundColor: c.warningSoft }]}>
+              <Text style={[s.sectionIconText, { color: c.warning }]}>!</Text>
+            </View>
+            <Text style={s.sectionTitle}>Where they split</Text>
+          </View>
           {verdict.disagreementSummary && (
             <Text style={s.summaryText}>{verdict.disagreementSummary}</Text>
           )}
           {verdict.disagreements.map((d, i) => (
             <Text key={i} style={s.bullet}>
-              <Text style={{ color: getModel(d.modelId)?.color ?? "#cbd5e1" }}>
+              <Text style={{ color: getModel(d.modelId)?.color ?? c.textPrimary, fontFamily: FONT.bold }}>
                 {getModel(d.modelId)?.short ?? d.modelId}:{" "}
               </Text>
               {d.position}
@@ -115,10 +130,15 @@ export function VerdictView({
 
       {verdict.agreements.length > 0 && (
         <View style={s.card}>
-          <Text style={[s.sectionLabel, { color: "#34d399" }]}>✓ Where they agreed</Text>
+          <View style={s.sectionHeader}>
+            <View style={[s.sectionIcon, { backgroundColor: c.successSoft }]}>
+              <Text style={[s.sectionIconText, { color: c.success }]}>✓</Text>
+            </View>
+            <Text style={s.sectionTitle}>Where they agreed</Text>
+          </View>
           {verdict.agreements.map((a, i) => (
             <Text key={i} style={s.bullet}>
-              • {a.statement}
+              •  {a.statement}
             </Text>
           ))}
         </View>
@@ -126,10 +146,15 @@ export function VerdictView({
 
       {verdict.risks.length > 0 && (
         <View style={s.card}>
-          <Text style={[s.sectionLabel, { color: "#f43f5e" }]}>⚑ Risks to watch</Text>
+          <View style={s.sectionHeader}>
+            <View style={[s.sectionIcon, { backgroundColor: c.dangerSoft }]}>
+              <Text style={[s.sectionIconText, { color: c.danger }]}>⚑</Text>
+            </View>
+            <Text style={s.sectionTitle}>Risks to watch</Text>
+          </View>
           {verdict.risks.map((r, i) => (
             <Text key={i} style={s.bullet}>
-              • {r}
+              •  {r}
             </Text>
           ))}
         </View>
@@ -139,7 +164,7 @@ export function VerdictView({
         <Text style={s.sectionLabel}>Read every model</Text>
         {answers.map((a) => (
           <View key={a.modelId} style={s.answerRow}>
-            <View style={[s.dot, { backgroundColor: getModel(a.modelId)?.color ?? "#94a3b8" }]} />
+            <ModelAvatar label={getModel(a.modelId)?.short ?? a.modelId} color={getModel(a.modelId)?.color ?? c.textTertiary} />
             <View style={{ flex: 1 }}>
               <Text style={[s.modelName, { color: getModel(a.modelId)?.color }]}>
                 {getModel(a.modelId)?.label ?? a.modelId}
@@ -157,7 +182,7 @@ export function VerdictView({
           <TextInput
             style={s.followUpInput}
             placeholder="e.g. What if the budget is half that?"
-            placeholderTextColor="#475569"
+            placeholderTextColor={c.textTertiary}
             value={followUp}
             onChangeText={setFollowUp}
           />
@@ -192,51 +217,56 @@ export function VerdictView({
   );
 }
 
-const s = StyleSheet.create({
+function makeStyles(c: Colors) {
+  return StyleSheet.create({
   card: {
-    backgroundColor: "rgba(18,21,29,0.7)",
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: "#1e222c",
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 12,
+    borderColor: c.border,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.lg,
+    marginBottom: SPACING.md,
+    ...CARD_SHADOW,
   },
-  recLabel: { color: "#8b7dff", fontSize: 11, fontFamily: FONT.bold, letterSpacing: 2, marginBottom: 8 },
-  rec: { color: "#f8fafc", fontSize: 19, fontFamily: FONT.bold, lineHeight: 26 },
-  meterHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginTop: 18 },
-  meterLabel: { color: "#64748b", fontSize: 11, fontFamily: FONT.bold, letterSpacing: 1 },
-  meterValue: { color: "#e7e9ee", fontSize: 24, fontFamily: FONT.bold },
-  meterTrack: { height: 10, backgroundColor: "rgba(0,0,0,0.4)", borderRadius: 999, marginTop: 6, overflow: "hidden" },
-  meterFill: { height: 10, backgroundColor: "#34d399", borderRadius: 999 },
-  aligned: { color: "#94a3b8", fontSize: 12, marginTop: 10 },
-  majority: { color: "#64748b", fontSize: 12, marginTop: 2 },
-  sectionLabel: { color: "#94a3b8", fontSize: 13, fontFamily: FONT.bold, marginBottom: 10 },
-  bullet: { color: "#cbd5e1", fontSize: 14, lineHeight: 21, marginBottom: 6 },
-  answerRow: { flexDirection: "row", gap: 10, paddingVertical: 8, alignItems: "flex-start" },
-  dot: { width: 10, height: 10, borderRadius: 5, marginTop: 4 },
+  recLabel: { color: c.brandText, fontSize: 11, fontFamily: FONT.bold, letterSpacing: 2, marginBottom: 8 },
+  rec: { color: c.textPrimary, fontSize: 20, fontFamily: FONT.black, lineHeight: 27 },
+  confidenceRow: { flexDirection: "row", alignItems: "center", gap: 18, marginTop: 18 },
+  confidenceMeta: { flex: 1 },
+  meterLabel: { color: c.textTertiary, fontSize: 11, fontFamily: FONT.bold, letterSpacing: 1 },
+  aligned: { color: c.textPrimary, fontSize: 14, fontFamily: FONT.bold, marginTop: 6 },
+  majority: { color: c.textSecondary, fontSize: 12, marginTop: 4 },
+  sectionLabel: { color: c.textSecondary, fontSize: 13, fontFamily: FONT.bold, marginBottom: 10 },
+  sectionHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
+  sectionIcon: { width: 26, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  sectionIconText: { fontSize: 13, fontFamily: FONT.black },
+  sectionTitle: { color: c.textPrimary, fontSize: 15, fontFamily: FONT.bold, flex: 1 },
+  bullet: { color: c.textSecondary, fontSize: 14, lineHeight: 21, marginBottom: 6 },
+  answerRow: { flexDirection: "row", gap: 12, paddingVertical: 8, alignItems: "flex-start" },
   modelName: { fontSize: 14, fontFamily: FONT.bold },
-  answerText: { color: "#94a3b8", fontSize: 13, marginTop: 3, lineHeight: 19 },
-  summaryText: { color: "#94a3b8", fontSize: 13, lineHeight: 19, marginBottom: 8 },
+  answerText: { color: c.textSecondary, fontSize: 13, marginTop: 3, lineHeight: 19 },
+  summaryText: { color: c.textSecondary, fontSize: 13, lineHeight: 19, marginBottom: 8 },
   followUpInput: {
     borderWidth: 1,
-    borderColor: "#1e222c",
-    borderRadius: 12,
-    color: "#e7e9ee",
+    borderColor: c.border,
+    backgroundColor: c.surfaceAlt,
+    borderRadius: RADIUS.md,
+    color: c.textPrimary,
     fontSize: 14,
     padding: 12,
     marginBottom: 10,
   },
-  btn: { backgroundColor: "#6d5efc", borderRadius: 12, paddingVertical: 13, alignItems: "center" },
+  btn: { backgroundColor: c.brand, borderRadius: RADIUS.md, paddingVertical: 13, alignItems: "center" },
   btnDisabled: { opacity: 0.4 },
-  btnText: { color: "#fff", fontFamily: FONT.bold, fontSize: 15 },
+  btnText: { color: c.textOnBrand, fontFamily: FONT.bold, fontSize: 15 },
   ghostBtn: {
     borderWidth: 1,
-    borderColor: "#1e222c",
-    backgroundColor: "rgba(18,21,29,0.7)",
-    borderRadius: 12,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+    borderRadius: RADIUS.md,
     paddingVertical: 13,
     paddingHorizontal: 18,
     alignItems: "center",
   },
-  ghostBtnText: { color: "#c7bfff", fontFamily: FONT.bold, fontSize: 14 },
-});
+  ghostBtnText: { color: c.brandText, fontFamily: FONT.bold, fontSize: 14 },
+  });
+}

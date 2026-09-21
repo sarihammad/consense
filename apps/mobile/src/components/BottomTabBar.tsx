@@ -1,18 +1,20 @@
+import { useMemo } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { FONT } from "../theme";
+import { FONT, type Colors } from "../theme";
+import { useTheme } from "../ThemeContext";
 
 export type TabId = "ask" | "history" | "account";
 
-const TABS: { id: TabId; label: string }[] = [
-  { id: "ask", label: "Ask" },
-  { id: "history", label: "History" },
-  { id: "account", label: "Account" },
+const TABS: { id: TabId; label: string; glyph: string }[] = [
+  { id: "ask", label: "Ask", glyph: "✦" },
+  { id: "history", label: "History", glyph: "↺" },
+  { id: "account", label: "Account", glyph: "◍" },
 ];
 
 /**
- * Text-only by design — a 2-3 item bar reads cleaner without icon glyphs
- * that risk rendering inconsistently, and the app's whole visual language
- * already leans on typography over iconography.
+ * A light pill-tab bar — each tab's glyph + label sits inside a filled
+ * rounded pill when active, echoing the rounded chip language used
+ * throughout the rest of the app (mode selector, filter chips).
  */
 export function BottomTabBar({
   active,
@@ -23,6 +25,8 @@ export function BottomTabBar({
   onChange: (tab: TabId) => void;
   showAccount: boolean;
 }) {
+  const { colors: c } = useTheme();
+  const s = useMemo(() => makeStyles(c), [c]);
   const tabs = TABS.filter((t) => t.id !== "account" || showAccount);
   return (
     <View style={s.bar}>
@@ -36,8 +40,10 @@ export function BottomTabBar({
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
           >
-            <Text style={[s.label, isActive && s.labelActive]}>{t.label}</Text>
-            <View style={[s.indicator, isActive && s.indicatorActive]} />
+            <View style={[s.pill, isActive && s.pillActive]}>
+              <Text style={[s.glyph, isActive && s.glyphActive]}>{t.glyph}</Text>
+              <Text style={[s.label, isActive && s.labelActive]}>{t.label}</Text>
+            </View>
           </TouchableOpacity>
         );
       })}
@@ -45,18 +51,30 @@ export function BottomTabBar({
   );
 }
 
-const s = StyleSheet.create({
+function makeStyles(c: Colors) {
+  return StyleSheet.create({
   bar: {
     flexDirection: "row",
     borderTopWidth: 1,
-    borderTopColor: "#1e222c",
-    backgroundColor: "#0b0d12",
+    borderTopColor: c.border,
+    backgroundColor: c.surface,
     paddingTop: 10,
     paddingBottom: 28,
+    paddingHorizontal: 10,
   },
-  tab: { flex: 1, alignItems: "center", gap: 8 },
-  label: { color: "#64748b", fontSize: 13, fontFamily: FONT.bold },
-  labelActive: { color: "#e7e9ee" },
-  indicator: { height: 2, width: 20, borderRadius: 999, backgroundColor: "transparent" },
-  indicatorActive: { backgroundColor: "#6d5efc" },
-});
+  tab: { flex: 1, alignItems: "center" },
+  pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  pillActive: { backgroundColor: c.brandSoft },
+  glyph: { color: c.textTertiary, fontSize: 13 },
+  glyphActive: { color: c.brandText },
+  label: { color: c.textTertiary, fontSize: 13, fontFamily: FONT.bold },
+  labelActive: { color: c.brandText },
+  });
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Linking,
@@ -11,8 +11,12 @@ import {
   View,
 } from "react-native";
 import * as WebBrowser from "expo-web-browser";
-import { useOAuth, useSignIn, useSignUp } from "@clerk/clerk-expo";
-import { FONT } from "../theme";
+import * as AppleAuthentication from "expo-apple-authentication";
+import { useSSO, useSignIn, useSignUp } from "@clerk/expo";
+import { useSignInWithApple } from "@clerk/expo/apple";
+import { FONT, type Colors } from "../theme";
+import { useTheme } from "../ThemeContext";
+import { Logo } from "../components/Logo";
 
 // Required once at module scope so the OAuth browser session can hand control
 // back to the app after Google/Apple sign-in completes (Clerk Expo quickstart).
@@ -22,6 +26,8 @@ type Mode = "sign-in" | "sign-up" | "verify";
 
 /** Standard email/password auth plus Google + Apple OAuth, via Clerk. */
 export default function AuthScreen() {
+  const { mode: themeMode, colors: c } = useTheme();
+  const s = useMemo(() => makeStyles(c), [c]);
   const [mode, setMode] = useState<Mode>("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,10 +35,10 @@ export default function AuthScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { signIn, setActive: setActiveSignIn, isLoaded: signInLoaded } = useSignIn();
-  const { signUp, setActive: setActiveSignUp, isLoaded: signUpLoaded } = useSignUp();
-  const { startOAuthFlow: startGoogleFlow } = useOAuth({ strategy: "oauth_google" });
-  const { startOAuthFlow: startAppleFlow } = useOAuth({ strategy: "oauth_apple" });
+  const { signIn } = useSignIn();
+  const { signUp } = useSignUp();
+  const { startSSOFlow } = useSSO();
+  const { startAppleAuthenticationFlow } = useSignInWithApple();
 
   const withBusy = useCallback(async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -48,37 +54,65 @@ export default function AuthScreen() {
 
   const doSignIn = () =>
     withBusy(async () => {
-      if (!signInLoaded) return;
-      const result = await signIn.create({ identifier: email, password });
-      if (result.status === "complete") await setActiveSignIn({ session: result.createdSessionId });
-      else setError("Additional verification required: check your email.");
+      const { error } = await signIn.password({ emailAddress: email, password });
+      if (error) {
+        setError(error.longMessage ?? error.message);
+      } else if (signIn.status === "complete") {
+        await signIn.finalize();
+      } else {
+        setError("Additional verification required: check your email.");
+      }
     });
 
   const doSignUp = () =>
     withBusy(async () => {
-      if (!signUpLoaded) return;
-      await signUp.create({ emailAddress: email, password });
-      await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
+      const { error } = await signUp.password({ emailAddress: email, password });
+      if (error) {
+        setError(error.longMessage ?? error.message);
+        return;
+      }
+      await signUp.verifications.sendEmailCode();
       setMode("verify");
     });
 
   const doVerify = () =>
     withBusy(async () => {
-      if (!signUpLoaded) return;
-      const result = await signUp.attemptEmailAddressVerification({ code });
-      if (result.status === "complete") await setActiveSignUp({ session: result.createdSessionId });
-      else setError("Invalid code. Try again.");
+      const { error } = await signUp.verifications.verifyEmailCode({ code });
+      if (error) {
+        setError(error.longMessage ?? error.message);
+      } else if (signUp.status === "complete") {
+        await signUp.finalize();
+      } else {
+        setError("Invalid code. Try again.");
+      }
     });
 
-  const doOAuth = (flow: typeof startGoogleFlow) =>
+  const doOAuth = (strategy: "oauth_google" | "oauth_apple") =>
     withBusy(async () => {
-      const { createdSessionId, setActive } = await flow();
+      const { createdSessionId, setActive } = await startSSOFlow({ strategy });
       if (createdSessionId && setActive) await setActive({ session: createdSessionId });
+    });
+
+  // Apple's native sheet first (no browser hop, works the same on iPad); if
+  // Clerk's native Apple config rejects it, fall back to the web OAuth flow.
+  const doApple = () =>
+    withBusy(async () => {
+      try {
+        const { createdSessionId, setActive } = await startAppleAuthenticationFlow();
+        if (createdSessionId && setActive) await setActive({ session: createdSessionId });
+      } catch (e: any) {
+        if (e?.code === "ERR_REQUEST_CANCELED") return;
+        const { createdSessionId, setActive } = await startSSOFlow({ strategy: "oauth_apple" });
+        if (createdSessionId && setActive) await setActive({ session: createdSessionId });
+      }
     });
 
   return (
     <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
-      <Text style={s.title}>Consense</Text>
+      <View style={s.titleRow}>
+        <Logo size={26} />
+        <Text style={s.title}>Consense</Text>
+      </View>
       <Text style={s.subtitle}>Big decisions deserve more than one opinion.</Text>
 
       {mode !== "verify" ? (
@@ -87,7 +121,8 @@ export default function AuthScreen() {
             <TextInput
               style={s.input}
               placeholder="Email"
-              placeholderTextColor="#475569"
+              placeholderTextColor={c.textTertiary}
+              keyboardAppearance={themeMode}
               autoCapitalize="none"
               keyboardType="email-address"
               value={email}
@@ -97,7 +132,8 @@ export default function AuthScreen() {
             <TextInput
               style={s.input}
               placeholder="Password"
-              placeholderTextColor="#475569"
+              placeholderTextColor={c.textTertiary}
+              keyboardAppearance={themeMode}
               secureTextEntry
               value={password}
               onChangeText={setPassword}
@@ -110,7 +146,7 @@ export default function AuthScreen() {
             onPress={mode === "sign-in" ? doSignIn : doSignUp}
           >
             {busy ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={c.textOnBrand} />
             ) : (
               <Text style={s.btnText}>{mode === "sign-in" ? "Sign in" : "Create account"}</Text>
             )}
@@ -128,30 +164,51 @@ export default function AuthScreen() {
             <View style={s.orLine} />
           </View>
 
-          <TouchableOpacity style={s.oauthBtn} onPress={() => doOAuth(startGoogleFlow)}>
+          <TouchableOpacity style={s.oauthBtn} onPress={() => doOAuth("oauth_google")}>
             <Text style={s.oauthText}>Continue with Google</Text>
           </TouchableOpacity>
           {Platform.OS === "ios" && (
-            <TouchableOpacity style={s.oauthBtnDark} onPress={() => doOAuth(startAppleFlow)}>
-              <Text style={s.oauthTextLight}>Continue with Apple</Text>
-            </TouchableOpacity>
+            <AppleAuthentication.AppleAuthenticationButton
+              buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+              buttonStyle={
+                themeMode === "dark"
+                  ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+                  : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+              }
+              cornerRadius={12}
+              style={s.appleBtn}
+              onPress={doApple}
+            />
           )}
         </>
       ) : (
         <>
+          <TouchableOpacity
+            style={s.backBtn}
+            onPress={() => {
+              setCode("");
+              setError(null);
+              setMode("sign-up");
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+          >
+            <Text style={s.backText}>‹ Back</Text>
+          </TouchableOpacity>
           <Text style={s.helper}>Enter the code we emailed to {email}</Text>
           <View style={s.card}>
             <TextInput
               style={s.input}
               placeholder="Verification code"
-              placeholderTextColor="#475569"
+              placeholderTextColor={c.textTertiary}
+              keyboardAppearance={themeMode}
               keyboardType="number-pad"
               value={code}
               onChangeText={setCode}
             />
           </View>
           <TouchableOpacity style={[s.btn, busy && s.btnDisabled]} disabled={busy} onPress={doVerify}>
-            {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.btnText}>Verify</Text>}
+            {busy ? <ActivityIndicator color={c.textOnBrand} /> : <Text style={s.btnText}>Verify</Text>}
           </TouchableOpacity>
         </>
       )}
@@ -181,45 +238,49 @@ export default function AuthScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  scroll: { flexGrow: 1, backgroundColor: "#0b0d12", padding: 24, paddingTop: 96, alignItems: "stretch" },
-  title: { color: "#e7e9ee", fontSize: 22, fontFamily: FONT.bold, textAlign: "center" },
-  subtitle: { color: "#64748b", fontSize: 13, textAlign: "center", marginTop: 4, marginBottom: 28 },
+function makeStyles(c: Colors) {
+  return StyleSheet.create({
+  scroll: { flexGrow: 1, backgroundColor: c.bg, padding: 24, paddingTop: 96, alignItems: "stretch" },
+  titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  title: { color: c.textPrimary, fontSize: 23, fontFamily: FONT.black, textAlign: "center" },
+  subtitle: { color: c.textSecondary, fontSize: 13, textAlign: "center", marginTop: 4, marginBottom: 28 },
   card: {
-    backgroundColor: "rgba(18,21,29,0.7)",
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: "#1e222c",
+    borderColor: c.border,
     borderRadius: 14,
     marginBottom: 16,
+    shadowColor: c.shadow,
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 2,
   },
-  input: { color: "#e7e9ee", fontSize: 16, paddingHorizontal: 16, paddingVertical: 14 },
-  divider: { height: 1, backgroundColor: "#1e222c" },
-  btn: { backgroundColor: "#6d5efc", borderRadius: 12, paddingVertical: 14, alignItems: "center" },
+  input: { color: c.textPrimary, fontSize: 16, paddingHorizontal: 16, paddingVertical: 14 },
+  divider: { height: 1, backgroundColor: c.border },
+  btn: { backgroundColor: c.brand, borderRadius: 12, paddingVertical: 14, alignItems: "center" },
   btnDisabled: { opacity: 0.5 },
-  btnText: { color: "#fff", fontFamily: FONT.bold, fontSize: 15 },
-  switchText: { color: "#8b7dff", fontSize: 13, textAlign: "center", marginTop: 14 },
+  btnText: { color: c.textOnBrand, fontFamily: FONT.bold, fontSize: 15 },
+  switchText: { color: c.brandText, fontSize: 13, textAlign: "center", marginTop: 14, fontFamily: FONT.bold },
   orRow: { flexDirection: "row", alignItems: "center", gap: 10, marginVertical: 24 },
-  orLine: { flex: 1, height: 1, backgroundColor: "#1e222c" },
-  orText: { color: "#475569", fontSize: 12 },
+  orLine: { flex: 1, height: 1, backgroundColor: c.border },
+  orText: { color: c.textTertiary, fontSize: 12 },
   oauthBtn: {
-    backgroundColor: "#fff",
+    backgroundColor: c.surface,
+    borderWidth: 1,
+    borderColor: c.borderStrong,
     borderRadius: 12,
     paddingVertical: 13,
     alignItems: "center",
     marginBottom: 10,
   },
-  oauthText: { color: "#111827", fontFamily: FONT.bold, fontSize: 14 },
-  oauthBtnDark: {
-    backgroundColor: "#000",
-    borderRadius: 12,
-    paddingVertical: 13,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#333",
-  },
-  oauthTextLight: { color: "#fff", fontFamily: FONT.bold, fontSize: 14 },
-  helper: { color: "#94a3b8", fontSize: 13, textAlign: "center", marginBottom: 16 },
-  error: { color: "#fca5a5", fontSize: 13, textAlign: "center", marginTop: 16 },
-  legal: { color: "#475569", fontSize: 11, textAlign: "center", marginTop: 24, lineHeight: 16 },
-  legalLink: { color: "#64748b", textDecorationLine: "underline" },
-});
+  oauthText: { color: c.textPrimary, fontFamily: FONT.bold, fontSize: 14 },
+  appleBtn: { height: 48, width: "100%" },
+  backBtn: { alignSelf: "flex-start", paddingVertical: 8, paddingRight: 12, marginBottom: 8 },
+  backText: { color: c.brandText, fontSize: 15, fontFamily: FONT.bold },
+  helper: { color: c.textSecondary, fontSize: 13, textAlign: "center", marginBottom: 16 },
+  error: { color: c.danger, fontSize: 13, textAlign: "center", marginTop: 16 },
+  legal: { color: c.textTertiary, fontSize: 11, textAlign: "center", marginTop: 24, lineHeight: 16 },
+  legalLink: { color: c.textSecondary, textDecorationLine: "underline" },
+  });
+}

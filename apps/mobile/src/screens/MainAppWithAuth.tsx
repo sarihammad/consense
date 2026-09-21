@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Modal, View } from "react-native";
-import { useAuth, useUser } from "@clerk/clerk-expo";
+import { useAuth, useUser } from "@clerk/expo";
 import MainApp from "./MainApp";
 import Paywall from "./Paywall";
 import HistoryScreen from "./HistoryScreen";

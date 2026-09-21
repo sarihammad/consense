@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
-import { ClerkProvider, SignedIn, SignedOut } from "@clerk/clerk-expo";
+import { ClerkProvider, Show } from "@clerk/expo";
 import {
   Lato_400Regular,
   Lato_700Bold,
@@ -14,6 +14,7 @@ import HistoryScreen from "./src/screens/HistoryScreen";
 import { tokenCache } from "./src/tokenCache";
 import { CLERK_PUBLISHABLE_KEY } from "./src/config";
 import { FONT } from "./src/theme";
+import { ThemeProvider, useTheme } from "./src/ThemeContext";
 import { ErrorBoundary } from "./src/ErrorBoundary";
 import { BottomTabBar, type TabId } from "./src/components/BottomTabBar";
 import { useMe } from "./src/useMe";
@@ -57,10 +58,19 @@ function AnonymousApp() {
  * the backend's anonymous-session fallback, exactly like before auth existed.
  */
 export default function App() {
+  return (
+    <ThemeProvider>
+      <AppInner />
+    </ThemeProvider>
+  );
+}
+
+function AppInner() {
   const [fontsLoaded] = useFonts({ Lato_400Regular, Lato_700Bold, Lato_900Black });
+  const { colors } = useTheme();
   // Same background as every screen's root, so this reads as a blank instant
   // rather than a flash — fonts load in well under a second in practice.
-  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: "#0b0d12" }} />;
+  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
 
   if (!CLERK_PUBLISHABLE_KEY) {
     return (
@@ -73,12 +83,12 @@ export default function App() {
   return (
     <ErrorBoundary>
       <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY} tokenCache={tokenCache}>
-        <SignedIn>
+        <Show when="signed-in">
           <MainAppWithAuth />
-        </SignedIn>
-        <SignedOut>
+        </Show>
+        <Show when="signed-out">
           <AuthScreen />
-        </SignedOut>
+        </Show>
       </ClerkProvider>
     </ErrorBoundary>
   );
