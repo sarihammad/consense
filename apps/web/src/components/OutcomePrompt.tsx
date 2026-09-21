@@ -39,7 +39,7 @@ export function OutcomePrompt({ runId }: { runId: string }) {
 
   return (
     <div className="card flex flex-wrap items-center gap-3 p-4">
-      <span className="text-sm text-slate-600">
+      <span className="text-sm text-slate-600 dark:text-slate-400">
         {saved ? "Thanks! This improves our calibration." : "How did this turn out?"}
       </span>
       <div className="ml-auto flex gap-2">
@@ -51,8 +51,8 @@ export function OutcomePrompt({ runId }: { runId: string }) {
               onClick={() => record(o.id)}
               className={`chip transition-colors ${
                 active
-                  ? "border-brand/50 bg-brand/15 text-brand-text"
-                  : "border-ink-line text-slate-600 hover:border-slate-400 hover:text-slate-800"
+                  ? "border-brand/50 bg-brand/15 text-brand-text dark:text-brand-soft"
+                  : "border-ink-line text-slate-600 dark:text-slate-400 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-800 dark:hover:text-slate-200"
               }`}
             >
               <span aria-hidden>{o.emoji}</span> {o.label}

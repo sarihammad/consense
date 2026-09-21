@@ -6,15 +6,59 @@
   --font-sans: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
   --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+
+  /* Light-theme values live on bare :root, matching every unprefixed Tailwind
+     utility class in the app; `.dark` on <html> (see ThemeToggle) overrides
+     them below. Dark is the actual default shown to visitors — the blocking
+     script in layout.tsx adds `.dark` before first paint unless the visitor
+     previously chose light, so there's no flash of the wrong theme. */
+  /* RGB triplets (not hex) so Tailwind's opacity modifiers (bg-ink-soft/80)
+     can compose them via rgb(var(...) / <alpha-value>) — see tailwind.config.ts. */
+  --ink: 246 246 251;
+  --ink-soft: 255 255 255;
+  --ink-raised: 242 241 249;
+  --ink-line: 236 234 245;
+  --ink-hover: 236 233 249;
+  --brand-text: 90 74 239;
+  --body-bg: #f6f6fb;
+  --body-fg: #14141f;
+  /** Fallback model-dot/label color when getModel() can't find one (never in
+   *  practice) — an inline style, so it can't use Tailwind's dark: variant. */
+  --muted-fg: #334155;
+  --scrollbar-thumb: #d3d1e6;
+  --skeleton-tint: 32, 32, 74;
+  --aurora-1: rgba(109, 94, 252, 0.14);
+  --aurora-2: rgba(56, 130, 246, 0.07);
+  --dot-grid: rgba(32, 32, 74, 0.05);
+}
+
+:root.dark {
+  --ink: 8 9 13;
+  --ink-soft: 15 18 25;
+  --ink-raised: 20 24 36;
+  --ink-line: 32 36 47;
+  --ink-hover: 26 30 42;
+  --brand-text: 139 125 255;
+  --body-bg: #08090d;
+  --body-fg: #e7e9ee;
+  --muted-fg: #94a3b8;
+  --scrollbar-thumb: #262b38;
+  --skeleton-tint: 255, 255, 255;
+  --aurora-1: rgba(109, 94, 252, 0.18);
+  --aurora-2: rgba(56, 130, 246, 0.08);
+  --dot-grid: rgba(255, 255, 255, 0.025);
 }
 
 html {
   color-scheme: light;
 }
+html.dark {
+  color-scheme: dark;
+}
 
 body {
-  background: #f6f6fb;
-  color: #14141f;
+  background: var(--body-bg);
+  color: var(--body-fg);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -27,8 +71,8 @@ body::before {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(900px 500px at 50% -15%, rgba(109, 94, 252, 0.14), transparent 55%),
-    radial-gradient(700px 500px at 100% 0%, rgba(56, 130, 246, 0.07), transparent 50%);
+    radial-gradient(900px 500px at 50% -15%, var(--aurora-1), transparent 55%),
+    radial-gradient(700px 500px at 100% 0%, var(--aurora-2), transparent 50%);
   pointer-events: none;
 }
 body::after {
@@ -36,7 +80,7 @@ body::after {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(rgba(32, 32, 74, 0.05) 1px, transparent 1px);
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
   background-size: 22px 22px;
   mask-image: radial-gradient(700px 500px at 50% 0%, #000, transparent 75%);
   pointer-events: none;
@@ -50,10 +94,10 @@ body::after {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50;
   }
   .btn-primary {
-    @apply btn bg-brand text-white hover:bg-brand-deep hover:shadow-glow active:scale-[0.98];
+    @apply btn bg-brand text-white hover:bg-brand-deep hover:shadow-glow active:scale-[0.98] dark:hover:bg-brand-soft;
   }
   .btn-ghost {
-    @apply btn border border-ink-line bg-ink-soft text-slate-700 hover:border-slate-400 hover:bg-ink-hover;
+    @apply btn border border-ink-line bg-ink-soft text-slate-700 hover:border-slate-400 hover:bg-ink-hover dark:bg-ink-raised/40 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-white/5;
   }
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full border border-ink-line px-3 py-1 text-xs;
@@ -61,9 +105,9 @@ body::after {
   .skeleton {
     background: linear-gradient(
       90deg,
-      rgba(32, 32, 74, 0.04) 25%,
-      rgba(32, 32, 74, 0.09) 37%,
-      rgba(32, 32, 74, 0.04) 63%
+      rgba(var(--skeleton-tint), 0.03) 25%,
+      rgba(var(--skeleton-tint), 0.07) 37%,
+      rgba(var(--skeleton-tint), 0.03) 63%
     );
     background-size: 200% 100%;
     animation: shimmer 1.4s ease-in-out infinite;
@@ -92,10 +136,10 @@ body::after {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d3d1e6;
+  background: var(--scrollbar-thumb);
   border-radius: 999px;
-  border: 2px solid #f6f6fb;
+  border: 2px solid var(--body-bg);
 }
 ::selection {
-  background: rgba(109, 94, 252, 0.22);
+  background: rgba(109, 94, 252, 0.3);
 }

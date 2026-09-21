@@ -89,7 +89,7 @@ export function ImageAttach({
     return (
       <Link
         href="/pricing"
-        className="text-xs text-slate-500 transition-colors hover:text-slate-700"
+        className="text-xs text-slate-500 dark:text-slate-500 transition-colors hover:text-slate-700 dark:hover:text-slate-300"
       >
         Attach images · a Pro feature →
       </Link>
@@ -108,7 +108,7 @@ export function ImageAttach({
             } ${a.uploading ? "opacity-50" : ""}`}
           />
           {a.uploading && (
-            <span className="absolute inset-0 flex items-center justify-center text-[10px] text-slate-600">
+            <span className="absolute inset-0 flex items-center justify-center text-[10px] text-slate-600 dark:text-slate-400">
               …
             </span>
           )}
@@ -116,7 +116,7 @@ export function ImageAttach({
             type="button"
             onClick={() => remove(a)}
             title={a.error ?? "Remove"}
-            className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-ink-soft text-[10px] text-slate-600 ring-1 ring-ink-line hover:text-slate-800"
+            className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-ink-soft text-[10px] text-slate-600 dark:text-slate-400 ring-1 ring-ink-line hover:text-slate-800 dark:hover:text-slate-200"
           >
             ✕
           </button>
@@ -127,7 +127,7 @@ export function ImageAttach({
           type="button"
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-dashed border-ink-line text-slate-500 transition-colors hover:border-slate-400 hover:text-slate-700 disabled:opacity-50"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-dashed border-ink-line text-slate-500 dark:text-slate-500 transition-colors hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-700 dark:hover:text-slate-300 disabled:opacity-50"
           title="Attach an image"
         >
           <span className="text-lg leading-none">+</span>

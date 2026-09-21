@@ -7,7 +7,7 @@ export function BackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="mb-4 inline-flex items-center gap-1 text-xs text-slate-500 transition-colors hover:text-slate-700"
+      className="mb-4 inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-500 transition-colors hover:text-slate-700 dark:hover:text-slate-300"
     >
       ← {label}
     </Link>

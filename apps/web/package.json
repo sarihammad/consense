@@ -20,9 +20,9 @@
     "@vercel/blob": "^2.8.0",
     "drizzle-orm": "^0.38.4",
     "next": "^15.2.3",
-    "react": "19.1.4",
-    "react-dom": "19.1.4",
-    "stripe": "^22.3.2",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "stripe": "22.3.2",
     "svix": "^1.42.0"
   },
   "devDependencies": {

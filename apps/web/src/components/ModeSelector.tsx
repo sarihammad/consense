@@ -31,10 +31,10 @@ export function ModeSelector({
         disabled={disabled}
         aria-label="Analysis mode"
         title={MODE_META[value].blurb}
-        className="appearance-none rounded-lg border border-ink-line bg-ink-raised/40 py-2 pl-3 pr-7 text-sm font-medium text-slate-800 outline-none transition-colors hover:border-slate-400 disabled:opacity-50"
+        className="appearance-none rounded-lg border border-ink-line bg-ink-raised/40 py-2 pl-3 pr-7 text-sm font-medium text-slate-800 dark:text-slate-200 outline-none transition-colors hover:border-slate-400 dark:hover:border-slate-600 disabled:opacity-50"
       >
         {ORDER.map((m) => (
-          <option key={m} value={m} className="bg-ink-soft text-slate-800">
+          <option key={m} value={m} className="bg-ink-soft text-slate-800 dark:text-slate-200">
             {MODE_META[m].label}
             {!tierAllowsMode(tier, m) ? " 🔒" : ""}
           </option>
@@ -42,7 +42,7 @@ export function ModeSelector({
       </select>
       <span
         aria-hidden
-        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-500"
+        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-500 dark:text-slate-500"
       >
         ▾
       </span>

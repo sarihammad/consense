@@ -1,25 +1,29 @@
 import type { Config } from "tailwindcss";
 
 export default {
+  darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
+        // RGB-triplet CSS variables (see globals.css's :root / :root.dark) so
+        // opacity modifiers like bg-ink-soft/80 keep working while the
+        // underlying color swaps with the theme toggle.
         ink: {
-          DEFAULT: "#f6f6fb",
-          soft: "#ffffff",
-          raised: "#f2f1f9",
-          line: "#eceaf5",
-          hover: "#ece9f9",
+          DEFAULT: "rgb(var(--ink) / <alpha-value>)",
+          soft: "rgb(var(--ink-soft) / <alpha-value>)",
+          raised: "rgb(var(--ink-raised) / <alpha-value>)",
+          line: "rgb(var(--ink-line) / <alpha-value>)",
+          hover: "rgb(var(--ink-hover) / <alpha-value>)",
         },
         brand: {
           DEFAULT: "#6d5efc",
           soft: "#8b7dff",
           deep: "#4c3fd8",
-          /** High-contrast brand accent for text/links on the light surfaces
-           *  above — `soft` is tuned to pop against a near-black background
-           *  and fails contrast on white. */
-          text: "#5a4aef",
+          /** High-contrast brand accent for text/links — tuned per-theme via
+           *  --brand-text since `soft` pops on dark but fails contrast on
+           *  light, and vice versa for `deep`. */
+          text: "rgb(var(--brand-text) / <alpha-value>)",
         },
       },
       fontFamily: {

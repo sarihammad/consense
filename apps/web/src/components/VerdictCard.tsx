@@ -94,32 +94,32 @@ export function VerdictCard({
           aria-hidden
         />
         <div className="mb-4 flex items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-text">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-text dark:text-brand-soft">
             Recommendation
           </span>
           {verdict.majority && (
-            <span className="chip ml-auto border-ink-line text-slate-600">{verdict.majority}</span>
+            <span className="chip ml-auto border-ink-line text-slate-600 dark:text-slate-400">{verdict.majority}</span>
           )}
         </div>
-        <p className="font-serif text-2xl leading-snug text-slate-950 sm:text-[1.7rem]">
+        <p className="font-serif text-2xl leading-snug text-slate-950 dark:text-slate-50 sm:text-[1.7rem]">
           {verdict.recommendation}
         </p>
 
         <div className="mt-7 grid gap-6 sm:grid-cols-[1.6fr_1fr]">
           <ConfidenceMeter value={verdict.confidence} />
           <div className="sm:border-l sm:border-ink-line sm:pl-6">
-            <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+            <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-500">
               Models aligned
             </div>
             <div className="text-3xl font-semibold tabular-nums">{verdict.agreementScore}%</div>
-            <p className="mt-1 text-[11px] leading-tight text-slate-400">
+            <p className="mt-1 text-[11px] leading-tight text-slate-400 dark:text-slate-600">
               how many landed on the same recommendation
             </p>
           </div>
         </div>
 
         {moment(verdict) && (
-          <p className="mt-5 border-t border-ink-line pt-4 text-[13px] leading-relaxed text-slate-600">
+          <p className="mt-5 border-t border-ink-line pt-4 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
             {moment(verdict)}
           </p>
         )}
@@ -131,13 +131,13 @@ export function VerdictCard({
       {/* What would change this answer — the differentiator, surfaced right after the verdict itself */}
       {verdict.missingInfo.length > 0 && (
         <div className="card border-sky-500/20 bg-sky-500/[0.03] p-5">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-sky-600">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-sky-600 dark:text-sky-400">
             <span>◐</span> What would change this answer
           </h3>
           <ul className="space-y-2">
             {verdict.missingInfo.map((m, i) => (
-              <li key={i} className="flex gap-2 text-sm text-slate-700">
-                <span className="text-slate-400">•</span>
+              <li key={i} className="flex gap-2 text-sm text-slate-700 dark:text-slate-300">
+                <span className="text-slate-400 dark:text-slate-600">•</span>
                 <span>{m}</span>
               </li>
             ))}
@@ -148,11 +148,11 @@ export function VerdictCard({
       {/* Disagreements — surfaced before agreement; the split is the interesting part */}
       {verdict.disagreements.length > 0 && (
         <div className="card p-5">
-          <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-amber-600">
+          <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-amber-600 dark:text-amber-400">
             <span>⚠</span> Where they split
           </h3>
           {verdict.disagreementSummary && (
-            <p className="mb-3 text-[13px] leading-relaxed text-slate-600">
+            <p className="mb-3 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
               {verdict.disagreementSummary}
             </p>
           )}
@@ -163,7 +163,7 @@ export function VerdictCard({
                   className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
                   style={{ background: getModel(d.modelId)?.color ?? "#94a3b8" }}
                 />
-                <span className="text-slate-700">
+                <span className="text-slate-700 dark:text-slate-300">
                   <span className="font-medium" style={{ color: getModel(d.modelId)?.color }}>
                     {getModel(d.modelId)?.short ?? d.modelId}:
                   </span>{" "}
@@ -178,12 +178,12 @@ export function VerdictCard({
       {/* Agreements */}
       {verdict.agreements.length > 0 && (
         <div className="card p-5">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-emerald-600">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
             <span>✓</span> Where they agreed
           </h3>
           <ul className="space-y-2.5">
             {verdict.agreements.map((a, i) => (
-              <li key={i} className="text-sm text-slate-700">
+              <li key={i} className="text-sm text-slate-700 dark:text-slate-300">
                 {a.statement}
                 <ModelDots ids={a.modelIds} />
               </li>
@@ -195,13 +195,13 @@ export function VerdictCard({
       {/* Risks */}
       {verdict.risks.length > 0 && (
         <div className="card p-5">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-rose-600">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-rose-600 dark:text-rose-400">
             <span>⚑</span> Risks to watch
           </h3>
           <ul className="space-y-2">
             {verdict.risks.map((r, i) => (
-              <li key={i} className="flex gap-2 text-sm text-slate-700">
-                <span className="text-slate-400">•</span>
+              <li key={i} className="flex gap-2 text-sm text-slate-700 dark:text-slate-300">
+                <span className="text-slate-400 dark:text-slate-600">•</span>
                 <span>{r}</span>
               </li>
             ))}
@@ -211,7 +211,7 @@ export function VerdictCard({
 
       {/* Read every model */}
       <div className="card p-5">
-        <h3 className="mb-3 text-sm font-semibold text-slate-700">Read every model</h3>
+        <h3 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Read every model</h3>
         <div className="space-y-2">
           {ordered.map((a) => (
             <ModelAnswer key={a.modelId} answer={a} />
@@ -222,7 +222,7 @@ export function VerdictCard({
       {/* Follow-up (only on runs this session owns — needs a real run to thread from) */}
       {owned && runId && onFollowUp && (
         <div className="card p-5">
-          <h3 className="mb-3 text-sm font-semibold text-slate-700">Ask a follow-up</h3>
+          <h3 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Ask a follow-up</h3>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -237,13 +237,13 @@ export function VerdictCard({
               value={followUp}
               onChange={(e) => setFollowUp(e.target.value)}
               placeholder="e.g. What if the budget is half that?"
-              className="min-w-0 flex-1 rounded-lg border border-ink-line bg-ink-raised/40 px-3 py-2 text-sm outline-none placeholder:text-slate-400 focus:border-slate-400"
+              className="min-w-0 flex-1 rounded-lg border border-ink-line bg-ink-raised/40 px-3 py-2 text-sm outline-none placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-slate-400 dark:focus:border-slate-600"
             />
             <button type="submit" className="btn-ghost shrink-0" disabled={!followUp.trim()}>
               Ask →
             </button>
           </form>
-          <p className="mt-2 text-[11px] text-slate-400">
+          <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-600">
             The panel sees this verdict as context, so you can push back or narrow the question
             without repeating yourself.
           </p>
@@ -284,8 +284,8 @@ export function VerdictCard({
         )}
       </div>
       {shareUrl && (
-        <p className="break-all text-xs text-slate-500">
-          Public link: <span className="text-brand-text">{shareUrl}</span>
+        <p className="break-all text-xs text-slate-500 dark:text-slate-500">
+          Public link: <span className="text-brand-text dark:text-brand-soft">{shareUrl}</span>
         </p>
       )}
     </div>

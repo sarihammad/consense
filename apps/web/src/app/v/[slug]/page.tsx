@@ -32,10 +32,10 @@ export default async function SharePage({ params }: { params: Promise<{ slug: st
     <div className="pt-6">
       <BackLink href="/" label="Consense" />
       <div className="mb-4">
-        <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+        <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-600">
           Consense verdict · {run.mode}
         </div>
-        <h1 className="mt-1 text-lg font-medium text-slate-800">{run.question}</h1>
+        <h1 className="mt-1 text-lg font-medium text-slate-800 dark:text-slate-200">{run.question}</h1>
       </div>
 
       <VerdictCard verdict={run.verdict} answers={run.answers} order={run.modelIds} />

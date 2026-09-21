@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AuthControls } from "./AuthControls";
+import { ThemeToggle } from "./ThemeToggle";
+import { Wordmark } from "./Wordmark";
 
 interface Me {
   tier: string;
@@ -52,7 +54,7 @@ export function Header() {
   return (
     <header className="flex flex-wrap items-center justify-between gap-y-2 py-5">
       <Link href="/" className="group flex items-center">
-        <span className="text-[15px] font-semibold tracking-tight">Consense</span>
+        <Wordmark size={22} className="text-[15px] font-semibold tracking-tight" />
       </Link>
 
       <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-sm">
@@ -64,11 +66,11 @@ export function Header() {
               fragile and low-value to advertise to a cold visitor —
               surfaced once there's an actual account behind it. */}
           {me?.signedIn && (
-            <Link href="/history" className="text-slate-600 transition-colors hover:text-slate-800">
+            <Link href="/history" className="text-slate-600 dark:text-slate-400 transition-colors hover:text-slate-800 dark:hover:text-slate-200">
               History
             </Link>
           )}
-          <Link href="/pricing" className="text-slate-600 transition-colors hover:text-slate-800">
+          <Link href="/pricing" className="text-slate-600 dark:text-slate-400 transition-colors hover:text-slate-800 dark:hover:text-slate-200">
             Pricing
           </Link>
         </div>
@@ -77,8 +79,8 @@ export function Header() {
             <span
               className={`chip ${
                 isPro
-                  ? "border-brand/40 bg-brand/15 text-brand-text"
-                  : "border-ink-line text-slate-600"
+                  ? "border-brand/40 bg-brand/15 text-brand-text dark:text-brand-soft"
+                  : "border-ink-line text-slate-600 dark:text-slate-400"
               }`}
               title="Verdicts remaining this month"
             >
@@ -87,6 +89,7 @@ export function Header() {
             </span>
           )}
           {me?.auth === "clerk" && <AuthControls />}
+          <ThemeToggle />
         </div>
       </nav>
     </header>

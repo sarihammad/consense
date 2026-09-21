@@ -11,8 +11,8 @@ const UPDATED = "August 2026";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-8">
-      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-      <div className="mt-2 space-y-3 text-sm leading-relaxed text-slate-600">{children}</div>
+      <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+      <div className="mt-2 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{children}</div>
     </section>
   );
 }
@@ -22,8 +22,8 @@ export default function PrivacyPage() {
     <div className="pt-8 pb-16">
       <BackLink href="/" label="Consense" />
       <h1 className="text-2xl font-semibold tracking-tight">Privacy Policy</h1>
-      <p className="mt-1 text-xs text-slate-400">Last updated {UPDATED}</p>
-      <p className="mt-4 max-w-prose text-sm leading-relaxed text-slate-600">
+      <p className="mt-1 text-xs text-slate-400 dark:text-slate-600">Last updated {UPDATED}</p>
+      <p className="mt-4 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">
         This describes what Consense (&ldquo;we,&rdquo; &ldquo;us&rdquo;) collects when you use the
         web app or mobile app, why, and who it&apos;s shared with. It&apos;s written to describe
         exactly what the product does: no boilerplate about data we don&apos;t actually collect.
@@ -32,34 +32,34 @@ export default function PrivacyPage() {
       <Section title="What we collect">
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            <strong className="text-slate-700">Account info</strong>: if you sign in, your email
+            <strong className="text-slate-700 dark:text-slate-300">Account info</strong>: if you sign in, your email
             address, via our authentication provider (Clerk). If you don&apos;t sign in, we assign
             an anonymous session identifier instead; no email or identity is attached to it.
           </li>
           <li>
-            <strong className="text-slate-700">Your questions and the resulting answers</strong>:
+            <strong className="text-slate-700 dark:text-slate-300">Your questions and the resulting answers</strong>:
             what you ask, which mode and models you used, and the verdict generated, so your
             history and shared links work.
           </li>
           <li>
-            <strong className="text-slate-700">Images you attach to a question</strong> (Pro
+            <strong className="text-slate-700 dark:text-slate-300">Images you attach to a question</strong> (Pro
             only): stored privately to generate that verdict, then automatically deleted a few
             days later — see &ldquo;How long we keep it&rdquo; below. We don&apos;t build any
             history or gallery of images you&apos;ve uploaded.
           </li>
           <li>
-            <strong className="text-slate-700">Outcome feedback</strong>: if you tell us how a
+            <strong className="text-slate-700 dark:text-slate-300">Outcome feedback</strong>: if you tell us how a
             decision turned out (&ldquo;worked out / mixed / didn&apos;t&rdquo;), we store that
             against the run. This is optional and only used to improve confidence calibration.
           </li>
           <li>
-            <strong className="text-slate-700">Basic usage events</strong>: things like when a
+            <strong className="text-slate-700 dark:text-slate-300">Basic usage events</strong>: things like when a
             session starts, which mode gets used, or whether a verdict was shared. Tied to your
             account or anonymous session id, used only to understand product usage, never sold,
             never shared with advertisers.
           </li>
           <li>
-            <strong className="text-slate-700">Subscription status</strong>: which tier
+            <strong className="text-slate-700 dark:text-slate-300">Subscription status</strong>: which tier
             you&apos;re on and whether it&apos;s active. We do not receive or store your card
             number or payment details; those go directly to Stripe, or to Apple/Google via
             RevenueCat on mobile.
@@ -125,7 +125,7 @@ export default function PrivacyPage() {
       <Section title="Contact">
         <p>
           Questions about this policy or your data:{" "}
-          <a href="mailto:privacy@consense.pro" className="text-brand-text hover:underline">
+          <a href="mailto:privacy@consense.pro" className="text-brand-text dark:text-brand-soft hover:underline">
             privacy@consense.pro
           </a>
         </p>
