@@ -3,6 +3,7 @@ import { MODELS, TIERS, type Mode } from "@consense/core";
 import { ComingSoonChips } from "./ComingSoonChips";
 import { jsonLd } from "@/lib/seo";
 import { ConfidenceMeter } from "./ConfidenceMeter";
+import { NewsletterSignup } from "./NewsletterSignup";
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
@@ -517,6 +518,14 @@ export function FAQSection() {
         ))}
       </div>
     </Section>
+  );
+}
+
+export function NewsletterSection() {
+  return (
+    <section className="mt-20">
+      <NewsletterSignup />
+    </section>
   );
 }
 

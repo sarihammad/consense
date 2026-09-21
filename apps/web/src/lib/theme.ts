@@ -15,5 +15,5 @@ export const DEFAULT_THEME: ThemeName = "dark";
 export function themeInitScript(): string {
   return `(function(){try{var t=localStorage.getItem(${JSON.stringify(
     THEME_STORAGE_KEY
-  )});if(t!=="light"){document.documentElement.classList.add("dark");}}catch(e){document.documentElement.classList.add("dark");}})();`;
+  )});if(t==="light"){document.documentElement.classList.remove("dark");}}catch(e){}})();`;
 }

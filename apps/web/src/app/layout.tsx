@@ -9,7 +9,6 @@ import "@fontsource/lato/900.css";
 import { ComingSoonChips } from "@/components/ComingSoonChips";
 import { FeedbackBox } from "@/components/FeedbackBox";
 import { Header } from "@/components/Header";
-import { SponsorBanner } from "@/components/SponsorBanner";
 import { Wordmark } from "@/components/Wordmark";
 import { clerkConfigured } from "@/lib/auth";
 import { clerkAppearance } from "@/lib/clerkAppearance";
@@ -52,7 +51,7 @@ export const metadata: Metadata = {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         {/* Blocking: must run before first paint so the page never flashes
             the wrong theme (see lib/theme.ts). */}
@@ -141,7 +140,6 @@ function Shell({ children }: { children: React.ReactNode }) {
           </footer>
         </div>
 
-        <SponsorBanner />
       </body>
     </html>
   );

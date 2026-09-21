@@ -59,6 +59,11 @@ export default function PrivacyPage() {
             never shared with advertisers.
           </li>
           <li>
+            <strong className="text-slate-700 dark:text-slate-300">Newsletter email</strong>: if you
+            subscribe to the weekly decision breakdown, your email address, stored with our email
+            provider (Resend) until you unsubscribe.
+          </li>
+          <li>
             <strong className="text-slate-700 dark:text-slate-300">Subscription status</strong>: which tier
             you&apos;re on and whether it&apos;s active. We do not receive or store your card
             number or payment details; those go directly to Stripe, or to Apple/Google via
@@ -79,6 +84,7 @@ export default function PrivacyPage() {
           <li>Clerk: authentication, if you sign in.</li>
           <li>Stripe: payment processing for web subscriptions.</li>
           <li>RevenueCat, Apple, and Google: payment processing for mobile subscriptions.</li>
+          <li>Resend: sends our newsletter, if you subscribe.</li>
           <li>Neon: our database host, where the data described above is stored.</li>
           <li>Vercel: hosts the application itself, and stores any images you attach (Vercel Blob).</li>
         </ul>

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { DECISIONS, getDecision } from "@/lib/decisions";
 import { SITE_URL, jsonLd } from "@/lib/seo";
 import { BackLink } from "@/components/BackLink";
+import { NewsletterSignup } from "@/components/NewsletterSignup";
 
 export function generateStaticParams() {
   return DECISIONS.map((d) => ({ slug: d.slug }));
@@ -94,6 +95,8 @@ export default async function DecisionPage({ params }: { params: Promise<{ slug:
           Ask Consense →
         </Link>
       </div>
+
+      <NewsletterSignup className="mt-10" />
 
       <h2 className="mt-12 text-sm font-semibold uppercase tracking-wider text-slate-500">More decision guides</h2>
       <ul className="mt-3 space-y-1.5 text-[14px]">

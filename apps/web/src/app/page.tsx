@@ -18,6 +18,7 @@ import {
   MobileAppsTeaser,
   ModelStrip,
   ModesExplainer,
+  NewsletterSection,
   PricingPreview,
   SharingSection,
   TrustSection,
@@ -198,6 +199,7 @@ export default function Home() {
           <PricingPreview />
           <MobileAppsTeaser />
           <FAQSection />
+          <NewsletterSection />
           <FinalCTA onAsk={() => populate(question)} />
         </>
       )}
