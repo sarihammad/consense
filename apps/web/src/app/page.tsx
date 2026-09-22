@@ -15,12 +15,10 @@ import {
   FAQSection,
   FinalCTA,
   HowItWorks,
-  MobileAppsTeaser,
   ModelStrip,
   ModesExplainer,
   NewsletterSection,
   PricingPreview,
-  SharingSection,
   TrustSection,
   UseCases,
   VerdictShowcase,
@@ -105,17 +103,20 @@ export default function Home() {
     <div className="pt-6">
       {idle && !signedIn && (
         <div className="mb-8 animate-fade-up text-center">
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-[2.75rem]">
-            Big decisions deserve
+          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-text dark:text-brand-soft">
+            The AI consensus engine
+          </div>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-[2.75rem]">
+            Never trust one AI.
             <br className="sm:hidden" />{" "}
             <span className="bg-gradient-to-r from-brand-deep via-indigo-700 dark:via-indigo-300 to-sky-700 dark:to-sky-300 bg-clip-text text-transparent">
-              more than one opinion.
+              Get the consensus of four.
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-slate-600 dark:text-slate-400">
-            Multiple LLMs reason independently. Consense compares their reasoning and gives you
-            one clear recommendation, showing where they agree, disagree, and what could change
-            the answer.
+            Send your question to GPT, Claude, Gemini, and DeepSeek at once. They reason
+            independently, then Consense gives you one confident verdict — where they agree,
+            where they split, and each model&apos;s full answer if you want to check it yourself.
           </p>
         </div>
       )}
@@ -190,14 +191,12 @@ export default function Home() {
         <>
           <ModelStrip />
           <VerdictShowcase />
-          <HowItWorks />
           <WhyNotOneAI />
+          <HowItWorks />
           <UseCases onPick={populate} />
-          <ModesExplainer />
           <TrustSection />
-          <SharingSection />
           <PricingPreview />
-          <MobileAppsTeaser />
+          <ModesExplainer />
           <FAQSection />
           <NewsletterSection />
           <FinalCTA onAsk={() => populate(question)} />

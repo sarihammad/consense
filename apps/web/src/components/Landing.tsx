@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { MODELS, TIERS, type Mode } from "@consense/core";
-import { ComingSoonChips } from "./ComingSoonChips";
 import { jsonLd } from "@/lib/seo";
 import { ConfidenceMeter } from "./ConfidenceMeter";
 import { NewsletterSignup } from "./NewsletterSignup";
@@ -78,7 +77,7 @@ function Tag({ children, tone = "slate" }: { children: React.ReactNode; tone?: "
   return <span className={`chip ${tones[tone]}`}>{children}</span>;
 }
 
-/** The real product artifact, rendered statically — this sells harder than copy. */
+/** The real product artifact, rendered statically, this sells harder than copy. */
 export function VerdictShowcase() {
   return (
     <Section
@@ -384,17 +383,9 @@ export function TrustSection() {
         past verdicts actually turned out. It isn&apos;t a guarantee of correctness; it&apos;s a
         signal for how cautiously to treat the recommendation.
       </p>
-    </Section>
-  );
-}
-
-export function SharingSection() {
-  return (
-    <Section eyebrow="Built to discuss" title="Share the reasoning, not just the answer">
-      <p className="mx-auto max-w-lg text-center text-[14px] leading-relaxed text-slate-600 dark:text-slate-400">
-        Every verdict can become a link: the recommendation, the disagreement, the risks, all of
-        it. Easier to send a partner, co-founder, or friend than a two-thousand-word chat
-        transcript, and easier to actually discuss.
+      <p className="mx-auto mt-3 max-w-lg text-center text-[13px] leading-relaxed text-slate-500 dark:text-slate-500">
+        Every verdict is also a link — easier to send a partner or co-founder than a
+        two-thousand-word chat transcript, and easier to actually discuss.
       </p>
     </Section>
   );
@@ -432,19 +423,6 @@ export function PricingPreview() {
         <Link href="/pricing" className="text-[13px] text-brand-text dark:text-brand-soft hover:underline">
           See full pricing →
         </Link>
-      </div>
-    </Section>
-  );
-}
-
-export function MobileAppsTeaser() {
-  return (
-    <Section eyebrow="On the way" title="Consense for iPhone and Android">
-      <p className="mx-auto max-w-md text-center text-[14px] leading-relaxed text-slate-600 dark:text-slate-400">
-        The same 4-model panel, verdicts, and history, natively. Currently in development.
-      </p>
-      <div className="mt-5">
-        <ComingSoonChips />
       </div>
     </Section>
   );
