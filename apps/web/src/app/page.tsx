@@ -104,19 +104,19 @@ export default function Home() {
       {idle && !signedIn && (
         <div className="mb-8 animate-fade-up text-center">
           <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-text dark:text-brand-soft">
-            The AI consensus engine
+            Multi-model decision intelligence
           </div>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-[2.75rem]">
-            Never trust one AI.
+            Big decisions deserve
             <br className="sm:hidden" />{" "}
             <span className="bg-gradient-to-r from-brand-deep via-indigo-700 dark:via-indigo-300 to-sky-700 dark:to-sky-300 bg-clip-text text-transparent">
-              Get the consensus of four.
+              more than one AI.
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-slate-600 dark:text-slate-400">
-            Send your question to GPT, Claude, Gemini, and DeepSeek at once. They reason
-            independently, then Consense gives you one confident verdict — where they agree,
-            where they split, and each model&apos;s full answer if you want to check it yourself.
+            Ask once. Multiple frontier AI models reason independently. Consense compares their
+            conclusions and gives you one clear recommendation — including where they agree,
+            where they disagree, and what could change the answer.
           </p>
         </div>
       )}
@@ -160,7 +160,7 @@ export default function Home() {
                 onClick={() => submit()}
                 disabled={busy || !question.trim()}
               >
-                {busy ? "Asking…" : "Ask Consense"}
+                {busy ? "Asking…" : "Ask the panel"}
               </button>
             </div>
           </div>
@@ -168,6 +168,12 @@ export default function Home() {
             <ImageAttach onChange={setImageUrls} tier={tier} disabled={busy} />
           </div>
         </div>
+      )}
+
+      {idle && !signedIn && (
+        <p className="mt-5 text-center text-[13px] font-medium text-slate-500 dark:text-slate-500">
+          One question. Multiple AIs. One clear verdict.
+        </p>
       )}
 
       {idle && !signedIn && (
@@ -189,10 +195,10 @@ export default function Home() {
 
       {idle && !signedIn && (
         <>
-          <ModelStrip />
           <VerdictShowcase />
-          <WhyNotOneAI />
+          <ModelStrip />
           <HowItWorks />
+          <WhyNotOneAI />
           <UseCases onPick={populate} />
           <TrustSection />
           <PricingPreview />

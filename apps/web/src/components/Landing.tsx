@@ -83,7 +83,7 @@ export function VerdictShowcase() {
     <Section
       id="demo"
       eyebrow="See the payoff"
-      title="One question. One clear verdict."
+      title="Not just an answer. A verdict you can trust."
       subtitle="This is the actual verdict format, not a mockup of the interface but the interface itself."
     >
       <div className="card relative overflow-hidden p-6 sm:p-7">
@@ -95,43 +95,43 @@ export function VerdictShowcase() {
           <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-text dark:text-brand-soft">
             Recommendation
           </span>
-          <span className="chip ml-auto border-ink-line text-slate-600 dark:text-slate-400">Should I take the startup offer?</span>
+          <span className="chip ml-auto border-ink-line text-slate-600 dark:text-slate-400">Should I leave my job to start my company?</span>
         </div>
         <p className="font-serif text-2xl leading-snug text-slate-950 dark:text-slate-50 sm:text-[1.7rem]">
-          Take the startup role, with conditions.
+          Yes — but wait until you have 9–12 months of runway.
         </p>
 
         <div className="mt-7 grid gap-6 sm:grid-cols-[1.6fr_1fr]">
-          <ConfidenceMeter value={74} />
+          <ConfidenceMeter value={82} />
           <div className="sm:border-l sm:border-ink-line sm:pl-6">
             <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-500">
               Models aligned
             </div>
             <div className="text-3xl font-semibold tabular-nums">75%</div>
             <p className="mt-1 text-[11px] leading-tight text-slate-400 dark:text-slate-600">
-              3 of 4 models recommend accepting
+              3 of 4 models recommend waiting
             </p>
           </div>
         </div>
 
         <div className="mt-6 space-y-4 border-t border-ink-line pt-5">
           <div>
-            <p className="text-[13px] font-medium text-amber-600 dark:text-amber-400">⚠ Where they split</p>
+            <p className="text-[13px] font-medium text-amber-600 dark:text-amber-400">⚠ Where they disagree</p>
             <p className="mt-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
-              Claude weighs runway risk more heavily; GPT and Gemini place greater weight on
-              career upside.
+              Claude weighs career optionality more heavily. Gemini believes current traction
+              justifies leaving sooner.
             </p>
           </div>
           <div>
-            <p className="text-[13px] font-medium text-sky-600 dark:text-sky-400">◐ What would change this answer</p>
+            <p className="text-[13px] font-medium text-sky-600 dark:text-sky-400">◐ What would change the answer</p>
             <p className="mt-1 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
-              Less than 12 months of runway, or materially worse equity terms.
+              $15k MRR, or 12 months of personal runway.
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            <Tag>Startup runway</Tag>
-            <Tag>Vesting terms</Tag>
-            <Tag>Opportunity cost</Tag>
+            <Tag>Runway</Tag>
+            <Tag>MRR</Tag>
+            <Tag>Career optionality</Tag>
           </div>
         </div>
 
@@ -139,7 +139,7 @@ export function VerdictShowcase() {
           <span className="text-slate-500 dark:text-slate-500">Not sure a Consensus answer is enough?</span>
           <span className="chip border-ink-line text-slate-600 dark:text-slate-400">Stress-test this verdict →</span>
           <span className="text-slate-500 dark:text-slate-500">
-            confidence moved to <span className="font-semibold text-slate-700 dark:text-slate-300">82</span> after
+            confidence moved to <span className="font-semibold text-slate-700 dark:text-slate-300">89</span> after
             Debate, once models responded to each other&apos;s reasoning.
           </span>
         </div>
@@ -174,7 +174,7 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <Section id="how-it-works" eyebrow="The mechanism" title="How Consense works">
+    <Section id="how-it-works" eyebrow="The mechanism" title="One question. Four independent opinions. One decision.">
       <div className="grid gap-6 sm:grid-cols-3">
         {STEPS.map((s) => (
           <div key={s.n} className="text-center sm:text-left">
@@ -198,7 +198,7 @@ const COMPARISON: [string, string][] = [
 
 export function WhyNotOneAI() {
   return (
-    <Section eyebrow="The objection" title="Why not just ask one AI?">
+    <Section eyebrow="The objection" title="Why one AI isn't enough">
       <div className="card overflow-hidden">
         <div className="grid grid-cols-2 border-b border-ink-line text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-500">
           <div className="px-4 py-2.5">One AI</div>
@@ -514,7 +514,7 @@ export function FinalCTA({ onAsk }: { onAsk: () => void }) {
         What are you deciding?
       </h2>
       <button onClick={onAsk} className="btn-primary mt-4">
-        Ask Consense →
+        Ask the panel →
       </button>
     </section>
   );
